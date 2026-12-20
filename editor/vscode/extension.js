@@ -355,6 +355,7 @@ async function hausbilder(uri) {
   const r = require('./hausbilder').bauen(ordner, { spiel: spielordnerGefunden() || undefined });
   if (r.fehler) { vscode.window.showErrorMessage('DSA Script: ' + r.fehler); return; }
   const name = path.basename(ordner);
+  for (const h of r.hinweise) vscode.window.showWarningMessage('DSA Script: ' + h);
   vscode.window.showInformationMessage(`DSA Script: ${r.dateien.length} Bilder für ${name} gerechnet (Haus ${r.form}).${r.ohneSeite ? ' seite.png fehlt, die anderen Seiten sehen aus wie vorne.' : ''} Im Plan: "aussehen": "${name}"`);
 }
 

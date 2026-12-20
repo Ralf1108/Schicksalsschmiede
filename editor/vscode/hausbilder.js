@@ -4,8 +4,10 @@
 // Das Spiel zeigt ein Haus nur von diesen zwei Seiten, je in zehn Bildern: 0 nah, 1 bis 3 weiter weg, 4 bis 9 schräg
 // (das Haus steht links oder rechts der Straße). 10 bis 19 ebenso für die andere Seite.
 // Die schrägen Bilder folgen den Umrissen der Häuser des Spiels (aus SCHICK.DAT), die Bildpunkte kommen nur aus den eigenen Bildern.
-// Farben: jede Farbe wird die nächste der 31 Hausfarben (129 bis 159), durchsichtig wird 128. Hat ein Bild keine
-// durchsichtigen Stellen, gilt die Farbe der linken oberen Ecke als durchsichtig.
+// Das Haus füllt das ganze Bild, Dach als Streifen oben (wie bei den Häusern des Spiels): schräg zeigt das Spiel es als
+// volles Viereck. Durchsichtig darf höchstens der untere Rand sein, Löcher füllen die schrägen Bilder mit der Farbe darunter.
+// Farben: jede Farbe wird die nächste der 31 Hausfarben (129 bis 159), durchsichtig wird 128. In einem PNG mit
+// Farbtabelle ohne eigene Durchsichtigkeit (etwa ausgepackt aus dem Spiel) ist Farbe 128 durchsichtig.
 //
 //   node editor/vscode/hausbilder.js <Ordner> [--form 1-4] [--spiel <Spielordner>]
 // Der Ordner ist etwa abenteuer/muehle/bilder/gebaeude/muehle. Ergebnis: HOUSE1_00.png bis HOUSE1_19.png darin.
@@ -62,7 +64,7 @@ function pngLesen(d) {
     if (art === 3) { const n = tiefe === 8 ? z[s + x] : (z[s + (x * tiefe >> 3)] >> (8 - tiefe - (x * tiefe & 7))) & ((1 << tiefe) - 1); index[y * w + x] = n; rgba[o] = pal[n * 3]; rgba[o + 1] = pal[n * 3 + 1]; rgba[o + 2] = pal[n * 3 + 2]; rgba[o + 3] = trns && n < trns.length ? trns[n] : 255; }
     else { const q = s + x * kanaele, g = art === 0 || art === 4; rgba[o] = z[q]; rgba[o + 1] = z[q + (g ? 0 : 1)]; rgba[o + 2] = z[q + (g ? 0 : 2)]; rgba[o + 3] = art === 4 ? z[q + 1] : art === 6 ? z[q + 3] : 255; }
   }
-  return { w, h, rgba, index };
+  return { w, h, rgba, index, trns };
 }
 const CRC = (() => { const t = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return t; })();
 function stueck(typ, daten) {
@@ -78,10 +80,14 @@ function pngSchreiben(b, h, punkte, pal) {   // 8 Bit mit Farbtabelle, 128 durch
 }
 
 /* ---------- Rechnen ---------- */
-function hintergrund(bild) {   // ganz deckend: die Farbe der linken oberen Ecke wird durchsichtig
-  const { rgba } = bild; for (let i = 3; i < rgba.length; i += 4) if (rgba[i] < 255) return bild;
-  const [r, g, b] = rgba; for (let i = 0; i < rgba.length; i += 4) if (Math.abs(rgba[i] - r) + Math.abs(rgba[i + 1] - g) + Math.abs(rgba[i + 2] - b) < 24) rgba[i + 3] = 0;
+function durchsicht(bild, trns) {   // Farbtabelle ohne tRNS: 128 ist durchsichtig wie im Spiel
+  if (bild.index && !trns) for (let i = 0; i < bild.index.length; i++) if (bild.index[i] === LEER) bild.rgba[i * 4 + 3] = 0;
   return bild;
+}
+function loecher(bild) {   // Anteil durchsichtiger Bildpunkte in den oberen zwei Dritteln
+  const { w, h, rgba } = bild, bis = Math.floor(h * 2 / 3); let n = 0;
+  for (let i = 0; i < w * bis; i++) if (rgba[i * 4 + 3] < 128) n++;
+  return n / (w * bis);
 }
 function mittel(bild, x0, x1, y0, y1) {   // Mittel über das Rechteck [x0,x1) × [y0,y1) in Bildpunkten der Quelle, mit Durchsichtigkeit
   const { w, h, rgba } = bild, nx = Math.min(8, Math.max(1, Math.ceil(x1 - x0))), ny = Math.min(8, Math.max(1, Math.ceil(y1 - y0)));
@@ -115,8 +121,11 @@ function schraeg(quelle, vorlage, farbe) {   // wie schraeg() in abenteuer/muehl
   const nah = gueltig.reduce((m, x) => tief(x) < tief(m) ? x : m, gueltig[0]), spiegel = nah > b / 2, breite = quelle.w / gueltig.length;
   for (const x of gueltig) {
     const u = t1 === t0 ? 0 : (tief(x) - t0) / (t1 - t0); let sx = u * (quelle.w - breite); if (spiegel) sx = quelle.w - breite - sx;
-    const [o, un] = rand[x], hoehe = un - o + 1;
-    for (let y = o; y <= un; y++) p[y * b + x] = farbe(mittel(quelle, sx, sx + breite, (y - o) * quelle.h / hoehe, (y - o + 1) * quelle.h / hoehe));
+    const [o, un] = rand[x], hoehe = un - o + 1, spalte = [];
+    for (let y = o; y <= un; y++) spalte.push(mittel(quelle, sx, sx + breite, (y - o) * quelle.h / hoehe, (y - o + 1) * quelle.h / hoehe));
+    for (let i = spalte.length - 2; i >= 0; i--) if (!spalte[i]) spalte[i] = spalte[i + 1];   // Loch: Farbe darunter
+    for (let i = 1; i < spalte.length; i++) if (!spalte[i]) spalte[i] = spalte[i - 1];          // unten offen: Farbe darüber
+    for (let y = o; y <= un; y++) p[y * b + x] = farbe(spalte[y - o]);
   }
   return p;
 }
@@ -125,15 +134,16 @@ function schraeg(quelle, vorlage, farbe) {   // wie schraeg() in abenteuer/muehl
 // ordner: der Ordner des Aussehens. Rückgabe { form, dateien, ohneSeite } oder { fehler }
 function bauen(ordner, { form, spiel } = {}) {
   const da = f => { try { return fs.readdirSync(ordner).find(n => n.toLowerCase() === f); } catch { return undefined; } };
-  if (!da(EINGABE[0])) return { fehler: `${path.join(ordner, EINGABE[0])} fehlt: ein Bild der Seite mit der Tür, am besten 340 × 230 Bildpunkte, Hintergrund durchsichtig.` };
+  if (!da(EINGABE[0])) return { fehler: `${path.join(ordner, EINGABE[0])} fehlt: ein Bild der Seite mit der Tür, am besten 340 × 230 Bildpunkte, das Haus füllt das ganze Bild.` };
   if (!form) { const vorhanden = [1, 2, 3, 4].filter(n => da(`house${n}_00.png`)); form = vorhanden.length === 1 ? vorhanden[0] : 1; }
   if (![1, 2, 3, 4].includes(+form)) return { fehler: `Form ${form} gibt es nicht, nur 1 bis 4.` };
   const dat = schickDat(spiel); if (!dat) return { fehler: 'SCHICK.DAT nicht gefunden: Spielordner wählen. Die schrägen Bilder folgen den Umrissen der Häuser des Spiels.' };
-  const { bilder, pal } = vorlagen(dat, +form), farbe = farbwahl(pal), quellen = [];
+  const { bilder, pal } = vorlagen(dat, +form), farbe = farbwahl(pal), quellen = [], hinweise = [];
   for (const f of EINGABE) {
     const n = da(f); if (!n) { quellen.push(quellen[0]); continue; }
     const q = pngLesen(fs.readFileSync(path.join(ordner, n))); if (!q) return { fehler: `${n} ist kein lesbares PNG (ohne Zeilensprung speichern).` };
-    quellen.push(hintergrund(q));
+    durchsicht(q, q.trns); if (loecher(q) > 0.02) hinweise.push(`${n} ist oben stellenweise durchsichtig. Das Haus sollte das ganze Bild füllen, das Dach als Streifen oben: schräg zeigt das Spiel es als volles Viereck, Lücken füllt es dort mit der Farbe darunter.`);
+    quellen.push(q);
   }
   const dateien = [];
   for (let n = 0; n < 20; n++) {
@@ -141,7 +151,7 @@ function bauen(ordner, { form, spiel } = {}) {
     const p = k < 4 ? gerade(q, v.b, v.h, farbe) : schraeg(q, v, farbe), name = `HOUSE${form}_${String(n).padStart(2, '0')}.png`;
     fs.writeFileSync(path.join(ordner, name), pngSchreiben(v.b, v.h, p, pal)); dateien.push(name);
   }
-  return { form: +form, dateien, ohneSeite: !da(EINGABE[1]) };
+  return { form: +form, dateien, ohneSeite: !da(EINGABE[1]), hinweise };
 }
 
 module.exports = { bauen, pngLesen, EINGABE };
@@ -152,5 +162,6 @@ if (require.main === module) {
   if (a.length !== 1) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(z => z.startsWith('//')).map(z => z.slice(3)).join('\n')); process.exit(1); }
   const r = bauen(a[0], { form: form && +form, spiel });
   if (r.fehler) { console.error(r.fehler); process.exit(1); }
+  for (const h of r.hinweise) console.log('Hinweis: ' + h);
   console.log(`${a[0]}: ${r.dateien.length} Bilder für Haus ${r.form}${r.ohneSeite ? ', seite.png fehlt, die andere Seite ist wie vorne' : ''}`);
 }
