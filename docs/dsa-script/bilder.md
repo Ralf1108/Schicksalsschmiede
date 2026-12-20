@@ -125,3 +125,5 @@ Dann in VS Code Rechtsklick auf den Ordner, `Hausbilder aus vorne.png und seite.
 - `vorne.png` und `seite.png` darf man liegen lassen, das Spiel liest nur `HOUSE…`. Nach einer Änderung einfach neu rechnen.
 
 Beispiel: die Mühle in `abenteuer/muehle`, `bilder/gebaeude/muehle/`. Bild 0 zeigt die Seite mit Tür, Schild, Mahlstein und Säcken, Bild 10 die andere Seite mit dem Wasserrad. Gemalt sind sie von `abenteuer/muehle/quelle/muehle_bilder.py` ganz neu, ohne Bildpunkte des Spiels: Vom Spiel übernimmt es nur, wo die schrägen Wände im Bild liegen, und rechnet 1 bis 9 und 11 bis 19 aus 0 und 10.
+
+Daneben steht das Haus der Kräuterfrau, gerechnet mit `hausbilder.js` aus `bilder/gebaeude/fachwerkhaus/vorne.png` und `seite.png`. Beim Hineingehen zeigt `gebäude namen.haus_der_kräuterfrau` in `start.abt` einen Text.

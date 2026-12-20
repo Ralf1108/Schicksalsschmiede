@@ -1,5 +1,9 @@
 {
   "tests": {
+    "Haus der Kräuterfrau": [
+      {"stadt": [4, 4]},
+      {"hinein": [4, 3], "erwarte": "SALBEI UND RAUCH"}
+    ],
     "Wein": [
       {"stadt": [6, 4]},
       {"hinein": [6, 3], "erwarte": "SEIT DREI TAGEN WEG"},
