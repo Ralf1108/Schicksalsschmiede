@@ -8,7 +8,7 @@ const crc32 = d => { let c = 0xffffffff; for (const x of d) c = TAB[(c ^ x) & 25
 function dateien(ordner, unter = '') {   // ohne Verstecktes (.vscode, .git), ohne ZIPs und ohne quelle/ (nur zum Bauen, der Browser lässt es auch weg)
   return fs.readdirSync(path.join(ordner, unter), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1).flatMap(e => {
     const n = unter + e.name;
-    if (e.name.startsWith('.') || /\.zip$/i.test(e.name) || n === 'quelle') return [];
+    if (e.name.startsWith('.') || /\.zip$/i.test(e.name) || n === 'quelle' || /^bilder\/gebaeude\/vorlage_/i.test(n)) return [];   // vorlage_*: Häuser des Spiels, nie weitergeben
     return e.isDirectory() ? dateien(ordner, n + '/') : e.isFile() ? [n] : [];
   });
 }

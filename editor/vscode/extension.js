@@ -365,6 +365,14 @@ async function hausbilder(uri) {
   vscode.window.showInformationMessage(`DSA Script: ${r.dateien.length} Bilder für ${name} gerechnet (Haus ${r.form}).${r.ohneSeite ? ' seite.png fehlt, die anderen Seiten sehen aus wie vorne.' : ''} Im Plan: "aussehen": "${name}"`);
 }
 
+async function hausvorlagen(uri) {   // Häuser des Spiels in bilder/gebaeude/vorlage_* auspacken
+  let g = uri && uri.fsPath;
+  if (!g) { const o = ordnerJetzt(); if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen.'); return; } g = path.join(o, 'bilder', 'gebaeude'); }
+  const r = require('./hausbilder').vorlagenAuspacken(g, { spiel: spielordnerGefunden() || undefined });
+  if (r.fehler) { vscode.window.showErrorMessage('DSA Script: ' + r.fehler); return; }
+  vscode.window.showInformationMessage(`DSA Script: ${r.ordner.join(', ')} in bilder/gebaeude ausgepackt. Ordner kopieren, umbenennen (ohne vorlage_), vorne.png und seite.png übermalen, dann Rechtsklick „Hausbilder … rechnen“. Die Vorlagen sind Bilder des Spiels: ZIP und Git lassen sie aus.`);
+}
+
 /* ---------- Weitergeben: prüfen, als ZIP neben den Ordner legen ---------- */
 const WEBSEITE = 'https://ralf1108.github.io/Schicksalsschmiede/', webseite = () => vscode.env.openExternal(vscode.Uri.parse(WEBSEITE));
 async function alsZip() {   // -> Pfad des ZIP oder undefined
@@ -454,6 +462,7 @@ function activate(ctx) {
     vscode.commands.registerCommand('dsaScript.alsZip', alsZip),
     vscode.commands.registerCommand('dsaScript.einfuehrung', einfuehrung),
     vscode.commands.registerCommand('dsaScript.hausbilder', hausbilder),
+    vscode.commands.registerCommand('dsaScript.hausvorlagen', hausvorlagen),
     vscode.commands.registerCommand('dsaScript.anleitung', () => seite('dsa-script/README.md')),
     vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('dsaScript.spielordner')) { geladenAus = null; kontext('spielGefunden', !!spielordnerGefunden()); } }),
     { dispose: spielBeenden });

@@ -393,7 +393,7 @@ static void aussehen_pruefen(const char *ordner)
 	if (!(d = opendir(pfad))) return;
 	while ((e = readdir(d))) {
 		static char z[300];
-		if (e->d_name[0] == '.' || daten_aussehen_benutzt(e->d_name)) continue;
+		if (e->d_name[0] == '.' || !strncmp(e->d_name, "vorlage_", 8) || daten_aussehen_benutzt(e->d_name)) continue;   /* vorlage_*: ausgepackte Häuser des Spiels */
 		snprintf(z, sizeof(z), "bilder/gebaeude/%s", e->d_name); q.datei = z; q.zeile = 0;
 		hinweis(q, "kein Gebäude und keine Gebäudeart hat dieses Aussehen, es bleibt ungenutzt");
 	}

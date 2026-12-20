@@ -43,3 +43,6 @@ editor/vscode/build/
 # Editor der Browser-Fassung: Monaco aus npm
 web/editor/node_modules/
 test/ausgabe/
+
+# Häuser des Spiels, ausgepackt als Vorlage (hausbilder.js --vorlagen): Spieldaten
+**/bilder/gebaeude/vorlage_*/

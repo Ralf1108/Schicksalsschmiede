@@ -125,6 +125,16 @@ Dann in VS Code Rechtsklick auf den Ordner, auf `vorne.png` oder `seite.png`, `H
 - Die Form wählt `--form 2` (Blockhaus) bis `4`, ohne Angabe die, deren Bilder schon im Ordner liegen, sonst 1.
 - `vorne.png` und `seite.png` darf man liegen lassen, das Spiel liest nur `HOUSE…`. Nach einer Änderung einfach neu rechnen.
 
+### Häuser des Spiels als Vorlage
+
+Rechtsklick auf den Ordner `bilder/gebaeude`, `Häuser des Spiels als Vorlage auspacken` (ohne VS Code: `node editor/vscode/hausbilder.js <abenteuer>/bilder/gebaeude --vorlagen`). Das legt `vorlage_steinhaus`, `vorlage_blockhaus`, `vorlage_fachwerk` und `vorlage_ziegeldach` an, je mit den 20 Bildern des Spiels und `vorne.png` und `seite.png` in doppelter Größe zum Übermalen. So geht es weiter:
+
+1. Einen Ordner kopieren und ohne `vorlage_` umbenennen, etwa `rote_schmiede`.
+2. `vorne.png` und `seite.png` übermalen.
+3. Rechtsklick, `Hausbilder … rechnen`. Die Form bleibt die der Vorlage.
+
+Die Vorlagen kommen aus dem eigenen `SCHICK.DAT` und sind Bilder des Spiels: Git (`.gitignore`), das ZIP zum Weitergeben und das Paket der Erweiterung lassen `vorlage_*` aus, die Prüfung meldet sie nicht als ungenutzt. Ein umbenannter Ordner wird dagegen mitgegeben, also vor dem Weitergeben übermalen.
+
 Beispiel: die Mühle in `abenteuer/muehle`, `bilder/gebaeude/muehle/`. Bild 0 zeigt die Seite mit Tür, Schild, Mahlstein und Säcken, Bild 10 die andere Seite mit dem Wasserrad. Gemalt sind sie von `abenteuer/muehle/quelle/muehle_bilder.py` ganz neu, ohne Bildpunkte des Spiels: Vom Spiel übernimmt es nur, wo die schrägen Wände im Bild liegen, und rechnet 1 bis 9 und 11 bis 19 aus 0 und 10.
 
 Daneben steht das Haus der Kräuterfrau, gerechnet mit `hausbilder.js` aus `bilder/gebaeude/fachwerkhaus/vorne.png` und `seite.png`. Beim Hineingehen zeigt `gebäude namen.haus_der_kräuterfrau` in `start.abt` einen Text.

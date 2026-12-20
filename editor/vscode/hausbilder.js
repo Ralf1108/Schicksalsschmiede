@@ -10,6 +10,7 @@
 // Farbtabelle ohne eigene Durchsichtigkeit (etwa ausgepackt aus dem Spiel) ist Farbe 128 durchsichtig.
 //
 //   node editor/vscode/hausbilder.js <Ordner> [--form 1-4] [--spiel <Spielordner>]
+//   node editor/vscode/hausbilder.js <abenteuer>/bilder/gebaeude --vorlagen   Häuser des Spiels als Vorlage auspacken (vorlage_steinhaus …)
 // Der Ordner ist etwa abenteuer/muehle/bilder/gebaeude/muehle. Ergebnis: HOUSE1_00.png bis HOUSE1_19.png darin.
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
@@ -154,11 +155,31 @@ function bauen(ordner, { form, spiel } = {}) {
   return { form: +form, dateien, ohneSeite: !da(EINGABE[1]), hinweise };
 }
 
-module.exports = { bauen, pngLesen, EINGABE };
+/* Häuser des Spiels als Vorlage: je Form ein Ordner vorlage_<name> mit den 20 Bildern und vorne.png/seite.png in doppelter
+   Größe zum Übermalen. Aus dem SCHICK.DAT des Nutzers, nie weitergeben: Git, ZIP und Prüfung lassen vorlage_* aus. */
+const FORMEN = ['steinhaus', 'blockhaus', 'fachwerk', 'ziegeldach'], VORLAGE = 'vorlage_';
+function doppelt(v) { const b = v.b * 2, h = v.h * 2, p = Buffer.alloc(b * h); for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) p[y * b + x] = v.p[(y >> 1) * v.b + (x >> 1)]; return { b, h, p }; }
+function vorlagenAuspacken(gebaeude, { spiel } = {}) {
+  const dat = schickDat(spiel); if (!dat) return { fehler: 'SCHICK.DAT nicht gefunden: Spielordner wählen. Die Vorlagen kommen aus deinem eigenen Spiel.' };
+  const ordner = [];
+  FORMEN.forEach((name, i) => {
+    const { bilder, pal } = vorlagen(dat, i + 1), o = path.join(gebaeude, VORLAGE + name); fs.mkdirSync(o, { recursive: true });
+    bilder.slice(0, 20).forEach((v, n) => fs.writeFileSync(path.join(o, `HOUSE${i + 1}_${String(n).padStart(2, '0')}.png`), pngSchreiben(v.b, v.h, v.p, pal)));
+    [[EINGABE[0], 0], [EINGABE[1], 10]].forEach(([f, n]) => { const d = doppelt(bilder[n]); fs.writeFileSync(path.join(o, f), pngSchreiben(d.b, d.h, d.p, pal)); });
+    ordner.push(VORLAGE + name);
+  });
+  return { ordner };
+}
+
+module.exports = { bauen, pngLesen, EINGABE, vorlagenAuspacken, VORLAGE };
 
 if (require.main === module) {
   const a = process.argv.slice(2), wert = n => { const i = a.indexOf('--' + n); return i < 0 ? undefined : a.splice(i, 2)[1]; };
-  const form = wert('form'), spiel = wert('spiel');
+  const form = wert('form'), spiel = wert('spiel'), ausp = a.indexOf('--vorlagen'); if (ausp >= 0) a.splice(ausp, 1);
+  if (ausp >= 0 && a.length === 1) {
+    const r = vorlagenAuspacken(a[0], { spiel }); if (r.fehler) { console.error(r.fehler); process.exit(1); }
+    console.log(`${a[0]}: ${r.ordner.join(', ')} ausgepackt. Nur für dich, nicht weitergeben: Git und ZIP lassen vorlage_* aus.`); process.exit(0);
+  }
   if (a.length !== 1) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(z => z.startsWith('//')).map(z => z.slice(3)).join('\n')); process.exit(1); }
   const r = bauen(a[0], { form: form && +form, spiel });
   if (r.fehler) { console.error(r.fehler); process.exit(1); }

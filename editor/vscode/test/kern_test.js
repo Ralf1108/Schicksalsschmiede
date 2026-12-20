@@ -326,6 +326,20 @@ ht = K.hilfe('wer.talent', '  wenn wer.talent[talente.klettern] > 3', vorlage, L
     }
     pruef('Hausbilder: nur Hausfarben', farben);
     pruef('Hausbilder: Umriss wie das Vorbild', gleich / alle > 0.97, gleich / alle);
+    // Häuser des Spiels als Vorlage: vier Ordner mit 20 Bildern, vorne.png und seite.png; neu gerechnet fast gleich dem Original
+    const g = path.join(tmp, 'abt'), v = H.vorlagenAuspacken(path.join(g, 'bilder', 'gebaeude'));
+    pruef('Vorlagen: vier Ordner', v.ordner && v.ordner.join() === 'vorlage_steinhaus,vorlage_blockhaus,vorlage_fachwerk,vorlage_ziegeldach', v);
+    const fw = path.join(g, 'bilder', 'gebaeude', 'vorlage_fachwerk'), orig = n => H.pngLesen(fs.readFileSync(path.join(fw, `HOUSE3_${String(n).padStart(2, '0')}.png`)));
+    pruef('Vorlagen: 22 Dateien je Ordner', fs.readdirSync(fw).length === 22, fs.readdirSync(fw));
+    const vo = H.pngLesen(fs.readFileSync(path.join(fw, 'vorne.png'))), o0 = orig(0);
+    pruef('Vorlagen: vorne.png doppelt so groß wie Bild 0', vo.w === o0.w * 2 && vo.h === o0.h * 2, [vo.w, vo.h, o0.w, o0.h]);
+    const kopie = path.join(g, 'bilder', 'gebaeude', 'mein_fachwerk'); fs.cpSync(fw, kopie, { recursive: true });
+    const alt = Array.from({ length: 20 }, (_, n) => orig(n)), r2 = H.bauen(kopie);
+    pruef('Vorlagen: neu gerechnet als Haus 3', r2.form === 3 && r2.dateien.length === 20, r2);
+    let g2 = 0, a2 = 0; for (let n = 0; n < 20; n++) { const x = H.pngLesen(fs.readFileSync(path.join(kopie, r2.dateien[n]))); for (let i = 0; i < x.index.length; i++) { a2++; if ((x.index[i] === 128) === (alt[n].index[i] === 128)) g2++; } }
+    pruef('Vorlagen: neu gerechnet, Umriss wie das Spiel', g2 / a2 > 0.97, g2 / a2);
+    fs.writeFileSync(path.join(g, 'start.abt'), '');
+    pruef('Vorlagen: nicht im ZIP', !require('../packe').dateien(g).some(n => /vorlage_/.test(n)), require('../packe').dateien(g).length);
   }
   fs.rmSync(tmp, { recursive: true, force: true });
 }

@@ -1,5 +1,9 @@
 # Neues in DSA Script für VS Code
 
+## Noch nicht veröffentlicht
+
+- **Häuser des Spiels als Vorlage:** Rechtsklick auf `bilder/gebaeude`, `Häuser des Spiels als Vorlage auspacken`. Legt `vorlage_steinhaus` bis `vorlage_ziegeldach` an, je mit den 20 Bildern und `vorne.png`/`seite.png` zum Übermalen, aus dem eigenen Spiel. ZIP und Git lassen `vorlage_*` aus.
+
 ## 0.8.0 (20.12.2026)
 
 Eigene Häuser: jede Stadt kann Gebäude mit eigenem Aussehen haben, ein Haus entsteht aus zwei Bildern. Ein Bruch, siehe **Bruch**: wer in 0.7.0 `"haus"` am Gebäude schrieb, stellt auf `"aussehen"` um. Die Prüfung nennt das neue Wort.
