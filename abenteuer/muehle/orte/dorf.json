@@ -19,7 +19,7 @@
   ],
   "felder": {"p": "platz"},
   "gebäude": {
-    "M": {"art": "sonder", "name": "namen.haus_des_müllers"},
+    "M": {"art": "gebäudearten.mühle", "name": "namen.haus_des_müllers"},
     "T": {"art": "kneipe", "name": "namen.zum_schwarzen_bach"},
     "W": {"art": "wegweiser", "nummer": 1}
   },
