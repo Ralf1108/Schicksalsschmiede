@@ -6,7 +6,7 @@ Zwei Arten, beide brauchen die eigenen Spieldateien (`DSA_GAME_DIR`, sonst der G
 
 | Test | Was er prüft | Dauer |
 |---|---|---|
-| `test/abenteuer/` | alle Abenteuer-Ereignisse ohne Bild und Ton, in Node | rund 80 Sekunden |
+| `test/abenteuer/` | alle Abenteuer-Ereignisse ohne Bild und Ton, in Node | rund 35 Sekunden |
 | `web/test/rauchtest.js` | Start bis in den Tempel im echten Browser, PC- und Handygröße | rund 2 Minuten |
 | `web/test/editortest.js` | Editor neben dem Spiel: ZIP wählen, ändern, neu laden, Fehler an der Zeile, ZIP herunterladen | rund 1 Minute |
 

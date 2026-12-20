@@ -370,18 +370,21 @@ def build_stufe(fix_bugs: int, exe_name: str, extra_defines: list[str], copy_to_
         dirty_c.append(f"../src/{c_path.name}")
 
     if dirty_c:
-        print(f"      Kompiliere {len(dirty_c)} Spiel-Module gebuendelt fuer FIX_BUGS={fix_bugs} ({exe_name})...")
-        c_rsp = obj_dir / "dirty_c.rsp"
-        c_rsp.write_text("\n".join(dirty_c) + "\n", encoding="utf-8")
-        batch_cmd = (
-            f"gcc.exe -m32 -std=gnu99 -O2 -fno-strict-overflow -fno-aggressive-loop-optimizations -fpack-struct=1 -fsigned-char -w "
-            f"{def_str} -I../src -I../src/AIL -I../platform -I../third_party/SDL2/include "
-            f"-c @dirty_c.rsp"
-        )
-        rc, out = run_cmd_win(batch_cmd, cwd=obj_dir)
-        if rc != 0:
-            print(f"\n--- FEHLER beim gebuendelten Kompilieren ---\n{out}", file=sys.stderr)
-            raise RuntimeError("Spiel-Module konnten nicht uebersetzt werden.")
+        # in Buendeln, die gleichzeitig laufen: ein gcc je Buendel (Kerne weniger zwei, wie test/alles.mjs)
+        teile = max(1, min(len(dirty_c), (os.cpu_count() or 4) - 2))
+        print(f"      Kompiliere {len(dirty_c)} Spiel-Module in {teile} Buendeln fuer FIX_BUGS={fix_bugs} ({exe_name})...")
+        def buendel(k: int) -> tuple[int, str]:
+            rsp = obj_dir / f"dirty_c_{k}.rsp"
+            rsp.write_text("\n".join(dirty_c[k::teile]) + "\n", encoding="utf-8")
+            return run_cmd_win(
+                f"gcc.exe -m32 -std=gnu99 -O2 -fno-strict-overflow -fno-aggressive-loop-optimizations -fpack-struct=1 -fsigned-char -w "
+                f"{def_str} -I../src -I../src/AIL -I../platform -I../third_party/SDL2/include "
+                f"-c @{rsp.name}", cwd=obj_dir)
+        with ThreadPoolExecutor(teile) as ex:
+            for rc, out in ex.map(buendel, range(teile)):
+                if rc != 0:
+                    print(f"\n--- FEHLER beim gebuendelten Kompilieren ---\n{out}", file=sys.stderr)
+                    raise RuntimeError("Spiel-Module konnten nicht uebersetzt werden.")
 
     # Plattform-Dateien
     plat_defs = [
@@ -471,11 +474,14 @@ def build_stufe(fix_bugs: int, exe_name: str, extra_defines: list[str], copy_to_
     if copy_to_default:
         shutil.copy2(WIN_BUILD_DIR / exe_name, WIN_BUILD_DIR / "SCHICK_PORT.EXE")
         default_exe = build_out_dir / "SCHICK_PORT.EXE"
-        shutil.copy2(WIN_BUILD_DIR / exe_name, default_exe)
-        for rdir in release_dirs:
-            if rdir.exists():
-                shutil.copy2(default_exe, rdir / "SCHICK_PORT.EXE")
-        print(f"      Standard-EXE: {default_exe} ({default_exe.stat().st_size:,} Bytes)")
+        try:
+            shutil.copy2(WIN_BUILD_DIR / exe_name, default_exe)
+            for rdir in release_dirs:
+                if rdir.exists():
+                    shutil.copy2(default_exe, rdir / "SCHICK_PORT.EXE")
+            print(f"      Standard-EXE: {default_exe} ({default_exe.stat().st_size:,} Bytes)")
+        except PermissionError:   # das Spiel laeuft gerade: die neue EXE steht unter ihrem eigenen Namen bereit
+            print(f"      Hinweis: {default_exe.name} laeuft gerade und bleibt alt, neu ist {exe_name}")
 
     return out_exe
 

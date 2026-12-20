@@ -62,7 +62,7 @@ node test/alles.mjs --alle     # alles, etwa vor einem Release
 node test/alles.mjs --zeige    # nur zeigen, was laufen würde
 ```
 
-Baut zuerst Testspiel, Browser-Fassung und bei Spielcode die Windows-Fassung, dann laufen Prüfungen, Lösungen, Editortests (PC und Handy) und der Test in VS Code gleichzeitig, so viele wie logische Kerne weniger zwei. Die ganze Reihe dauert etwa drei Minuten statt zwanzig. Ausgaben in `test/ausgabe/`, Einzelheiten in [test/README.md](../test/README.md).
+Baut zuerst Testspiel, Browser-Fassung und bei Spielcode die Windows-Fassung, dann laufen Prüfungen, Lösungen, Editortests (PC und Handy) und der Test in VS Code gleichzeitig, so viele wie logische Kerne weniger zwei. Die ganze Reihe dauert gut zwei Minuten (137 s am 20.12.2026), am längsten brauchen Browser-Bau und danach die Editortests. Ausgaben in `test/ausgabe/`, Einzelheiten in [test/README.md](../test/README.md).
 
 ## Speicherfehler finden
 

@@ -124,7 +124,7 @@ async function arbeite(k, n) {
     if (nr++ % n !== k) continue;
     const e = { k: `${art} ${a} ${b}`, laeufe: 0, endlos: 0, absturz: 0, anders: 0, text: [] }; let h = 5381n;
     const von = hat('wild') ? 100000 : 0; for (let s = von; s < von + +arg('saaten', SAAT[art]); s++) {
-      const r = S.lauf(art, a, b, s); if (!r) continue;
+      const r = S.lauf(art, a, b, s); if (!r) { if (s === von && art !== 'tuer') break; continue; }   // gibt es den Fall mit der ersten Saat nicht (etwa keine Truhe), dann mit keiner. Nur Türen hängen von der Saat ab
       e.laeufe++; if (r.schluss.startsWith('ENDLOS')) e.endlos++; else if (r.schluss.startsWith('ABSTURZ')) { e.absturz++; e.text.push(`${art} ${a} ${b} ${s}: ${r.schluss}`); }
       for (const c of r.h.slice(0, 16)) h = (h * 33n + BigInt(c.charCodeAt(0))) & 0xffffffffffffffffn;
       if (T && T.lauf(art, a, b, s)?.h !== r.h && e.anders++ < 1) {
