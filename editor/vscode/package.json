@@ -28,7 +28,8 @@
    { "command": "dsaScript.beispielOeffnen", "title": "Beispiel öffnen …", "category": "DSA Script", "icon": "$(library)" },
    { "command": "dsaScript.alsZip", "title": "Abenteuer als ZIP packen", "category": "DSA Script", "icon": "$(file-zip)" },
    { "command": "dsaScript.einfuehrung", "title": "Einführung öffnen", "category": "DSA Script", "icon": "$(mortar-board)" },
-   { "command": "dsaScript.anleitung", "title": "Anleitung öffnen (im Browser)", "category": "DSA Script", "icon": "$(book)" }
+   { "command": "dsaScript.anleitung", "title": "Anleitung öffnen (im Browser)", "category": "DSA Script", "icon": "$(book)" },
+   { "command": "dsaScript.hausbilder", "title": "Hausbilder aus vorne.png und seite.png rechnen", "category": "DSA Script", "icon": "$(file-media)" }
   ],
   "keybindings": [
    { "command": "dsaScript.spielStarten", "key": "f5", "when": "(dsaScript.imAbenteuer || dsaScript.abenteuerOffen) && !inDebugMode" },
@@ -36,6 +37,7 @@
   ],
   "menus": {
    "file/newFile": [{ "command": "dsaScript.neuesAbenteuer", "group": "file" }],
+   "explorer/context": [{ "command": "dsaScript.hausbilder", "when": "explorerResourceIsFolder && resourcePath =~ /[\\\\/]bilder[\\\\/]gebaeude[\\\\/][^\\\\/]+$/", "group": "7_modification" }],
    "editor/title": [
     { "command": "dsaScript.spielStarten", "when": "dsaScript.imAbenteuer && !dsaScript.spielLaeuft", "group": "navigation" },
     { "command": "dsaScript.spielBeenden", "when": "dsaScript.imAbenteuer && dsaScript.spielLaeuft", "group": "navigation" },

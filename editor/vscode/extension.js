@@ -40,33 +40,7 @@ function rohBildUrl(name, b) {
 
 /* PNG des Abenteuers (ressourcen.x) für die Hilfe: gelesen, kleine vergrößert, als Kopie neben die Bilder des Spiels gelegt.
    Ein Verweis auf die Datei im Abenteuerordner zeigt VS Code im Tooltip nicht zuverlässig an */
-function pngLesen(d) {
-  const zlib = require('zlib');
-  if (d.readUInt32BE(0) !== 0x89504e47) return null;
-  let w = 0, h = 0, tiefe = 0, art = 0, pal = null, trns = null; const idat = [];
-  for (let i = 8; i < d.length;) {
-    const l = d.readUInt32BE(i), typ = d.toString('latin1', i + 4, i + 8), x = d.subarray(i + 8, i + 8 + l); i += 12 + l;
-    if (typ === 'IHDR') { w = x.readUInt32BE(0); h = x.readUInt32BE(4); tiefe = x[8]; art = x[9]; if (x[12]) return null; }
-    else if (typ === 'PLTE') pal = x; else if (typ === 'tRNS') trns = x; else if (typ === 'IDAT') idat.push(x); else if (typ === 'IEND') break;
-  }
-  const kanaele = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[art]; if (!kanaele || (tiefe !== 8 && !(art === 3 && tiefe < 8))) return null;
-  const bpp = Math.max(1, kanaele * tiefe / 8), zeile = Math.ceil(w * kanaele * tiefe / 8), roh = zlib.inflateSync(Buffer.concat(idat)), z = Buffer.alloc(zeile * h);
-  for (let y = 0; y < h; y++) {
-    const f = roh[y * (zeile + 1)], q = roh.subarray(y * (zeile + 1) + 1, (y + 1) * (zeile + 1));
-    for (let x = 0; x < zeile; x++) {
-      const a = x >= bpp ? z[y * zeile + x - bpp] : 0, b = y ? z[(y - 1) * zeile + x] : 0, c = x >= bpp && y ? z[(y - 1) * zeile + x - bpp] : 0;
-      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
-      z[y * zeile + x] = (q[x] + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f]) & 255;
-    }
-  }
-  const rgba = Buffer.alloc(w * h * 4);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const o = (y * w + x) * 4, s = y * zeile;
-    if (art === 3) { const n = tiefe === 8 ? z[s + x] : (z[s + (x * tiefe >> 3)] >> (8 - tiefe - (x * tiefe & 7))) & ((1 << tiefe) - 1); rgba[o] = pal[n * 3]; rgba[o + 1] = pal[n * 3 + 1]; rgba[o + 2] = pal[n * 3 + 2]; rgba[o + 3] = trns && n < trns.length ? trns[n] : 255; }
-    else { const q = s + x * kanaele, g = art === 0 || art === 4; rgba[o] = z[q]; rgba[o + 1] = z[q + (g ? 0 : 1)]; rgba[o + 2] = z[q + (g ? 0 : 2)]; rgba[o + 3] = art === 4 ? z[q + 1] : art === 6 ? z[q + 3] : 255; }
-  }
-  return { w, h, rgba };
-}
+const { pngLesen } = require('./hausbilder');   // liest jede Art von PNG
 function eigenesBild(datei) {
   try {
     const st = fs.statSync(datei); if (st.size > 2000000) return null;
@@ -367,6 +341,23 @@ function ordnerJetzt() {
   return (vscode.workspace.workspaceFolders || []).map(w => w.uri.fsPath).find(p => fs.existsSync(path.join(p, 'start.abt')));
 }
 
+/* ---------- Hausbilder: aus vorne.png und seite.png die 20 Bilder eines Hauses rechnen (hausbilder.js) ---------- */
+async function hausbilder(uri) {
+  let ordner = uri && uri.fsPath;
+  if (!ordner) {
+    const o = ordnerJetzt(); if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen.'); return; }
+    const g = path.join(o, 'bilder', 'gebaeude'), da = fs.existsSync(g) ? fs.readdirSync(g).filter(n => fs.statSync(path.join(g, n)).isDirectory()) : [];
+    const mit = da.filter(n => fs.readdirSync(path.join(g, n)).some(f => f.toLowerCase() === 'vorne.png'));
+    if (!mit.length) { vscode.window.showInformationMessage(`DSA Script: Leg in bilder/gebaeude/<name>/ ein Bild vorne.png (Seite mit der Tür) und seite.png (die anderen Seiten), dann rechnet dieser Befehl die 20 Bilder des Hauses.${da.length ? '' : ' Den Ordner bilder/gebaeude gibt es noch nicht.'}`); return; }
+    const w = mit.length === 1 ? mit[0] : await vscode.window.showQuickPick(mit, { placeHolder: 'Welches Aussehen?' }); if (!w) return;
+    ordner = path.join(g, w);
+  }
+  const r = require('./hausbilder').bauen(ordner, { spiel: spielordnerGefunden() || undefined });
+  if (r.fehler) { vscode.window.showErrorMessage('DSA Script: ' + r.fehler); return; }
+  const name = path.basename(ordner);
+  vscode.window.showInformationMessage(`DSA Script: ${r.dateien.length} Bilder für ${name} gerechnet (Haus ${r.form}).${r.ohneSeite ? ' seite.png fehlt, die anderen Seiten sehen aus wie vorne.' : ''} Im Plan: "aussehen": "${name}"`);
+}
+
 /* ---------- Weitergeben: prüfen, als ZIP neben den Ordner legen ---------- */
 const WEBSEITE = 'https://ralf1108.github.io/Schicksalsschmiede/', webseite = () => vscode.env.openExternal(vscode.Uri.parse(WEBSEITE));
 async function alsZip() {   // -> Pfad des ZIP oder undefined
@@ -454,6 +445,7 @@ function activate(ctx) {
     vscode.commands.registerCommand('dsaScript.beispielOeffnen', beispielOeffnen),
     vscode.commands.registerCommand('dsaScript.alsZip', alsZip),
     vscode.commands.registerCommand('dsaScript.einfuehrung', einfuehrung),
+    vscode.commands.registerCommand('dsaScript.hausbilder', hausbilder),
     vscode.commands.registerCommand('dsaScript.anleitung', () => seite('dsa-script/README.md')),
     vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('dsaScript.spielordner')) { geladenAus = null; kontext('spielGefunden', !!spielordnerGefunden()); } }),
     { dispose: spielBeenden });

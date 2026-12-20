@@ -107,4 +107,21 @@ Ausprobiert mit Al'Anfa (nur lokal): weiß gekalkte Häuser, Sandstraße, türki
 
 Ein einzelnes Haus bekommt eigene Bilder über eine [Gebäudeart](daten.md#gebäudearten-und-aussehen) mit `"aussehen": "<name>"`. Die Bilder liegen in `bilder/gebaeude/<name>/`, benannt wie die eines Hauses des Spiels: `HOUSE1_00.png` bis `HOUSE1_19.png` (oder `HOUSE2_…` bis `HOUSE4_…`). Maße und Farben wie beim [Bildersatz einer Stadt](#bildersatz-einer-stadt), fehlende Bilder nimmt das Spiel aus dem Haus des Spiels. Die übrigen Häuser der Stadt behalten ihr Aussehen.
 
+### Aus zwei Bildern rechnen
+
+Das Spiel zeigt ein Haus nur von zwei Seiten: der Seite mit der Tür (Bilder 0 bis 9) und einer für die drei anderen Seiten (10 bis 19). Darum reichen zwei eigene Bilder:
+
+| Datei in `bilder/gebaeude/<name>/` | Was |
+|---|---|
+| `vorne.png` | die Seite mit der Tür |
+| `seite.png` | die anderen Seiten, freiwillig: fehlt sie, gilt `vorne.png` |
+
+Dann in VS Code Rechtsklick auf den Ordner, `Hausbilder aus vorne.png und seite.png rechnen` (oder Strg+Umschalt+P, `Hausbilder`). Ohne VS Code: `node editor/vscode/hausbilder.js abenteuer/<abenteuer>/bilder/gebaeude/<name>`. Daraus werden `HOUSE1_00.png` bis `HOUSE1_19.png`: nah, drei kleiner, sechs schräg.
+
+- **Größe:** beliebig, am besten 340 × 230 Bildpunkte (das Doppelte von Bild 0), ein Haus mit Dach, das den Rand berührt.
+- **Farben:** beliebig, jede wird die nächste der 31 Hausfarben. Durchsichtig bleibt, was im Bild durchsichtig ist. Hat das Bild keine durchsichtigen Stellen, wird die Farbe der linken oberen Ecke durchsichtig, etwa ein weißer Hintergrund.
+- **Die schrägen Bilder** folgen den Umrissen der Häuser des Spiels und brauchen dafür `SCHICK.DAT` (Spielordner). Bildpunkte des Spiels kommen nicht hinein.
+- Die Form wählt `--form 2` (Blockhaus) bis `4`, ohne Angabe die, deren Bilder schon im Ordner liegen, sonst 1.
+- `vorne.png` und `seite.png` darf man liegen lassen, das Spiel liest nur `HOUSE…`. Nach einer Änderung einfach neu rechnen.
+
 Beispiel: die Mühle in `abenteuer/muehle`, `bilder/gebaeude/muehle/`. Bild 0 zeigt die Seite mit Tür, Schild, Mahlstein und Säcken, Bild 10 die andere Seite mit dem Wasserrad. Gemalt sind sie von `abenteuer/muehle/quelle/muehle_bilder.py` ganz neu, ohne Bildpunkte des Spiels: Vom Spiel übernimmt es nur, wo die schrägen Wände im Bild liegen, und rechnet 1 bis 9 und 11 bis 19 aus 0 und 10.

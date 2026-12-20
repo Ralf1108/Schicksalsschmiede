@@ -46,6 +46,7 @@ Nur mal ansehen? Strg+Umschalt+P, `Beispiel öffnen`: zum Beispiel die Mühle am
 | **Umschalt+F12** | zeigt alle Stellen, die ihn benutzen |
 | **F2** | benennt einen Text, Namen oder ein Bild überall um |
 | **Strg+Umschalt+P**, dann `DSA` | alle Befehle der Erweiterung |
+| **Rechtsklick auf `bilder/gebaeude/<name>`** | `Hausbilder … rechnen`: aus `vorne.png` und `seite.png` die 20 Bilder eines Hauses |
 
 ## Was sie für dich tut
 

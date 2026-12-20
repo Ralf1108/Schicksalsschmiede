@@ -308,4 +308,26 @@ ht = K.hilfe('wer.talent', '  wenn wer.talent[talente.klettern] > 3', vorlage, L
   pruef('Hilfe zu aussehen.x', /Blockhaus/.test(K.hilfe('aussehen.blockhaus', '', mu, L, {}) || ''));
 }
 
+// Hausbilder: aus vorne.png und seite.png die 20 Bilder eines Hauses (braucht SCHICK.DAT, sonst übersprungen)
+{
+  const H = require('../hausbilder'), os = require('os'), muehle = path.join(REPO, 'abenteuer/muehle/bilder/gebaeude/muehle');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hausbilder-'));
+  pruef('Hausbilder: ohne vorne.png eine Meldung', /vorne\.png fehlt/.test(H.bauen(tmp).fehler || ''));
+  for (const [n, f] of [[0, 'vorne.png'], [10, 'seite.png']]) fs.copyFileSync(path.join(muehle, `HOUSE1_${String(n).padStart(2, '0')}.png`), path.join(tmp, f));
+  const r = H.bauen(tmp);
+  if (/SCHICK\.DAT/.test(r.fehler || '')) console.log('Hausbilder: übersprungen, SCHICK.DAT fehlt');
+  else {
+    pruef('Hausbilder: 20 Bilder', r.dateien && r.dateien.length === 20 && r.form === 1, r);
+    let gleich = 0, alle = 0, farben = true;
+    for (let n = 0; n < 20 && r.dateien; n++) {
+      const name = `HOUSE1_${String(n).padStart(2, '0')}.png`, a = H.pngLesen(fs.readFileSync(path.join(tmp, name))), b = H.pngLesen(fs.readFileSync(path.join(muehle, name)));
+      pruef('Hausbilder: Größe ' + name, a.w === b.w && a.h === b.h, [a.w, a.h, b.w, b.h]);
+      for (let i = 0; i < a.index.length; i++) { const v = a.index[i]; if (v !== 128 && (v < 129 || v > 159)) farben = false; alle++; if ((v === 128) === (b.index[i] === 128)) gleich++; }
+    }
+    pruef('Hausbilder: nur Hausfarben', farben);
+    pruef('Hausbilder: Umriss wie das Vorbild', gleich / alle > 0.97, gleich / alle);
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
 console.log(`Kern: ${schlecht ? 'NICHT ' : ''}BESTANDEN`); process.exitCode = schlecht ? 1 : 0;

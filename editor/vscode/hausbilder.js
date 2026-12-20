@@ -1,0 +1,156 @@
+// Die 20 Bilder eines Hauses aus zwei eigenen Bildern rechnen.
+//   vorne.png  die Seite mit der Tür
+//   seite.png  jede andere Seite (fehlt sie, gilt vorne.png auch hier)
+// Das Spiel zeigt ein Haus nur von diesen zwei Seiten, je in zehn Bildern: 0 nah, 1 bis 3 weiter weg, 4 bis 9 schräg
+// (das Haus steht links oder rechts der Straße). 10 bis 19 ebenso für die andere Seite.
+// Die schrägen Bilder folgen den Umrissen der Häuser des Spiels (aus SCHICK.DAT), die Bildpunkte kommen nur aus den eigenen Bildern.
+// Farben: jede Farbe wird die nächste der 31 Hausfarben (129 bis 159), durchsichtig wird 128. Hat ein Bild keine
+// durchsichtigen Stellen, gilt die Farbe der linken oberen Ecke als durchsichtig.
+//
+//   node editor/vscode/hausbilder.js <Ordner> [--form 1-4] [--spiel <Spielordner>]
+// Der Ordner ist etwa abenteuer/muehle/bilder/gebaeude/muehle. Ergebnis: HOUSE1_00.png bis HOUSE1_19.png darin.
+'use strict';
+const fs = require('fs'), path = require('path'), zlib = require('zlib');
+
+const LEER = 128, ERSTE = 129, LETZTE = 159, TDIVERSE = 185, HOUSE = 185;   // HOUSE1.NVF ist Datei 186 von SCHICK.DAT
+const GOG = 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
+const EINGABE = ['vorne.png', 'seite.png'];
+
+/* ---------- Spieldaten: Umrisse und Farben ---------- */
+function schickDat(ordner) {
+  for (const o of [ordner, process.env.DSA_GAME_DIR, GOG].filter(Boolean)) { try { return fs.readFileSync(path.join(o, 'SCHICK.DAT')); } catch { /* weiter */ } }
+  return null;
+}
+const datei = (dat, nr) => dat.subarray(dat.readUInt32LE(nr * 4), dat.readUInt32LE(nr * 4 + 4));
+function nvf(d) {   // wie bilder() in abenteuer/stadtbilder.py: Anzahl, je Bild Breite, Höhe, Länge, dann RLE mit 0x7f
+  const n = d.readUInt16LE(1), bilder = []; let o = 3 + 8 * n;
+  for (let i = 0; i < n; i++) {
+    const b = d.readUInt16LE(3 + 8 * i), h = d.readUInt16LE(5 + 8 * i), l = d.readUInt32LE(7 + 8 * i), q = d.subarray(o, o + l), p = Buffer.alloc(b * h);
+    for (let j = 0, k = 0; k < b * h && j < q.length;) { if (q[j] === 0x7f) { p.fill(q[j + 2], k, Math.min(b * h, k + q[j + 1])); k += q[j + 1]; j += 3; } else p[k++] = q[j++]; }
+    bilder.push({ b, h, p }); o += l;
+  }
+  return { bilder, rest: d.subarray(o) };
+}
+function vorlagen(dat, form) {
+  const { bilder } = nvf(datei(dat, HOUSE + form)), { rest } = nvf(datei(dat, TDIVERSE)), pal = Buffer.alloc(768);
+  for (let i = 0; i < 192; i++) { const v = rest[2 + i]; pal[0x80 * 3 + i] = v * 4 + (v >> 4); }
+  return { bilder, pal };
+}
+
+/* ---------- PNG lesen (jede Art) und schreiben (mit Farbtabelle) ---------- */
+function pngLesen(d) {
+  if (d.length < 8 || d.readUInt32BE(0) !== 0x89504e47) return null;
+  let w = 0, h = 0, tiefe = 0, art = 0, pal = null, trns = null; const idat = [];
+  for (let i = 8; i + 8 <= d.length;) {
+    const l = d.readUInt32BE(i), typ = d.toString('latin1', i + 4, i + 8), x = d.subarray(i + 8, i + 8 + l); i += 12 + l;
+    if (typ === 'IHDR') { w = x.readUInt32BE(0); h = x.readUInt32BE(4); tiefe = x[8]; art = x[9]; if (x[12]) return null; }
+    else if (typ === 'PLTE') pal = x; else if (typ === 'tRNS') trns = x; else if (typ === 'IDAT') idat.push(x); else if (typ === 'IEND') break;
+  }
+  const kanaele = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[art]; if (!kanaele || (tiefe !== 8 && !(art === 3 && tiefe < 8))) return null;
+  const bpp = Math.max(1, kanaele * tiefe / 8), zeile = Math.ceil(w * kanaele * tiefe / 8), roh = zlib.inflateSync(Buffer.concat(idat)), z = Buffer.alloc(zeile * h);
+  for (let y = 0; y < h; y++) {
+    const f = roh[y * (zeile + 1)], q = roh.subarray(y * (zeile + 1) + 1, (y + 1) * (zeile + 1));
+    for (let x = 0; x < zeile; x++) {
+      const a = x >= bpp ? z[y * zeile + x - bpp] : 0, b = y ? z[(y - 1) * zeile + x] : 0, c = x >= bpp && y ? z[(y - 1) * zeile + x - bpp] : 0;
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      z[y * zeile + x] = (q[x] + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f]) & 255;
+    }
+  }
+  const rgba = Buffer.alloc(w * h * 4), index = art === 3 ? Buffer.alloc(w * h) : null;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const o = (y * w + x) * 4, s = y * zeile;
+    if (art === 3) { const n = tiefe === 8 ? z[s + x] : (z[s + (x * tiefe >> 3)] >> (8 - tiefe - (x * tiefe & 7))) & ((1 << tiefe) - 1); index[y * w + x] = n; rgba[o] = pal[n * 3]; rgba[o + 1] = pal[n * 3 + 1]; rgba[o + 2] = pal[n * 3 + 2]; rgba[o + 3] = trns && n < trns.length ? trns[n] : 255; }
+    else { const q = s + x * kanaele, g = art === 0 || art === 4; rgba[o] = z[q]; rgba[o + 1] = z[q + (g ? 0 : 1)]; rgba[o + 2] = z[q + (g ? 0 : 2)]; rgba[o + 3] = art === 4 ? z[q + 1] : art === 6 ? z[q + 3] : 255; }
+  }
+  return { w, h, rgba, index };
+}
+const CRC = (() => { const t = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return t; })();
+function stueck(typ, daten) {
+  const k = Buffer.alloc(12 + daten.length); k.writeUInt32BE(daten.length, 0); k.write(typ, 4, 'latin1'); daten.copy(k, 8);
+  let c = -1; for (let i = 4; i < 8 + daten.length; i++) c = CRC[(c ^ k[i]) & 255] ^ (c >>> 8);
+  k.writeUInt32BE((c ^ -1) >>> 0, 8 + daten.length); return k;
+}
+function pngSchreiben(b, h, punkte, pal) {   // 8 Bit mit Farbtabelle, 128 durchsichtig (das Spiel liest nur die Nummern)
+  const kopf = Buffer.alloc(13); kopf.writeUInt32BE(b, 0); kopf.writeUInt32BE(h, 4); kopf[8] = 8; kopf[9] = 3;
+  const roh = Buffer.alloc((b + 1) * h); for (let y = 0; y < h; y++) punkte.copy(roh, y * (b + 1) + 1, y * b, (y + 1) * b);
+  const trns = Buffer.alloc(LEER + 1, 255); trns[LEER] = 0;
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), stueck('IHDR', kopf), stueck('PLTE', pal), stueck('tRNS', trns), stueck('IDAT', zlib.deflateSync(roh, { level: 9 })), stueck('IEND', Buffer.alloc(0))]);
+}
+
+/* ---------- Rechnen ---------- */
+function hintergrund(bild) {   // ganz deckend: die Farbe der linken oberen Ecke wird durchsichtig
+  const { rgba } = bild; for (let i = 3; i < rgba.length; i += 4) if (rgba[i] < 255) return bild;
+  const [r, g, b] = rgba; for (let i = 0; i < rgba.length; i += 4) if (Math.abs(rgba[i] - r) + Math.abs(rgba[i + 1] - g) + Math.abs(rgba[i + 2] - b) < 24) rgba[i + 3] = 0;
+  return bild;
+}
+function mittel(bild, x0, x1, y0, y1) {   // Mittel über das Rechteck [x0,x1) × [y0,y1) in Bildpunkten der Quelle, mit Durchsichtigkeit
+  const { w, h, rgba } = bild, nx = Math.min(8, Math.max(1, Math.ceil(x1 - x0))), ny = Math.min(8, Math.max(1, Math.ceil(y1 - y0)));
+  let r = 0, g = 0, b = 0, a = 0;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = Math.min(w - 1, Math.max(0, Math.floor(x0 + (i + 0.5) * (x1 - x0) / nx))), y = Math.min(h - 1, Math.max(0, Math.floor(y0 + (j + 0.5) * (y1 - y0) / ny))), o = (y * w + x) * 4, al = rgba[o + 3];
+    r += rgba[o] * al; g += rgba[o + 1] * al; b += rgba[o + 2] * al; a += al;
+  }
+  return a < 128 * nx * ny ? null : [r / a, g / a, b / a];
+}
+function farbwahl(pal) {
+  const merk = new Map();
+  return f => {
+    if (!f) return LEER;
+    const k = (f[0] >> 2) << 12 | (f[1] >> 2) << 6 | f[2] >> 2; if (merk.has(k)) return merk.get(k);
+    let best = ERSTE, d0 = Infinity;
+    for (let n = ERSTE; n <= LETZTE; n++) { const dr = f[0] - pal[n * 3], dg = f[1] - pal[n * 3 + 1], db = f[2] - pal[n * 3 + 2], d = 2 * dr * dr + 4 * dg * dg + 3 * db * db; if (d < d0) { d0 = d; best = n; } }
+    merk.set(k, best); return best;
+  };
+}
+function gerade(quelle, b, h, farbe) {   // ganzes Bild auf b × h
+  const p = Buffer.alloc(b * h, LEER), sx = quelle.w / b, sy = quelle.h / h;
+  for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) p[y * b + x] = farbe(mittel(quelle, x * sx, (x + 1) * sx, y * sy, (y + 1) * sy));
+  return p;
+}
+function schraeg(quelle, vorlage, farbe) {   // wie schraeg() in abenteuer/muehle/quelle/schraeg.py: je Spalte der Vorlage oberer und unterer Rand, die Lage folgt der Tiefe (1 / Höhe)
+  const { b, h, p: vp } = vorlage, p = Buffer.alloc(b * h, LEER), rand = [];
+  for (let x = 0; x < b; x++) { let o = -1, u = -1; for (let y = 0; y < h; y++) if (vp[y * b + x] !== LEER) { if (o < 0) o = y; u = y; } rand.push(o < 0 ? null : [o, u]); }
+  const gueltig = [...rand.keys()].filter(x => rand[x]); if (!gueltig.length) return p;
+  const tief = x => 1 / (rand[x][1] - rand[x][0] + 1), t0 = Math.min(...gueltig.map(tief)), t1 = Math.max(...gueltig.map(tief));
+  const nah = gueltig.reduce((m, x) => tief(x) < tief(m) ? x : m, gueltig[0]), spiegel = nah > b / 2, breite = quelle.w / gueltig.length;
+  for (const x of gueltig) {
+    const u = t1 === t0 ? 0 : (tief(x) - t0) / (t1 - t0); let sx = u * (quelle.w - breite); if (spiegel) sx = quelle.w - breite - sx;
+    const [o, un] = rand[x], hoehe = un - o + 1;
+    for (let y = o; y <= un; y++) p[y * b + x] = farbe(mittel(quelle, sx, sx + breite, (y - o) * quelle.h / hoehe, (y - o + 1) * quelle.h / hoehe));
+  }
+  return p;
+}
+
+/* ---------- Alles zusammen ---------- */
+// ordner: der Ordner des Aussehens. Rückgabe { form, dateien, ohneSeite } oder { fehler }
+function bauen(ordner, { form, spiel } = {}) {
+  const da = f => { try { return fs.readdirSync(ordner).find(n => n.toLowerCase() === f); } catch { return undefined; } };
+  if (!da(EINGABE[0])) return { fehler: `${path.join(ordner, EINGABE[0])} fehlt: ein Bild der Seite mit der Tür, am besten 340 × 230 Bildpunkte, Hintergrund durchsichtig.` };
+  if (!form) { const vorhanden = [1, 2, 3, 4].filter(n => da(`house${n}_00.png`)); form = vorhanden.length === 1 ? vorhanden[0] : 1; }
+  if (![1, 2, 3, 4].includes(+form)) return { fehler: `Form ${form} gibt es nicht, nur 1 bis 4.` };
+  const dat = schickDat(spiel); if (!dat) return { fehler: 'SCHICK.DAT nicht gefunden: Spielordner wählen. Die schrägen Bilder folgen den Umrissen der Häuser des Spiels.' };
+  const { bilder, pal } = vorlagen(dat, +form), farbe = farbwahl(pal), quellen = [];
+  for (const f of EINGABE) {
+    const n = da(f); if (!n) { quellen.push(quellen[0]); continue; }
+    const q = pngLesen(fs.readFileSync(path.join(ordner, n))); if (!q) return { fehler: `${n} ist kein lesbares PNG (ohne Zeilensprung speichern).` };
+    quellen.push(hintergrund(q));
+  }
+  const dateien = [];
+  for (let n = 0; n < 20; n++) {
+    const v = bilder[n], q = quellen[n < 10 ? 0 : 1], k = n % 10;
+    const p = k < 4 ? gerade(q, v.b, v.h, farbe) : schraeg(q, v, farbe), name = `HOUSE${form}_${String(n).padStart(2, '0')}.png`;
+    fs.writeFileSync(path.join(ordner, name), pngSchreiben(v.b, v.h, p, pal)); dateien.push(name);
+  }
+  return { form: +form, dateien, ohneSeite: !da(EINGABE[1]) };
+}
+
+module.exports = { bauen, pngLesen, EINGABE };
+
+if (require.main === module) {
+  const a = process.argv.slice(2), wert = n => { const i = a.indexOf('--' + n); return i < 0 ? undefined : a.splice(i, 2)[1]; };
+  const form = wert('form'), spiel = wert('spiel');
+  if (a.length !== 1) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(z => z.startsWith('//')).map(z => z.slice(3)).join('\n')); process.exit(1); }
+  const r = bauen(a[0], { form: form && +form, spiel });
+  if (r.fehler) { console.error(r.fehler); process.exit(1); }
+  console.log(`${a[0]}: ${r.dateien.length} Bilder für Haus ${r.form}${r.ohneSeite ? ', seite.png fehlt, die andere Seite ist wie vorne' : ''}`);
+}
