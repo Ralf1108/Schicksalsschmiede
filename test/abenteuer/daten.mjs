@@ -17,7 +17,7 @@ const FAELLE = [
   ['stadt', '{"plan": ["', '', '', 'Text endet nicht'], ['stadt', '{"plan": [', '', '', 'die Datei endet zu früh'], ['stadt', '[]', '', '', 'die Datei muss mit { beginnen'], ['stadt', STADT, 'müden', 'm\\u00fcden', ''],
   // Stadt
   ['stadt', STADT, ',,,,,,W,', ',,,,,,,W,', 'Zeile 5: eine Zeile des Plans hat 16 Zeichen, hier sind es 17'], ['stadt', STADT, '"art": "krämer"', '"art": "bäcker"', '"bäcker" gibt es nicht. Möglich: kneipe, heiler, krämer'],
-  ['stadt', STADT, '"tür": "nord"', '"tür": "west"', 'K auf Feld 7,5: vor der Tür ist keine Straße'], ['stadt', STADT, '"haus": 3', '"hausnummer": 3', '"hausnummer" gibt es hier nicht'],
+  ['stadt', STADT, '"tür": "nord"', '"tür": "west"', 'K auf Feld 7,5: vor der Tür ist keine Straße'], ['stadt', STADT, '"aussehen": "aussehen.fachwerk"', '"hausnummer": 3', '"hausnummer" gibt es hier nicht'],
   ['stadt', STADT, ',,,,a.,K.S,', ',,,,a.,KXS,', 'Feld 8,5: das Zeichen X gibt es nicht'], ['stadt', STADT, '"gott": "peraine", ', '', 'hier fehlt "gott"'],
   ['stadt', STADT, '"name": "Rehkeule"', '"name": "Keule €"', 'ein Zeichen in diesem Text kennt das Spiel nicht'], ['stadt', STADT, 'W,,,,,,,,,"', ',,,,,,,,,,"', 'das Gebäude W steht nicht im Plan'],
   // Dungeon

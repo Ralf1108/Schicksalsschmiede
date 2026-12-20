@@ -451,7 +451,12 @@ signed int g_town_refresh_x_target;	// ds:0xe40c
 signed int g_always_zero1;		// ds:0xe40e, writeonly (0)
 signed int g_always_zero2;		// ds:0xe410, writeonly (0)
 signed int g_entrance_angle;		// ds:0xe412, side of the entrance relative to the view direction, 2 = facing the party
+#if defined(__BORLANDC__)
 unsigned char *g_town_tex[6];			// ds:0xe414
+#else
+unsigned char *g_town_tex[6 + AUSSEHEN_MAX];
+signed char g_visual_square_aussehen[29];
+#endif
 
 
 /**
@@ -1433,11 +1438,17 @@ void town_building_textures(void)
 	signed char bi;
 	unsigned char c2;
 	int16_t *ptr;
+#if !defined(__BORLANDC__)
+	signed int aussehen;
+#endif
 
 	for (i = 0; i < 29; i++) {
 
 		c1 = g_visual_square_draw_order[i];
 		c2 = g_visual_square_vals[c1];
+#if !defined(__BORLANDC__)
+		aussehen = g_visual_square_aussehen[c1];
+#endif
 
 		if (c2 != 0) {
 
@@ -1469,6 +1480,12 @@ void town_building_textures(void)
 						bi == TOWN_TILE_TEMPLE ? 188 : (
 						bi == TOWN_TILE_INN_OR_TAVERN ? 232 : (
 						bi == TOWN_TILE_MERCHANT ? 233 : 185))))));
+#if !defined(__BORLANDC__)
+					/* eigenes Aussehen: gleiche Form, Bilder aus dem eigenen Puffer g_town_tex[6 + aussehen] */
+					if (bi >= TOWN_TILE_HOUSE_1 && bi <= TOWN_TILE_HOUSE_4 && aussehen >= 0 && aussehen < AUSSEHEN_MAX && g_town_tex[6 + aussehen]) {
+						tex_set = 190 + aussehen;
+					}
+#endif
 
 					if ((nvf_no = ptr[2]) != -1) {
 
@@ -1721,7 +1738,11 @@ void load_town_texture(signed int x, signed int y, signed int nvf_no, signed int
 #if FIX_0439
 		!tempel &&
 #endif
+#if !defined(__BORLANDC__)
+		!direction && (((tex_set >= 2) && (tex_set <= 5)) || ((tex_set >= 6) && (tex_set < 6 + AUSSEHEN_MAX))) &&
+#else
 		!direction && (tex_set >= 2) && (tex_set <= 5) &&
+#endif
 		((nvf_no % 10 == 5) || (nvf_no % 10 == 6) || (nvf_no % 10 == 7) || (nvf_no % 10 == 9)
 #if FIX_0443
 		/* Fix 443: auch die Wand direkt neben der Gruppe (4 und 8 bzw. 14 und 18) steht links verkehrt herum.

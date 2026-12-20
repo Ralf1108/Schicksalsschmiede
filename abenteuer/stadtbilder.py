@@ -1,5 +1,5 @@
 """Bildersatz einer Stadt: die Bilder des Spiels als PNG auspacken, bearbeiten und als Unterordner ins Abenteuer legen.
-Das Spiel liest die PNG selbst ("bilder": "<Unterordner>" im Stadtplan) und baut daraus beim Laden die Dateien des Spiels.
+Das Spiel liest die PNG selbst ("häuser": "<Unterordner>" im Stadtplan, oder bilder/gebaeude/<name>/ für ein einzelnes Haus) und baut daraus beim Laden die Dateien des Spiels.
 
   python abenteuer/stadtbilder.py auspacken <PNG-Ordner>                PNG aus der eigenen Kopie des Spiels
   python abenteuer/stadtbilder.py auspacken <PNG-Ordner> <NVF-Ordner>   PNG aus NVF-Dateien (HOUSE1.NVF ...), etwa einem alten Bildersatz

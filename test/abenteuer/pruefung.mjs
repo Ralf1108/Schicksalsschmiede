@@ -5,7 +5,7 @@ const nur = (start, weitere = {}) => ({ neu: { 'start.abt': start, ...weitere } 
 const S = (datei, ...tausch) => ({ von: 'suedweg', datei, tausch }), G = (datei, ...tausch) => ({ von: 'sonnenkoenig', datei, tausch });
 const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch }), K11 = KOPF;
 // Wo eine Datei im Abenteuer liegt, wie in Nativ/abenteuer/daten.c (daten_ordner): Namen ohne Ordner bekommen ihn hier
-const ORDNER = { namen: 'allgemein', ressourcen: 'allgemein', kaempfe: 'allgemein', loesung: 'andere', tests: 'andere', versionen: 'meta', nutzung: 'meta' };
+const ORDNER = { namen: 'allgemein', ressourcen: 'allgemein', kaempfe: 'allgemein', gebaeudearten: 'allgemein', loesung: 'andere', tests: 'andere', versionen: 'meta', nutzung: 'meta' };
 const IM = n => n.includes('/') ? n : n.endsWith('.abt') ? (n === 'start.abt' ? n : 'skripte/' + n) : !n.endsWith('.json') ? n : `${/^texte_/.test(n) ? 'allgemein' : ORDNER[n.slice(0, -5)] ?? 'orte'}/${n}`;
 const OHNE_ORDNER = t => t?.replace(/(^|[\s(„"])(orte|allgemein|andere|meta)\//gm, '$1');   // Meldungen vergleichen wie früher, wenn die Erwartung keinen Ordner nennt
 const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
@@ -101,7 +101,18 @@ const FAELLE = [
   ['eigener Gegenstand wie eigener', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  genus sächlich\n  benutzbar\ngegenstand zweites "Zweites"\n  wie gegenstände.feuerauge\n'), F + 'start.abt, Zeile 12: wie: hier gehört ein Gegenstand des Spiels hin, zum Beispiel gegenstände.seil'],
   ['eigener Gegenstand in Truhe', nur(KOPF + 'gegenstand feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  gewicht 3\n  preis 9000\n  genus sächlich\n  benutzbar\ninhalt kiste = gegenstände.feuerauge\nbei zeit_tag\n  beute kiste\n'), GUT],
   // Grenzen des heutigen Spiels: Hinweis und Ersatz statt Fehler
-  ['fünfte Hausform', S(stadt, '"haus": 4}', '"haus": 5}'), H + 'flomersheim.json, Zeile 26: Gebäude S: haus 5 gibt es in diesem Spiel noch nicht, es kennt 4 Hausformen. Bis dahin zeigt es Form 1\n  In Ordnung, 1 Hinweise'],
+  // Aussehen der Häuser und eigene Gebäudearten (allgemein/gebaeudearten.json)
+  ['haus heißt jetzt aussehen', S(stadt, '"aussehen": "aussehen.ziegeldach"}', '"haus": 4}'), F + 'flomersheim.json, Zeile 26: haus heißt jetzt aussehen: "aussehen": "aussehen.ziegeldach"'],
+  ['Aussehen unbekannt', S(stadt, 'aussehen.ziegeldach', 'aussehen.burg'), F + 'flomersheim.json, Zeile 26: aussehen: "aussehen.burg" gibt es nicht'],
+  ['Aussehen am Tempel', S(stadt, '"gott": "peraine",', '"gott": "peraine", "aussehen": "aussehen.fachwerk",'), F + 'flomersheim.json, Zeile 27: G: nur Häuser haben ein Aussehen'],
+  ['Gebäudeart unbekannt', S(stadt, '"art": "schmied"', '"art": "gebäudearten.schmiede"'), F + 'orte/flomersheim.json, Zeile 26: art: gebäudearten.schmiede gibt es nicht, eigene Arten stehen in allgemein/gebaeudearten.json'],
+  ['Gebäudeart', { ...S(stadt, '"art": "schmied", "name": "namen.grimmo_sohn_des_garox", "aussehen": "aussehen.ziegeldach"', '"art": "gebäudearten.blockschmiede", "name": "namen.grimmo_sohn_des_garox"'), neu: { 'gebaeudearten.json': '{\n  "blockschmiede": {"wie": "schmied", "aussehen": "aussehen.blockhaus"}\n}\n' } }, GUT],
+  ['Gebäudeart unbenutzt', { von: 'suedweg', neu: { 'gebaeudearten.json': '{\n  "blockschmiede": {"wie": "schmied", "aussehen": "aussehen.blockhaus"}\n}\n' } }, H + 'gebaeudearten.json, Zeile 2: gebäudearten.blockschmiede steht in keinem Stadtplan'],
+  ['Gebäudeart wie unbekannt', { von: 'suedweg', neu: { 'gebaeudearten.json': '{\n  "turm": {"wie": "burg"}\n}\n' } }, F + 'gebaeudearten.json, Zeile 2:'],
+  ['Gebäudeart ohne Bilder', { von: 'suedweg', neu: { 'gebaeudearten.json': '{\n  "rot": {"wie": "schmied", "aussehen": "rot"}\n}\n' } }, F + 'gebaeudearten.json, Zeile 2: aussehen rot: in bilder/gebaeude/rot fehlen die Bilder'],
+  ['Wohnhaus mit eigenem Buchstaben', S(stadt, 'aG.Ec,', 'aG.Er,', '"M": {"art": "markt"}', '"M": {"art": "markt"},\n    "r": {"art": "wohnhaus", "aussehen": "aussehen.ziegeldach"}'), GUT],
+  ['Wohnhaus mit großem Buchstaben', S(stadt, '"M": {"art": "markt"}', '"M": {"art": "markt"},\n    "R": {"art": "wohnhaus"}'), F + 'flomersheim.json, Zeile 30: R: ein Wohnhaus hat einen kleinen Buchstaben von e bis z'],
+  ['Wohnhaus a bis d', S(stadt, '"M": {"art": "markt"}', '"M": {"art": "markt"},\n    "c": {"art": "wohnhaus"}'), F + 'flomersheim.json, Zeile 30: gebäude: ein Großbuchstabe von A bis Z für ein Gebäude, ein kleiner von e bis z'],
   // über Abenteuer hinweg: kürzel, kennt, eigene Gegenstandsbilder
   ['kürzel und kennt', nur(K11 + 'kürzel probe\nkennt al_anfa.feuerauge "Feuerauge"\n  wie gegenstände.kristall\n  benutzbar\nbei gegenstand_benutzt gegenstände.al_anfa.feuerauge\n  nichts\n'), GUT],
   ['kennt ohne Kürzel', nur(K11 + 'kennt feuerauge "Feuerauge"\n  wie gegenstände.kristall\n'), F + 'start.abt, Zeile 5: kennt: hier gehört der volle Name hin, Kürzel des Abenteuers und Name, zum Beispiel kennt al_anfa.feuerauge'],

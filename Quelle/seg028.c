@@ -37,6 +37,36 @@
 #if !defined(__BORLANDC__)
 #include "abenteuer.h"
 #include "welt.h"
+#include <stdlib.h>
+#endif
+
+#if !defined(__BORLANDC__)
+/* eigene Aussehen der Haeuser dieser Stadt (gebaeudearten.json): je Satz die ganze Datei HOUSEn.NVF in einem
+ * eigenen Speicher, nicht im Puffer der Stadtbilder, der dafuer zu klein ist. g_town_tex[6 + satz] zeigt hinein. */
+static void stadt_aussehen_laden(void)
+{
+	static uint8_t *speicher[AUSSEHEN_MAX];
+	signed int s, n, handle, form;
+	uint16_t l;
+
+	n = abenteuer_aussehen_anzahl();
+	for (s = 0; s < AUSSEHEN_MAX; s++) {
+		free(speicher[s]);
+		speicher[s] = NULL;
+		g_town_tex[6 + s] = NULL;
+	}
+	for (s = 0; s < n && s < AUSSEHEN_MAX; s++) {
+		form = abenteuer_aussehen_form(s);
+		if (form < 0 || form > 3 || !(speicher[s] = (uint8_t*)malloc(65000))) continue;
+		abenteuer_aussehen_waehlen(s);
+		handle = load_archive_file(ARCHIVE_FILE_HOUSE1_NVF + form);
+		abenteuer_aussehen_waehlen(-1);
+		if (handle == -1) continue;
+		l = read_archive_file(handle, speicher[s], 65000);
+		close(handle);
+		if (l) g_town_tex[6 + s] = speicher[s];
+	}
+}
 #endif
 
 static signed int g_locations_tab_size = 0;	// ds:0x5eb8
@@ -209,6 +239,9 @@ void prepare_town_area(void)
 		g_town_tex[3] = arr[1]; // tex_house2
 		g_town_tex[4] = arr[2]; // tex_house3
 		g_town_tex[5] = arr[3]; // tex_house4
+#if !defined(__BORLANDC__)
+		stadt_aussehen_laden();
+#endif
 
 		/* load tex_sky */
 		/* tagsueber werden zusaetzlich die Paletten von Gebaeuden und Himmel uebernommen */

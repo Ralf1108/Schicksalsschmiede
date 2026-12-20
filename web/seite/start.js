@@ -116,7 +116,7 @@ async function zipWaehlen(datei) {
   if (!start) throw new Error('In der ZIP-Datei liegt keine start.abt.');
   const vor = start.name.slice(0, -'start.abt'.length);   // Ordner in der ZIP-Datei, in dem start.abt liegt
   L = L.filter(d => d.name.startsWith(vor) && d.name.length > vor.length).map(d => ({ name: d.name.slice(vor.length), daten: d.daten }));
-  L = L.filter(d => d.name.split('/').length <= 3 && !/^quelle\//.test(d.name));   // wie beim Bauen: zwei Ebenen Unterordner (bilder/wand/), quelle/ nur zum Bauen
+  L = L.filter(d => d.name.split('/').length <= 4 && !/^quelle\//.test(d.name));   // wie beim Bauen: drei Ebenen Unterordner (bilder/gebaeude/muehle/), quelle/ nur zum Bauen
   const text = new TextDecoder().decode(start.daten);
   const ordner = ((vor.split('/').filter(Boolean).pop() || datei.name.replace(/\.zip$/i, '')).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9_-]+/g, '_')) || 'eigenes';
   const titel = /^abenteuer "(.+)"/m.exec(text)?.[1], ergaenzt = /^ergänzt "(.+)"/m.exec(text)?.[1] || null;

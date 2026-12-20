@@ -12,11 +12,11 @@ const Editor = (() => {
   const uri = n => monaco.Uri.from({ scheme: 'abenteuer', path: '/' + n });
   const nameVon = u => u.path.slice(1);
 
-  function dateien(unter = '') {   // alle Dateien, zwei Ebenen Unterordner wie beim Spiel (bilder/wand/)
+  function dateien(unter = '') {   // alle Dateien, drei Ebenen Unterordner wie beim Spiel (bilder/gebaeude/muehle/)
     const R = [];
     for (const n of M.FS.readdir(pfad(unter)).filter(n => n !== '.' && n !== '..').sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b))) {
       const rel = unter ? `${unter}/${n}` : n;
-      if (M.FS.isDir(M.FS.stat(pfad(rel)).mode)) { if (rel.split('/').length <= 2 && rel !== 'quelle') R.push(...dateien(rel)); } else R.push(rel);
+      if (M.FS.isDir(M.FS.stat(pfad(rel)).mode)) { if (rel.split('/').length <= 3 && rel !== 'quelle') R.push(...dateien(rel)); } else R.push(rel);
     }
     return R;
   }

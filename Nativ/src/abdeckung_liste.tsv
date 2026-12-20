@@ -286,6 +286,7 @@
 285	seg027	read_fight_lst
 286	seg027	write_fight_lst
 287	seg027	init_common_buffers
+1209	seg028	stadt_aussehen_laden
 288	seg028	prepare_dungeon_area
 289	seg028	load_dungeon_ddt
 290	seg028	prepare_town_area

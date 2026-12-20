@@ -291,4 +291,21 @@ t = K.vorschlaege('      wenn held.a', vorlage, L); pruef('wer.: Werte eines Hel
 ht = K.hilfe('held.ae', '      wenn held.ae < 3', vorlage, L); pruef('Hilfe zu wer.ae', /Wert eines Helden: `held\.ae`/.test(ht) && /Astralpunkte/.test(ht), ht);
 ht = K.hilfe('wer.talent', '  wenn wer.talent[talente.klettern] > 3', vorlage, L); pruef('Hilfe zu wer.talent nennt die Klammer', /`wer\.talent\[\.\.\.\]`/.test(ht), ht);
 
+// Gebäudearten (allgemein/gebaeudearten.json) und Aussehen: die Mühle
+{
+  const mu = K.abenteuer(path.join(REPO, 'abenteuer/muehle')), dz = fs.readFileSync(path.join(REPO, 'abenteuer/muehle/orte/dorf.json'), 'utf8').split(/\r?\n/), nr = dz.findIndex(z => /"M":/.test(z));
+  pruef('Ordner der eigenen Aussehen', mu.aussehen.includes('muehle'), mu.aussehen);
+  const w = K.jsonWort('dorf.json', dz[nr], dz[nr].indexOf('gebäudearten.mühle') + 3);
+  pruef('Wort gebäudearten.x im Plan', w && w.wort === 'gebäudearten.mühle', w);
+  const h = K.hilfe('gebäudearten.mühle', '', mu, L, {}); pruef('Hilfe zur Gebäudeart', /wie `sonder`/.test(h) && /bilder\/gebaeude\/muehle/.test(h), h);
+  const d = K.definition('gebäudearten.mühle', '', mu, {}); pruef('F12 zur Gebäudeart', d && /gebaeudearten\.json$/.test(d.datei) && d.zeile === 2, d);
+  const z = dz[nr].slice(0, dz[nr].indexOf('"art": "') + 8), r = K.jsonVorschlaege([...dz.slice(0, nr), z], nr, z.length, mu, L);
+  pruef('Vorschläge für art im Plan', labels(r).includes('gebäudearten.mühle') && labels(r).includes('wohnhaus') && labels(r).includes('schmied'), labels(r));
+  const g = ['{', '  "x": {"wie": "sonder", "aussehen": "'], ra = K.jsonVorschlaege(g, 1, g[1].length, mu, L);
+  pruef('Vorschläge für aussehen', labels(ra).includes('aussehen.blockhaus') && labels(ra).includes('muehle'), labels(ra));
+  const gw = ['{', '  "x": {"wie": "'], rw = K.jsonVorschlaege(gw, 1, gw[1].length, mu, L);
+  pruef('Vorschläge für wie', labels(rw).includes('wohnhaus') && !labels(rw).includes('tempel'), labels(rw));
+  pruef('Hilfe zu aussehen.x', /Blockhaus/.test(K.hilfe('aussehen.blockhaus', '', mu, L, {}) || ''));
+}
+
 console.log(`Kern: ${schlecht ? 'NICHT ' : ''}BESTANDEN`); process.exitCode = schlecht ? 1 : 0;

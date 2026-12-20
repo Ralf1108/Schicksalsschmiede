@@ -155,12 +155,23 @@ int abenteuer_stadtbilder_wechsel(void)
 	return 1;
 }
 
+/* Eigene Aussehen von Haeusern (gebaeudearten.json): je Stadt einige Saetze, jedes Feld zeigt einen oder keinen */
+static const char *stadt_datei(void) { const struct skript_ort *const o = gs_dungeon_id ? NULL : skript_ort(gs_town_id); return o ? o->datei : NULL; }
+static int gewaehlt = -1;	/* Satz, dessen Datei gerade geladen wird */
+int abenteuer_aussehen_anzahl(void) { return daten_aussehen_anzahl(stadt_datei()); }
+int abenteuer_aussehen_form(int satz) { return daten_aussehen_form(stadt_datei(), satz); }
+void abenteuer_aussehen_waehlen(int satz) { gewaehlt = satz; }
+signed char abenteuer_aussehen(int x, int y) { const char *const d = stadt_datei(); return d ? (signed char)daten_aussehen_feld(d, x, y) : -1; }
+
 const char *welt_dateiname(int index)
 {
 	int text, i; const struct skript_ort *o = stadtdatei(index, &text); const char *d;
 	static const struct { int ab; char endung[4]; } dungeon[] = { { ARCHIVE_FILE_DNGS - 1, "DNG" }, { ARCHIVE_FILE_DNGS_DDT, "DDT" }, { ARCHIVE_FILE_DNGS_DTX, "DTX" } };
 
 	if (o && o->datei) return mit_endung(o->datei, text ? "LTX" : "DAT");
+	if (gewaehlt >= 0 && index >= ARCHIVE_FILE_HOUSE1_NVF && index <= ARCHIVE_FILE_HOUSE4_NVF && (d = daten_aussehen_ordner(stadt_datei(), gewaehlt))) {
+		static char z[140]; snprintf(z, sizeof(z), "bilder/gebaeude/%s/%s", d, g_fnames_v302de[index]); return z;
+	}
 	if (welt_stadtbild(index) && (d = welt_stadtbilder())) { static char z[140]; snprintf(z, sizeof(z), "%s/%s", d, g_fnames_v302de[index]); return z; }
 	for (i = 0; i < 3; i++) if (index > dungeon[i].ab && index <= dungeon[i].ab + 15 && (d = skript_dungeondatei(index - dungeon[i].ab))) return mit_endung(d, dungeon[i].endung);
 	if (index == ARCHIVE_FILE_SHIPSL_NVF || index == ARCHIVE_FILE_MARBLESL_NVF || index == ARCHIVE_FILE_STONESL_NVF) {	/* eigene Wandbilder des Dungeons, gebaut in daten.c */

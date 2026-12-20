@@ -75,7 +75,7 @@ Unter `felder` bekommt ein Feld der Karte einen Namen. Links steht entweder ein 
   ],
   "gebäude": {
     "W": {"art": "wegweiser", "nummer": 1, "notiz": "nach Thorwal"},
-    "H": {"art": "herberge", "name": "Zum müden Wanderer", "haus": 3},
+    "H": {"art": "herberge", "name": "Zum müden Wanderer", "aussehen": "aussehen.fachwerk"},
     "K": {"art": "krämer", "name": "Alrik Wagenknecht", "tür": "west"},
     "T": {"art": "kneipe", "name": "Rehkeule"},
     "G": {"art": "tempel", "gott": "peraine", "name": "Tempel der Peraine"},
@@ -90,7 +90,7 @@ Unter `felder` bekommt ein Feld der Karte einen Namen. Links steht entweder ein 
 | Schlüssel | Bedeutung |
 |---|---|
 | `plan` | **Pflicht.** Die Karte, Zeichen siehe unten |
-| `gebäude` | je Großbuchstabe im Plan ein Eintrag. Steht ein Buchstabe auf mehreren Feldern, ist es dasselbe Gebäude |
+| `gebäude` | je Großbuchstabe im Plan ein Eintrag. Steht ein Buchstabe auf mehreren Feldern, ist es dasselbe Gebäude. Kleinbuchstaben von `e` bis `z` sind [Wohnhäuser mit eigenem Aussehen](#gebäudearten-und-aussehen) |
 | `felder` | Namen für Felder, siehe [Felder mit Namen](#felder-mit-namen) |
 | `haustür` | genau zwei Antworten an gewöhnlichen Wohnhäusern: jemand ist da, niemand ist da |
 | `gerüchte` | 1 bis 10 Sätze, die man in der Kneipe hört |
@@ -102,21 +102,22 @@ Jeder Text hier darf auch `"texte.name"` aus `texte_de.json` sein, jeder Name `"
 
 ### Zeichen im Stadtplan
 
-Ziffern und Kleinbuchstaben (außer `a` bis `d`) sind [Felder mit Namen](#felder-mit-namen).
+Ziffern und Kleinbuchstaben (außer `a` bis `d`) sind [Felder mit Namen](#felder-mit-namen), oder Wohnhäuser, wenn sie unter `gebäude` stehen.
 
 | Zeichen | Feld |
 |---|---|
 | `.` | Straße, nur hier kann man gehen |
 | `,` | Wiese |
 | `~` | Wasser |
-| `a` `b` `c` `d` | Wohnhaus in vier Formen |
+| `a` `b` `c` `d` | Wohnhaus, aussehend wie Steinhaus, Blockhaus, Fachwerk, Ziegeldach |
 | `A` bis `Z` | Gebäude aus `gebäude` |
+| `e` bis `z` | Wohnhaus aus `gebäude`, mit eigenem Aussehen |
 
 | Schlüssel eines Gebäudes | Bedeutung |
 |---|---|
-| `art` | **Pflicht**, siehe nächste Tabelle |
-| `name` | Aufschrift, **Pflicht** außer bei `markt` und `wegweiser`. Mit diesem Namen spricht das Skript das Haus an: `gebäude "Rehkeule"` |
-| `haus` | Aussehen ab 1, ohne Angabe 1. Tempel haben ihr eigenes. Das Spiel von heute kennt 4 Hausformen: Für eine höhere Zahl zeigt es Form 1, die Prüfung gibt einen Hinweis |
+| `art` | **Pflicht**, siehe nächste Tabelle, oder eine eigene Art `gebäudearten.x` |
+| `name` | Aufschrift, **Pflicht** außer bei `markt`, `wegweiser` und Wohnhäusern. Mit diesem Namen spricht das Skript das Haus an: `gebäude "Rehkeule"` |
+| `aussehen` | eines der vier Häuser des Spiels (`aussehen.steinhaus`, `aussehen.blockhaus`, `aussehen.fachwerk`, `aussehen.ziegeldach`) oder eigene Bilder, siehe [Gebäudearten und Aussehen](#gebäudearten-und-aussehen). Ohne Angabe: Steinhaus, oder das Aussehen der eigenen Art. Tempel, Markt und Wegweiser haben ihr eigenes |
 | `tür` | Richtung der Tür. Ohne Angabe nimmt das Spiel die erste Straße in der Reihenfolge süd, ost, west, nord |
 | `gott` | nur `tempel`, **Pflicht** |
 | `nummer` | `wegweiser`: die Zahl hinter dem Ort bei `von ... nach`, sonst wird durchgezählt. Bei `sonder` nicht nötig, das Spiel zählt selbst |
@@ -131,6 +132,39 @@ Ziffern und Kleinbuchstaben (außer `a` bis `d`) sind [Felder mit Namen](#felder
 | `sonder` | eigenes Gebäude. Was darin geschieht, steht im Skript beim Ort unter `gebäude "Name"` | – |
 
 Geprüft wird: Jedes Gebäude grenzt an eine Straße, höchstens 149 Felder mit Gebäuden, zusammen höchstens 5.400 Zeichen Text.
+
+### Gebäudearten und Aussehen
+
+Ein Haus kann anders aussehen als die vier Häuser des Spiels. Eigene Arten stehen einmal in `allgemein/gebaeudearten.json` und gelten in allen Städten des Abenteuers:
+
+```json
+{
+  "mühle":         {"wie": "sonder",  "aussehen": "muehle"},
+  "blockschmiede": {"wie": "schmied", "aussehen": "aussehen.blockhaus"},
+  "ruine":         {"wie": "wohnhaus", "aussehen": "ruine"}
+}
+```
+
+| Schlüssel | Bedeutung |
+|---|---|
+| `wie` | **Pflicht.** Was das Gebäude tut: eine `art` aus der Tabelle oben (nicht `tempel`, `markt`, `wegweiser`) oder `wohnhaus` für ein Haus ohne Funktion |
+| `aussehen` | eines der vier Häuser des Spiels (`aussehen.steinhaus` …) oder der Name eines Ordners in `bilder/gebaeude/`. Ohne Angabe: Steinhaus |
+
+Im Stadtplan nennt `art` die eigene Art, `aussehen` am Gebäude geht vor:
+
+```json
+"gebäude": {
+  "M": {"art": "gebäudearten.mühle", "name": "namen.haus_des_müllers"},
+  "r": {"art": "gebäudearten.ruine"},
+  "s": {"art": "wohnhaus", "aussehen": "aussehen.ziegeldach"}
+}
+```
+
+Wohnhäuser bekommen einen Kleinbuchstaben von `e` bis `z`, brauchen keinen Namen und verbrauchen keinen der 26 großen Buchstaben. `tür` geht auch bei ihnen.
+
+**Eigene Bilder** liegen in `bilder/gebaeude/<name>/` und heißen wie die eines Hauses des Spiels, etwa `HOUSE3_00.png` bis `HOUSE3_19.png`. Am einfachsten packt man ein Haus aus und malt es um, siehe [Bilder eines Gebäudes](bilder.md#bilder-eines-gebäudes). Die Nummer im Dateinamen sagt dem Spiel, welche der vier fast gleichen Lagen es nimmt. Höchstens 16 eigene Aussehen in einer Stadt.
+
+Geprüft wird: unbekannte Art oder unbekanntes Aussehen, fehlende Bilder, ein Ordner mit Bildern mehrerer Häuser, ein Kleinbuchstabe, der zugleich unter `felder` steht. Hinweise gibt es für Arten, die in keinem Stadtplan stehen, und für Ordner in `bilder/gebaeude/`, die niemand benutzt. `"haus": 1` bis `4` von früher meldet die Prüfung mit dem neuen `aussehen`.
 
 ## Dungeon
 

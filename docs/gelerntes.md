@@ -11,7 +11,8 @@ Notizen aus der Entwicklung, für die Arbeit am Spiel und an der Sprache. Wer nu
 - **Nummern altern, Namen nicht:** Orte, Dungeons und Merker stehen im Spielstand mit Namen. Mit Nummern stand die Gruppe nach dem Einfügen eines Orts in der falschen Stadt.
 - **Texte sind schon umgewandelt:** Ein Text im Skript liegt im Speicher in der Schrift des Spiels, also groß und mit anderen Umlauten. Wer ihn mit einem Namen vergleicht (`alter_wert`, `gebäude`), muss umrechnen.
 - **Zwei Arten von Richtungen:** Im Kampf zählt das Spiel anders als auf der Karte. In JSON stehen deshalb überall die Wörter `nord`, `ost`, `süd`, `west`.
-- **Grenzen des Spiels sind Hinweise:** Mehr als vier Hausformen schreibt die Sprache einfach hin (`"haus": 5`). Das Spiel von heute zeigt Form 1, die Prüfung sagt es als Hinweis (`daten_hinweis()`). So muss kein Abenteuer geändert werden, wenn das Spiel mehr kann.
+- **Grenzen des Spiels sind Hinweise:** Was das Spiel noch nicht kann, schreibt die Sprache trotzdem hin, das Spiel nimmt Ersatz, die Prüfung sagt es als Hinweis (`daten_hinweis()`). So muss kein Abenteuer geändert werden, wenn das Spiel mehr kann.
+- **Eigenes Aussehen je Haus (geprüft 20.12.2026):** Die vier Häuser des Spiels sind gleich groß, nur die Bilder unterscheiden sich. Darum reicht für ein eigenes Aussehen ein weiterer Bilderpuffer und je sichtbarem Feld die Nummer des Satzes, das Byte im Stadtplan bleibt. Falle: `prepare_sources.py` setzt in `load_town_texture` für den Port eine Grenze `tex_set <= 5`, alles darüber zeichnete den Boden (`g_town_tex[0]`). Die Grenze kennt jetzt die eigenen Puffer.
 - **Stille Fehler sind die schlimmsten:** `schlüssel_da = 1` mit Tippfehler legte früher ohne Meldung einen neuen Wert an. Für eine KI, die nicht selbst spielt, ist das unauffindbar. Deshalb gibt es lieber einen Hinweis zu viel.
 
 ## Prüfen und Testen

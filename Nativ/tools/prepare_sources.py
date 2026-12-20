@@ -3281,8 +3281,8 @@ void dsa_web_reload_savegame_names(void)
 #else
 	if (tex_set == 48 || tex_set == 49) {
 		nvf.src = (uint8_t*)g_buffer7_ptr;
-	} else if ((0 <= tex_set) && (tex_set <= 5)) {
-		nvf.src = g_town_tex[tex_set];
+	} else if ((0 <= tex_set) && ((tex_set <= 5) || ((tex_set < 6 + AUSSEHEN_MAX) && g_town_tex[tex_set]))) {
+		nvf.src = g_town_tex[tex_set];	/* 6.. = eigene Aussehen von Haeusern (gebaeudearten.json) */
 	} else {
 		nvf.src = g_town_tex[0];
 	}

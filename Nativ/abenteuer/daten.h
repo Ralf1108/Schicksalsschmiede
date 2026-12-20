@@ -10,6 +10,13 @@ void daten_laden(const char *ordner);			/* alle Dateien, die das Skript nennt, d
 const char *daten_laden_versuch(const char *ordner);	/* ebenso, aber ein Fehler ist das Ergebnis, sonst NULL. Zum Neuladen im laufenden Spiel */
 const char *daten_marken(const char *ordner, const char *name, const char *ort);	/* schon vor dem Skript: meldet jede Marke der Karte mit skript_marke(). Ergebnis: Fehler oder NULL, auch wenn die Datei fehlt */
 const char *daten_stadtbilder(const char *datei);	/* Unterordner mit den Bildern dieser Stadt, NULL = die des Spiels */
+#define DATEN_AUSSEHEN_MAX 16	/* eigene Aussehen je Stadt, gleich AUSSEHEN_MAX in datseg.h */
+int daten_aussehen_anzahl(const char *datei);	/* eigene Aussehen von Haeusern in dieser Stadt */
+const char *daten_aussehen_ordner(const char *datei, int satz);	/* Ordner in bilder/gebaeude/ */
+int daten_aussehen_form(const char *datei, int satz);	/* 0..3: die Bilder gehoeren zu HOUSE1..4 */
+int daten_aussehen_feld(const char *datei, int x, int y);	/* Satz auf diesem Feld, -1 = keiner */
+const char *daten_gebaeudeart_unbenutzt(int i, int *zeile);
+int daten_aussehen_benutzt(const char *ordner);	/* 1 = ein Gebaeude oder eine benutzte Gebaeudeart hat dieses Aussehen */	/* i ab 0: "" = benutzt, sonst ihr Name. NULL = keine weiteren */
 void daten_icon(const char *gegenstand, const char *datei, const char *pfad, int zeile);	/* icon ressourcen.name */
 const char *daten_gegenstandsbild_datei(int i);	/* i ab 0: PNG aus ressourcen.json unter "gegenstände", NULL = keines mehr */
 const char *daten_gegenstandsbilder(void);	/* nach dem Skript: die Bilder aus ressourcen.json an die Gegenstaende. Ergebnis: Fehler oder NULL */

@@ -88,7 +88,7 @@ ort alanfa "Al'Anfa", 250, 190
 
 | Bilder | Inhalt | Zahl |
 |---|---|---|
-| `HOUSE1_00.png` … bis `HOUSE4_19.png` | die vier Hausformen, `a` bis `d` und `"haus"`, von vorn und von der Seite in mehreren Entfernungen | je 20 |
+| `HOUSE1_00.png` … bis `HOUSE4_19.png` | die vier Häuser (Steinhaus, Blockhaus, Fachwerk, Ziegeldach), `a` bis `d` und `aussehen.x`: 0 bis 9 die Seite mit der Tür, nah bis fern und schräg, 10 bis 19 die andere Seite | je 20 |
 | `TDIVERSE_00.png` … | Himmel, Wegweiser, Tempel. Am Ende die Farben für Gebäude und Himmel | 9 |
 | `TFLOOR1_00.png` …, `TFLOOR2_00.png` … | Boden: Straße, Wiese, Wasser. Die Farben des Bodens stehen in der Farbtabelle von `TFLOOR2_00.png`. Der Port nutzt nur `TFLOOR2` | je 31 |
 | `FINGER_00.png` …, `LTURM_00.png` … | Schild an Gasthaus und Kneipe, Turm am Händler | je 4 |
@@ -102,3 +102,9 @@ Zahl und Größe der Bilder müssen bleiben wie im Spiel, denn wo das Spiel sie 
 Ausgepackte Bilder sind Originaldaten. Ein Satz, der auf ihnen beruht, darf nicht veröffentlicht werden. Für ein Abenteuer zum Weitergeben braucht es selbst gemalte Bilder in denselben Maßen.
 
 Ausprobiert mit Al'Anfa (nur lokal): weiß gekalkte Häuser, Sandstraße, türkises Wasser, violetter Himmel. Im Browser gesehen: die Ankunft, der Wechsel zu einem verrußten Satz mitten in der Stadt durch einen Merker und die Rückkehr nach Kuslik mit den Bildern des Spiels. Ungeprüft: der Morgen nach einer Nacht in der Stadt.
+
+## Bilder eines Gebäudes
+
+Ein einzelnes Haus bekommt eigene Bilder über eine [Gebäudeart](daten.md#gebäudearten-und-aussehen) mit `"aussehen": "<name>"`. Die Bilder liegen in `bilder/gebaeude/<name>/`, benannt wie die eines Hauses des Spiels: `HOUSE1_00.png` bis `HOUSE1_19.png` (oder `HOUSE2_…` bis `HOUSE4_…`). Maße und Farben wie beim [Bildersatz einer Stadt](#bildersatz-einer-stadt), fehlende Bilder nimmt das Spiel aus dem Haus des Spiels. Die übrigen Häuser der Stadt behalten ihr Aussehen.
+
+Beispiel: die Mühle in `abenteuer/muehle`, `bilder/gebaeude/muehle/`. Bild 0 zeigt die Seite mit Tür, Schild, Mahlstein und Säcken, Bild 10 die andere Seite mit dem Wasserrad. Gemalt sind sie von `abenteuer/muehle/quelle/muehle_bilder.py` ganz neu, ohne Bildpunkte des Spiels: Vom Spiel übernimmt es nur, wo die schrägen Wände im Bild liegen, und rechnet 1 bis 9 und 11 bis 19 aus 0 und 10.

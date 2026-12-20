@@ -63,7 +63,7 @@ shutil.copy(ROOT / 'editor' / 'vscode' / 'snippets' / 'dsa-script.json', DIST / 
 shutil.rmtree(DIST / 'abenteuer', ignore_errors=True); LISTE = []
 for d in sorted((ROOT / 'abenteuer').iterdir()):
     dateien = sorted(p.name for p in d.iterdir() if p.is_file()) if d.is_dir() else []
-    dateien += sorted(p.relative_to(d).as_posix() for u in d.iterdir() if u.is_dir() and u.name != 'quelle' for p in u.rglob('*') if p.is_file() and len(p.relative_to(d).parts) <= 3) if d.is_dir() else []   # Bildersatz einer Stadt, bilder/ mit bilder/wand/, quelle/ nur zum Bauen
+    dateien += sorted(p.relative_to(d).as_posix() for u in d.iterdir() if u.is_dir() and u.name != 'quelle' for p in u.rglob('*') if p.is_file() and len(p.relative_to(d).parts) <= 4) if d.is_dir() else []   # Bildersatz einer Stadt, bilder/ mit bilder/wand/, quelle/ nur zum Bauen
     if a.oeffentlich:   # nur, was im Repo steht: private Abenteuer und lokale Dateien bleiben draußen
         im_repo = set(subprocess.run(['git', 'ls-files', '--', f'abenteuer/{d.name}'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8').stdout.split('\n'))
         dateien = [n for n in dateien if f'abenteuer/{d.name}/{n}' in im_repo]

@@ -20,12 +20,12 @@
   "gebäude": {
     "W": {"art": "wegweiser", "nummer": 1, "notiz": "nach Thorwal"},
     "V": {"art": "wegweiser", "nummer": 2, "notiz": "zum Galgenberg"},
-    "H": {"art": "herberge", "name": "namen.zum_müden_wanderer", "haus": 3},
-    "T": {"art": "kneipe", "name": "namen.rehkeule", "haus": 2},
+    "H": {"art": "herberge", "name": "namen.zum_müden_wanderer", "aussehen": "aussehen.fachwerk"},
+    "T": {"art": "kneipe", "name": "namen.rehkeule", "aussehen": "aussehen.blockhaus"},
     "K": {"art": "krämer", "name": "namen.alrik_wagenknecht", "tür": "nord"},
-    "S": {"art": "schmied", "name": "namen.grimmo_sohn_des_garox", "haus": 4},
+    "S": {"art": "schmied", "name": "namen.grimmo_sohn_des_garox", "aussehen": "aussehen.ziegeldach"},
     "G": {"art": "tempel", "gott": "peraine", "name": "namen.tempel_der_peraine"},
-    "E": {"art": "heiler", "name": "namen.mutter_yasmina", "haus": 2},
+    "E": {"art": "heiler", "name": "namen.mutter_yasmina", "aussehen": "aussehen.blockhaus"},
     "M": {"art": "markt"}
   },
   "haustür": ["texte.haustür_da", "texte.haustür_niemand"],

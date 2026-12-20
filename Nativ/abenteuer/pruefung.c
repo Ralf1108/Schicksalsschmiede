@@ -385,6 +385,28 @@ static int wandsatz(const char *ordner, const char *u)
 	}
 	closedir(d); return 1;
 }
+/* bilder/gebaeude/<name>: eigene Aussehen von Haeusern. Ein Ordner, den keine Gebaeudeart und kein Gebaeude nennt, ist ein Hinweis */
+static void aussehen_pruefen(const char *ordner)
+{
+	char pfad[4400]; DIR *d; struct dirent *e; struct skript_quelle q;
+	snprintf(pfad, sizeof(pfad), "%s/bilder/gebaeude", ordner);
+	if (!(d = opendir(pfad))) return;
+	while ((e = readdir(d))) {
+		static char z[300];
+		if (e->d_name[0] == '.' || daten_aussehen_benutzt(e->d_name)) continue;
+		snprintf(z, sizeof(z), "bilder/gebaeude/%s", e->d_name); q.datei = z; q.zeile = 0;
+		hinweis(q, "kein Gebäude und keine Gebäudeart hat dieses Aussehen, es bleibt ungenutzt");
+	}
+	closedir(d);
+}
+static void gebaeudearten_pruefen(void)
+{
+	const char *n; int i, zeile; struct skript_quelle q;
+	for (i = 0; (n = daten_gebaeudeart_unbenutzt(i, &zeile)); i++) if (*n) {
+		static char z[300]; snprintf(z, sizeof(z), "gebäudearten.%s", n); q.datei = "allgemein/gebaeudearten.json"; q.zeile = zeile;
+		hinweis(q, "%s steht in keinem Stadtplan", z);
+	}
+}
 /* Ordner, in dem Dateien aus ressourcen.json liegen (etwa bilder/)? Dann ist er kein Bildersatz einer Stadt. Was darin niemand nennt, ist ein Hinweis */
 static int ressourcenordner(const char *ordner, const char *u)
 {
@@ -398,6 +420,7 @@ static int ressourcenordner(const char *ordner, const char *u)
 		static char z[300]; int genannt = 0;
 		if (e->d_name[0] == '.') continue;
 		snprintf(v, sizeof(v), "%s/%s", u, e->d_name);
+		if (!strcmp(v, "bilder/gebaeude")) { aussehen_pruefen(ordner); continue; }	/* eigene Aussehen von Haeusern, nicht aus ressourcen.json */
 		for (i = 0; !genannt && (r = skript_ressource_nr(i, NULL)); i++) genannt = !strcmp(r, v);
 		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, v);
 		if ((s = opendir(pfad))) { closedir(s); if (genannt ? wandsatz(ordner, v) : ressourcenordner(ordner, v)) continue; }
@@ -476,7 +499,7 @@ static void pruefen(const char *ordner)
 {
 	int i;
 
-	kaempfe(); dungeons(); welt(); aufrufe(); stadtbilder(ordner);
+	kaempfe(); dungeons(); welt(); aufrufe(); stadtbilder(ordner); gebaeudearten_pruefen();
 	{ const char *m, *datei; struct skript_quelle q; q.zeile = 0; for (i = 0; (m = ressourcen_pruefen(i, &datei)); i++) if (*m) { q.datei = datei; fehler(q, "%s", m); } }
 	{ const char *m, *datei; int z; struct skript_quelle q; for (i = 0; (m = daten_hinweis(i, &datei, &z)); i++) { q.datei = datei; q.zeile = z; hinweis(q, "%s", m); } }
 }

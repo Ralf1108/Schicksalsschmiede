@@ -2152,7 +2152,13 @@ extern signed int g_temple_god;	// ds:0xe3f8; seg061, seg062
 /* seg063 */
 extern signed char g_sea_travel_passage_type;	// ds:0xe3fa; seg063
 /* seg066 */
+#if defined(__BORLANDC__)
 extern unsigned char *g_town_tex[6];	// ds:0xe414; seg028, seg066
+#else
+#define AUSSEHEN_MAX 16	/* eigene Aussehen von Haeusern je Stadt (gebaeudearten.json), Puffer g_town_tex[6..] */
+extern unsigned char *g_town_tex[6 + AUSSEHEN_MAX];
+extern signed char g_visual_square_aussehen[29];	/* je sichtbarem Feld: eigenes Aussehen 0.., -1 = das des Spiels */
+#endif
 extern signed int g_entrance_angle;	// ds:0xe412; seg066
 extern signed int g_always_zero2;	// ds:0xe410; seg066
 extern signed int g_always_zero1;	// ds:0xe40e; seg066

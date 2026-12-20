@@ -163,6 +163,10 @@ int abenteuer_eigenes_portraet(signed int nr, uint8_t *ziel);	/* 1 = ziel enthae
 int abenteuer_ortsbild_gibt_es(signed int nr);
 int abenteuer_stadtbilder_anders(void);	/* in der Stadt: 1 = der Block bilder nennt jetzt einen anderen Satz */
 int abenteuer_stadtbilder_wechsel(void);	/* 1 = die Stadt hat andere Bilder als die zuletzt geladenen (eigener Satz, \"bilder\" im Stadtplan) */
+int abenteuer_aussehen_anzahl(void);		/* eigene Aussehen von Haeusern in dieser Stadt (gebaeudearten.json), 0 = keine */
+int abenteuer_aussehen_form(int satz);		/* zu welcher der vier Hausformen (0..3) die Bilder dieses Satzes gehoeren */
+void abenteuer_aussehen_waehlen(int satz);	/* lenkt HOUSEn.NVF beim Laden auf die Bilder dieses Satzes, -1 = zurueck */
+signed char abenteuer_aussehen(int x, int y);	/* Feld der Stadt: Satz 0.., -1 = die Bilder des Spiels */
 const char *ressourcen_pruefen(int i, const char **datei);	/* i ab 0: "" = gut, sonst Fehler. NULL = keine weiteren */
 int abenteuer_eigenstaendig(void);		/* 1 = baut nicht auf der Schicksalsklinge auf */
 struct struct_hero;

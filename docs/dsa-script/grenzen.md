@@ -4,7 +4,7 @@ Was noch nicht geht, welche Zahlen das Spiel begrenzt und woher das kommt. Für 
 
 Stand 16.12.2026. Die Sprache beschreibt das Abenteuer, nicht das Spiel von heute (Grundsatz in [dsa-script.md](../../dsa-script.md#für-die-arbeit-an-der-sprache)). Manche Zahlen begrenzt aber noch das Spiel darunter. Hier steht jede solche Grenze und woher sie kommt. Gesammelt aus den Fehlermeldungen des Übersetzers und der Datenprüfung.
 
-**Wie damit umgehen:** Erst ändern, wenn ein Abenteuer sie braucht. Dann wird aus dem Fehler ein Hinweis mit Ersatz, und das Spiel darunter lernt mehr. Ein Abenteuer muss dafür nicht geändert werden. Bisher so umgebaut: `"haus"` (siehe unten).
+**Wie damit umgehen:** Erst ändern, wenn ein Abenteuer sie braucht. Dann wird aus dem Fehler ein Hinweis mit Ersatz, und das Spiel darunter lernt mehr. Ein Abenteuer muss dafür nicht geändert werden. Bisher so umgebaut: die Häuser einer Stadt (siehe unten).
 
 ## Was noch nicht geht
 
@@ -13,7 +13,7 @@ Stand 16.12.2026. Die Sprache beschreibt das Abenteuer, nicht das Spiel von heut
 | Landkarte | eigene als PNG, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts). Größer als der Bildschirm, mit Ausschnitt, der der Gruppe folgt, geht noch nicht |
 | Startgruppe | immer die des Originals, oder Helden aus einem anderen Abenteuer. Eigene Startgruppen und Heldenerschaffung fehlen |
 | Musik | die 12 Stücke des Spiels. Das Skript wählt eines mit `musik musikstücke.kampf`, bis das Spiel beim nächsten Haus, Ort, Dungeon oder Kampf selbst wechselt. Eigene Stücke gehen noch nicht |
-| Aussehen der Städte | ein eigener Satz je Stadt geht, siehe [bilder.md](bilder.md#bildersatz-einer-stadt). Mehr als vier Hausformen zeigt das Spiel noch nicht, `"haus": 5` gibt Form 1 und einen Hinweis |
+| Aussehen der Städte | ein eigener Satz je Stadt geht, siehe [bilder.md](bilder.md#bildersatz-einer-stadt), und bis zu 16 eigene Aussehen je Stadt für einzelne Häuser, siehe [Gebäudearten](daten.md#gebäudearten-und-aussehen). Die Gestalt bleibt eine der vier des Spiels, nur die Bilder sind eigene |
 | Gegenstände | eigene mit Name, Gewicht, Preis und Wirkung, Bild und Art von einem des Spiels, siehe [gegenstaende-figuren.md](gegenstaende-figuren.md#eigene-gegenstände). Eigene Bilder als PNG in `ressourcen.json` |
 | Begleiter | eigene mit Name, Porträt, Stufe, LE, AE und Eigenschaften, alles Übrige von einem der sechs Begleiter des Spiels, siehe [gegenstaende-figuren.md](gegenstaende-figuren.md#eigene-begleiter) |
 | Monster | eigene mit Name und Werten, Figur und Zauber von einem Monster des Spiels, siehe [gegenstaende-figuren.md](gegenstaende-figuren.md#eigene-monster) |
@@ -32,7 +32,7 @@ Diese kommen aus dem Spiel, nicht aus den Regeln. Heute sind sie Fehler beim Üb
 
 | Grenze | Woher | Wo im Code | Möglicher Ersatz |
 |---|---|---|---|
-| **Hausformen:** 4 (`"haus": 1` bis `4`, Wohnhäuser `a` bis `d`) | `HOUSE1.NVF` bis `HOUSE4.NVF` und vier Puffer `g_town_tex[2..5]` in der Stadtansicht | `Nativ/abenteuer/daten.c`, `Quelle/seg066.c` | **schon umgebaut:** höhere Zahl ist ein Hinweis, das Spiel zeigt Form 1 |
+| **Aussehen der Häuser:** die 4 des Spiels und bis zu 16 eigene je Stadt (`aussehen` in `gebaeudearten.json` oder am Gebäude) | eigene Puffer `g_town_tex[6..21]` neben `[2..5]`, je Feld welches (`g_visual_square_aussehen`); das Byte im Stadtplan kennt weiter nur 4 Formen | `Nativ/abenteuer/daten.c`, `welt.c`, `Quelle/seg028.c`, `seg066.c`, `seg003.c` | **umgebaut** (20.12.2026): mehr als 16 eigene in einer Stadt meldet die Prüfung |
 | Gebäude in einem Stadtplan: Buchstaben `A` bis `Z` | Zeichen im Plan | `daten.c` | mehr Zeichen erlauben |
 | 149 Felder mit Gebäuden je Stadt, je Art eine feste Zahl | Größe der Ortsliste einer Stadt im Original | `GEBAEUDE_MAX`, `daten.c` | eigene, größere Liste |
 | 255 Gebäude im ganzen Abenteuer | Nummer als ein Byte | `skript.c` | 2 Bytes |

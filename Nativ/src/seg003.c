@@ -130,6 +130,10 @@ void update_visual_squares(void)
 		} else {
 			g_visual_square_vals[i] = mapval;
 		}
+#if !defined(__BORLANDC__)
+		/* eigenes Aussehen eines Hauses an dieser Stelle (gebaeudearten.json), -1 = die Bilder des Spiels */
+		g_visual_square_aussehen[i] = boundary_flag ? -1 : abenteuer_aussehen(x, y);
+#endif
 	}
 
 	/* p_visual_square zeigt nach der Schleife auf Eintrag 29 der Tabelle: [0] = Feld vor, [1] = Feld hinter der Gruppe */

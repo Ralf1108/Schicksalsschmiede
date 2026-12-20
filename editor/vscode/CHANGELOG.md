@@ -2,6 +2,9 @@
 
 ## Noch nicht veröffentlicht
 
+- **Eigene Gebäudearten und Aussehen:** In `allgemein/gebaeudearten.json` stehen eigene Arten wie `"mühle": {"wie": "sonder", "aussehen": "muehle"}`, im Stadtplan als `"art": "gebäudearten.mühle"`. Ein Aussehen ist eines der vier Häuser des Spiels (`aussehen.steinhaus`, `.blockhaus`, `.fachwerk`, `.ziegeldach`) oder ein Ordner mit eigenen Bildern in `bilder/gebaeude/`. Bis zu 16 eigene in einer Stadt, die anderen Häuser behalten ihr Aussehen. Wohnhäuser mit eigenem Aussehen bekommen einen Kleinbuchstaben von `e` bis `z`. Vorschläge, Hilfe und F12 dazu im Editor. Beispiel: die Mühle in „Die Mühle am Schwarzbach“.
+- **Bruch:** `"haus": 1` bis `4` am Gebäude heißt jetzt `"aussehen": "aussehen.steinhaus"` (`blockhaus`, `fachwerk`, `ziegeldach`). Die Prüfung nennt das neue Wort.
+- Im Browser gehen Bilder jetzt bis drei Ordner tief (`bilder/gebaeude/muehle/`).
 - Neu für `nutzt intern`: `landweg()` liefert den Landweg, auf dem die Gruppe reist (`landwege.*`, 0 = keiner). Die Schicksalsklinge entscheidet damit selbst, dass Ereignis 71 auf Oberorken–Felsteyn der Kräuterplatz ist. Das Basissystem kennt keinen Ort, Kampf, Weg oder Monster des Abenteuers mehr.
 
 ## 0.7.0 (18.12.2026)

@@ -36,6 +36,8 @@ Neu am 18.12.2026, nichts umzustellen: Im Skript reicht bei einem Dungeon mit nu
 
 Mit der Erweiterung 0.7.0 (18.12.2026), umzustellen: in `tests.json` heißt `"pruefe"` jetzt `"prüfe"`. `kampf()` vergleicht man mit `kampfausgang.gewonnen`, `.verloren` oder `.geflohen`, nicht mehr mit 0, 1 und 2. Im Block `gebäude` heißt `zurück 1` jetzt `bleibt_draußen`. `bilder` heißt im Dungeon `wände`, im Ort und im Stadtplan `häuser`. Werte eines Helden hängen am Namen, der ihn hält: `wer.le` statt `held.le[wer]`, `wer.talent[talente.klettern]` statt `held.talent[wer, talente.klettern]`. Gegner und Beute in Karten und `kaempfe.json` heißen wie im Skript: `"monster.oger"`, `"gegenstände.heiltrank"`.
 
+Neu am 20.12.2026, umzustellen: `"haus": 1` bis `4` am Gebäude heißt `"aussehen": "aussehen.steinhaus"` (`blockhaus`, `fachwerk`, `ziegeldach`). Neu dazu: eigene Gebäudearten in `allgemein/gebaeudearten.json` mit eigenen Bildern in `bilder/gebaeude/` ([daten.md](daten.md#gebäudearten-und-aussehen)).
+
 Was es heute gibt, steht in [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](ereignisse.md) und [sprache.md](sprache.md).
 
 ## Ab 1.0: was dann zugesagt ist

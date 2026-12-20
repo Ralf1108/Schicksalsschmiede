@@ -218,7 +218,7 @@ static void schrift(struct puffer *z, const struct wert *k)
 	fest(z, s);
 }
 
-static struct { char name[80]; struct puffer z; } fertig[2 * 52 + 3 * 15 + 1 + 15 + 9 * 16];	/* + 15 Wandsaetze, 16 Bildersaetze von Staedten */
+static struct { char name[80]; struct puffer z; } fertig[2 * 52 + 3 * 15 + 1 + 15 + 9 * 16 + 4 * 64];	/* + 15 Wandsaetze, 16 Bildersaetze von Staedten, 64 eigene Aussehen von Haeusern */
 static int fertig_n, ersetzen;	/* ersetzen: die Staedte neu, nach einem Wechsel der Sprache */
 static void ablegen(const char *name, const char *endung, struct puffer z)
 {
@@ -226,7 +226,7 @@ static void ablegen(const char *name, const char *endung, struct puffer z)
 
 	snprintf(n, sizeof(n), "%s.%s", name, endung);
 	for (i = 0; i < fertig_n; i++) if (!strcmp(fertig[i].name, n)) { if (ersetzen) fertig[i].z = z; return; }	/* zwei Orte mit demselben Plan */
-	if (fertig_n == (int)(sizeof(fertig) / sizeof(fertig[0]))) abort();
+	if (fertig_n == (int)(sizeof(fertig) / sizeof(fertig[0]))) fehler(0, "zu viele Bilder und Pläne, höchstens 64 eigene Aussehen von Häusern");
 	strcpy(fertig[fertig_n].name, n); fertig[fertig_n++].z = z;
 }
 static struct { int nummer, zeile, feld; char datei[64]; struct fight k; } kaempfe[257];
@@ -512,12 +512,89 @@ static const char *const goetter[] = { "praios", "rondra", "efferd", "travia", "
 static const uint8_t tempel[] = { 61, 11, 13, 8, 62, 63, 18, 9, 12, 22, 64, 7, 23 };
 static const int schritt[4][2] = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } };
 
-static struct { const struct wert *g; int art, nr, text; } haeuser[26];
+static struct { const struct wert *g; int art, nr, text, form, satz; } haeuser[52];	/* A..Z Gebaeude, dahinter a..z Wohnhaeuser */
+static int hnr(char c) { return c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? 26 + c - 'a' : -1; }
 static char plan[16][17];
+static char letzter_ordner[4200];
+
+/* ==================== Gebaeudearten: allgemein/gebaeudearten.json ==================== */
+/* Eine Art ist "wie" eine feste Art (oder wohnhaus) und hat ein Aussehen: eines der vier Haeuser des Spiels
+   (aussehen.steinhaus ...) oder eigene Bilder in bilder/gebaeude/<ordner>/HOUSEn_00.png. Die Form n nimmt das Spiel
+   aus dem Dateinamen, die vier Formen sind fast gleich gross */
+#define WOHNHAUS (-2)
+static const char *const formname[] = { "steinhaus", "blockhaus", "fachwerk", "ziegeldach", NULL };
+static struct gart { char name[64], ordner[64]; int basis, form, zeile, benutzt; } *garten; static int garten_n;
+static void aussehen_lesen(const struct wert *k, int *form, char *ordner)	/* form 1..4, ordner "" = Bilder des Spiels */
+{
+	char t[80]; int i, n = 0; FILE *f;
+
+	art(k, TEXT); snprintf(t, sizeof(t), "%s", k->text); skript_ohne_umlaute(t); ordner[0] = 0;
+	if (!strncmp(t, "aussehen.", 9)) {
+		for (i = 0; formname[i] && strcmp(t + 9, formname[i]); i++) { }
+		if (!formname[i]) fehler(k->zeile, "aussehen: \"%.40s\" gibt es nicht. Häuser des Spiels: aussehen.steinhaus, aussehen.blockhaus, aussehen.fachwerk, aussehen.ziegeldach, oder der Name eines Ordners in bilder/gebaeude/", k->text);
+		*form = i + 1; return;
+	}
+	if (!*t || strlen(t) > 40 || strspn(t, "abcdefghijklmnopqrstuvwxyz0123456789_") != strlen(t))
+		fehler(k->zeile, "aussehen: der Name eines Ordners in bilder/gebaeude/ (kleine Buchstaben ohne Umlaute, Ziffern und _) oder aussehen.steinhaus, aussehen.blockhaus, aussehen.fachwerk, aussehen.ziegeldach, nicht \"%.40s\"", k->text);
+	snprintf(ordner, 64, "%s", t); *form = 0;
+	if (!letzter_ordner[0]) { *form = 1; return; }	/* Probe ohne Ordner */
+	for (i = 1; i <= 4; i++) {
+		char pfad[4400]; snprintf(pfad, sizeof(pfad), "%s/bilder/gebaeude/%s/HOUSE%d_00.png", letzter_ordner, t, i);
+		if ((f = fopen(pfad, "rb"))) { fclose(f); if (!*form) *form = i; n++; }
+	}
+	if (!n) fehler(k->zeile, "aussehen %s: in bilder/gebaeude/%s fehlen die Bilder, sie heißen wie die eines Hauses des Spiels, etwa HOUSE3_00.png bis HOUSE3_19.png", t, t);
+	if (n > 1) fehler(k->zeile, "aussehen %s: in bilder/gebaeude/%s liegen Bilder mehrerer Häuser (HOUSE1_ … HOUSE4_), ein Aussehen hat nur eines", t, t);
+}
+static void gebaeudearten_lesen(const struct wert *d)
+{
+	const struct wert *k; int i;
+
+	free(garten); garten = NULL; garten_n = 0;
+	art(d, OBJEKT);
+	for (k = d->kind; k; k = k->weiter) {
+		struct gart *g; char z[80];
+		if (!strcmp(k->name, "notiz")) continue;
+		snprintf(z, sizeof(z), "%s", k->name); skript_ohne_umlaute(z);
+		if (!*z || strlen(z) > 40 || strspn(z, "abcdefghijklmnopqrstuvwxyz0123456789_") != strlen(z)) fehler(k->zeile, "gebäudearten: ein Name aus kleinen Buchstaben, Ziffern und _, nicht \"%.40s\"", k->name);
+		for (i = 0; i < garten_n; i++) if (!strcmp(garten[i].name, z)) fehler(k->zeile, "gebäudearten: %s gibt es schon", k->name);
+		garten = realloc(garten, (size_t)(garten_n + 1) * sizeof(*garten)); if (!garten) abort();
+		g = &garten[garten_n++]; memset(g, 0, sizeof(*g)); snprintf(g->name, sizeof(g->name), "%s", z); g->zeile = k->zeile;
+		schluessel(k, "wie aussehen");
+		{	const struct wert *const w = muss(k, "wie", TEXT); char t[40]; snprintf(t, sizeof(t), "%s", w->text); skript_ohne_umlaute(t);
+			g->basis = !strcmp(t, "wohnhaus") ? WOHNHAUS : auswahl(w, gebaeudeart);
+			if (g->basis == A_MARKT || g->basis == A_WEGWEISER || g->basis == A_TEMPEL) fehler(w->zeile, "gebäudearten: %s hat kein eigenes Aussehen, nur Häuser haben eines", t);
+		}
+		g->form = 1; if (feld(k, "aussehen", TEXT)) aussehen_lesen(feld(k, "aussehen", TEXT), &g->form, g->ordner);
+	}
+}
+static const struct gart *gart_suche(const struct wert *k)	/* "gebaeudearten.x" oder NULL, wenn eine feste Art dasteht */
+{
+	char t[80]; int i;
+	art(k, TEXT); snprintf(t, sizeof(t), "%s", k->text); skript_ohne_umlaute(t);
+	if (strncmp(t, "gebaeudearten.", 14)) return NULL;
+	for (i = 0; i < garten_n; i++) if (!strcmp(garten[i].name, t + 14)) { garten[i].benutzt = 1; return &garten[i]; }
+	fehler(k->zeile, "art: %.60s gibt es nicht, eigene Arten stehen in allgemein/gebaeudearten.json", k->text); return NULL;
+}
+const char *daten_gebaeudeart_unbenutzt(int i, int *zeile) { if (i >= garten_n) return NULL; *zeile = garten[i].zeile; return garten[i].benutzt ? "" : garten[i].name; }
+
+/* Eigene Aussehen je Stadt: welche Ordner, und welches Feld zeigt welchen */
+static struct saussehen { char datei[64], ordner[DATEN_AUSSEHEN_MAX][64]; int n; signed char form[DATEN_AUSSEHEN_MAX], feld[16][16]; } *saussehen; static int saussehen_n;
+static const struct saussehen *aussehen_der_stadt(const char *datei) { int i; for (i = 0; datei && i < saussehen_n; i++) if (!strcmp(saussehen[i].datei, datei)) return &saussehen[i]; return NULL; }
+int daten_aussehen_anzahl(const char *datei) { const struct saussehen *const a = aussehen_der_stadt(datei); return a ? a->n : 0; }
+const char *daten_aussehen_ordner(const char *datei, int satz) { const struct saussehen *const a = aussehen_der_stadt(datei); return a && satz >= 0 && satz < a->n ? a->ordner[satz] : NULL; }
+int daten_aussehen_form(const char *datei, int satz) { const struct saussehen *const a = aussehen_der_stadt(datei); return a && satz >= 0 && satz < a->n ? a->form[satz] : -1; }
+int daten_aussehen_feld(const char *datei, int x, int y) { const struct saussehen *const a = aussehen_der_stadt(datei); return a && x >= 0 && x < 16 && y >= 0 && y < 16 ? a->feld[y][x] : -1; }
+int daten_aussehen_benutzt(const char *ordner)
+{
+	int i, k;
+	for (i = 0; i < garten_n; i++) if (garten[i].benutzt && !strcmp(garten[i].ordner, ordner)) return 1;
+	for (i = 0; i < saussehen_n; i++) for (k = 0; k < saussehen[i].n; k++) if (!strcmp(saussehen[i].ordner[k], ordner)) return 1;
+	return 0;
+}
 static int strasse(int x, int y)
 {
 	char c; if (x < 0 || x > 15 || y < 0 || y > 15) return 0;
-	c = plan[y][x]; return c == '.' || (c >= 'A' && c <= 'Z' && haeuser[c - 'A'].g && haeuser[c - 'A'].art == A_MARKT);
+	c = plan[y][x]; return c == '.' || (c >= 'A' && c <= 'Z' && haeuser[hnr(c)].g && haeuser[hnr(c)].art == A_MARKT);
 }
 static int tuer(const struct wert *g, int x, int y)	/* Richtung zur Strasse, -1 = keine */
 {
@@ -530,7 +607,7 @@ static int tuer(const struct wert *g, int x, int y)	/* Richtung zur Strasse, -1 
 	for (i = 0; i < 4; i++) if (strasse(x + schritt[folge[i]][0], y + schritt[folge[i]][1])) return folge[i];
 	return -1;
 }
-/* Bildersatz je Stadt: "bilder": "ordner" im Stadtplan. Die Bilddateien der Stadt (HOUSE1.NVF ...) kommen zuerst aus diesem Unterordner */
+/* Bildersatz je Stadt: "häuser": "ordner" im Stadtplan. Die Bilddateien der Stadt (HOUSE1.NVF ...) kommen zuerst aus diesem Unterordner */
 static struct { char datei[64], ordner[64]; } *stadtbilder; static int stadtbild_n;
 const char *daten_stadtbilder(const char *datei) { int i; for (i = 0; datei && i < stadtbild_n; i++) if (!strcmp(stadtbilder[i].datei, datei)) return stadtbilder[i].ordner; return NULL; }
 
@@ -538,13 +615,32 @@ static void stadt(const struct wert *d, const char *name, const char *titel)
 {
 	static const char *const boden = ".,~", *const haus = "abcd"; static const uint8_t bodenwert[] = { 0x00, 0xb0, 0xa0 };
 	int anzahl[16] = { 0 }, texte = 1, x, y, i, n, weiser = 0; const struct wert *k, *l, *pl; struct puffer dat = { 0 }, orte = { 0 }, ltx = { 0 };
+	struct saussehen sa; memset(&sa, 0, sizeof(sa)); memset(sa.feld, -1, sizeof(sa.feld)); snprintf(sa.datei, sizeof(sa.datei), "%s", name);
 
 	if (feld(d, "bilder", TEXT)) fehler(feld(d, "bilder", TEXT)->zeile, "bilder heißt im Stadtplan jetzt häuser: \"häuser\": \"%.40s\"", feld(d, "bilder", TEXT)->text);
 	schluessel(d, "plan marken felder gebaeude haustuer geruechte haeuser"); pl = muss(d, "plan", LISTE); plan16(pl, plan); marken_einlesen(d, plan, 1, 1, "."); memset(haeuser, 0, sizeof(haeuser)); fest(&ltx, titel);
 	if ((l = feld(d, "gebaeude", OBJEKT))) for (k = l->kind; k; k = k->weiter) {
 		if (!strcmp(k->name, "notiz")) continue;
-		if (strlen(k->name) != 1 || k->name[0] < 'A' || k->name[0] > 'Z') fehler(k->zeile, "gebaeude: ein Großbuchstabe von A bis Z, nicht \"%s\"", k->name);
-		schluessel(k, "art name haus tuer gott nummer"); i = k->name[0] - 'A'; haeuser[i].g = k; haeuser[i].art = auswahl(muss(k, "art", TEXT), gebaeudeart); haeuser[i].nr = -1;
+		const struct gart *g; const int klein = k->name[0] >= 'a' && k->name[0] <= 'z';
+		if (strlen(k->name) != 1 || hnr(k->name[0]) < 0 || strchr("abcd", k->name[0])) fehler(k->zeile, "gebaeude: ein Großbuchstabe von A bis Z für ein Gebäude, ein kleiner von e bis z für ein Wohnhaus mit eigenem Aussehen, nicht \"%s\"", k->name);
+		if (feld(k, "haus", ZAHL)) fehler(feld(k, "haus", ZAHL)->zeile, "haus heißt jetzt aussehen: \"aussehen\": \"aussehen.%s\"", formname[(feld(k, "haus", ZAHL)->zahl - 1) & 3]);
+		schluessel(k, klein ? "art aussehen tuer notiz" : "art name aussehen tuer gott nummer"); i = hnr(k->name[0]); haeuser[i].g = k; haeuser[i].nr = -1; haeuser[i].form = 1; haeuser[i].satz = -1;
+		{	char ordner[64] = "";
+			if ((g = gart_suche(muss(k, "art", TEXT)))) { haeuser[i].art = g->basis; haeuser[i].form = g->form; snprintf(ordner, sizeof(ordner), "%s", g->ordner); }
+			else if (klein) { char t[40]; snprintf(t, sizeof(t), "%s", feld(k, "art", TEXT)->text); skript_ohne_umlaute(t); if (strcmp(t, "wohnhaus")) fehler(feld(k, "art", TEXT)->zeile, "%s: ein kleiner Buchstabe ist ein Wohnhaus, art ist wohnhaus oder eine eigene Art mit \"wie\": \"wohnhaus\"", k->name); haeuser[i].art = WOHNHAUS; }
+			else {
+				char t[40]; snprintf(t, sizeof(t), "%s", feld(k, "art", TEXT)->text); skript_ohne_umlaute(t);
+				haeuser[i].art = !strcmp(t, "wohnhaus") ? WOHNHAUS : auswahl(feld(k, "art", TEXT), gebaeudeart);
+			}
+			if (klein != (haeuser[i].art == WOHNHAUS)) fehler(k->zeile, klein ? "%s: ein kleiner Buchstabe ist ein Wohnhaus, diese Art ist keins" : "%s: ein Wohnhaus hat einen kleinen Buchstaben von e bis z", k->name);
+			if (feld(k, "aussehen", TEXT)) { if (haeuser[i].art == A_TEMPEL || haeuser[i].art == A_MARKT || haeuser[i].art == A_WEGWEISER) fehler(feld(k, "aussehen", TEXT)->zeile, "%s: nur Häuser haben ein Aussehen", k->name); aussehen_lesen(feld(k, "aussehen", TEXT), &haeuser[i].form, ordner); }
+			if (ordner[0]) {	/* eigene Bilder: ein Satz je Ordner in dieser Stadt */
+				for (n = 0; n < sa.n && strcmp(sa.ordner[n], ordner); n++) { }
+				if (n == sa.n) { if (n == DATEN_AUSSEHEN_MAX) fehler(k->zeile, "höchstens %d eigene Aussehen in einer Stadt", DATEN_AUSSEHEN_MAX); snprintf(sa.ordner[n], 64, "%s", ordner); sa.form[n] = (signed char)(haeuser[i].form - 1); sa.n++; }
+				haeuser[i].satz = n;
+			}
+		}
+		if (klein && feld(d, "felder", OBJEKT) && gibt(feld(d, "felder", OBJEKT), k->name)) fehler(k->zeile, "%s steht schon unter felder, ein Buchstabe hat nur eine Bedeutung", k->name);
 		for (y = 0; y < 16 && !strchr(plan[y], k->name[0]); y++) { }
 		if (y == 16) fehler(k->zeile, "das Gebäude %s steht nicht im Plan", k->name);
 	}
@@ -552,16 +648,14 @@ static void stadt(const struct wert *d, const char *name, const char *titel)
 		const char c = plan[y][x]; const char *b; int a, t;
 		if ((b = strchr(boden, c))) { raus(&dat, bodenwert[b - boden]); continue; }
 		if ((b = strchr(haus, c))) { t = tuer(NULL, x, y); raus(&dat, (0x20 + 0x20 * (int)(b - haus)) | (t < 0 ? 0 : t)); continue; }
-		i = c - 'A'; if (c < 'A' || c > 'Z' || !haeuser[i].g) fehler(planzeile(pl, y), "Feld %d,%d: das Zeichen %c gibt es nicht. Boden: . , ~  Wohnhäuser: a b c d  Gebäude: A bis Z, erklärt unter \"gebaeude\"", x, y, c);
-		k = haeuser[i].g; a = haeuser[i].art; wort(&orte, x << 8 | y); raus(&orte, bau[a].ortsart);
+		i = hnr(c); if (i < 0 || !haeuser[i].g) fehler(planzeile(pl, y), "Feld %d,%d: das Zeichen %c gibt es nicht. Boden: . , ~  Wohnhäuser: a b c d, oder e bis z unter \"gebaeude\"  Gebäude: A bis Z, erklärt unter \"gebaeude\"", x, y, c);
+		k = haeuser[i].g; a = haeuser[i].art; sa.feld[y][x] = (signed char)haeuser[i].satz;
+		if (a == WOHNHAUS) { t = tuer(k, x, y); raus(&dat, (0x20 * haeuser[i].form) | (t < 0 ? 0 : t)); continue; }	/* wie a bis d, ohne Eintrag in der Ortsliste */
+		wort(&orte, x << 8 | y); raus(&orte, bau[a].ortsart);
 		if (a == A_MARKT) { raus(&dat, 0); raus(&orte, 1); wort(&orte, 0); continue; }
 		if ((t = tuer(k, x, y)) < 0) fehler(k->zeile, "%s auf Feld %d,%d: daneben ist keine Straße", k->name, x, y);
 		if (a == A_WEGWEISER) { raus(&dat, 0xc0); weiser++; raus(&orte, zahl(k, "nummer", 1, 99, weiser)); wort(&orte, (x + schritt[t][0]) << 8 | t << 4 | (y + schritt[t][1])); continue; }
-		{	/* Hausformen: die Sprache zaehlt sie nicht, das Spiel von heute hat vier. Mehr zeigt es als Form 1 */
-			int h = a == A_TEMPEL ? 1 : zahl(k, "haus", 1, 999, 1);
-			if (h > 4) { const struct wert *const z = feld(k, "haus", ZAHL); hinweis(z ? z->zeile : k->zeile, "Gebäude %s: haus %d gibt es in diesem Spiel noch nicht, es kennt 4 Hausformen. Bis dahin zeigt es Form 1", k->name, h); h = 1; }
-			raus(&dat, (a == A_TEMPEL ? 0x10 : 0x20 * h) | t);
-		}
+		raus(&dat, (a == A_TEMPEL ? 0x10 : 0x20 * haeuser[i].form) | t);	/* Form 1..4 aus dem Aussehen */
 		if (haeuser[i].nr < 0) {	/* mehrere Felder mit demselben Buchstaben sind dasselbe Gebaeude */
 			if (a == A_TEMPEL) haeuser[i].nr = tempel[auswahl(muss(k, "gott", TEXT), goetter)];
 			else if (a == A_SONDER) haeuser[i].nr = zahl(k, "nummer", 1, 255, ++anzahl[a]);	/* das Skript nennt das Gebaeude beim Namen, die Nummer zaehlt das Spiel selbst */
@@ -593,6 +687,10 @@ static void stadt(const struct wert *d, const char *name, const char *titel)
 		snprintf(stadtbilder[stadtbild_n].datei, 64, "%s", name); snprintf(stadtbilder[stadtbild_n++].ordner, 64, "%s", k->text);
 	}
 fertig_bilder:
+	{	struct saussehen *z = (struct saussehen *)aussehen_der_stadt(name);
+		if (!z) { saussehen = realloc(saussehen, (size_t)(saussehen_n + 1) * sizeof(*saussehen)); if (!saussehen) abort(); z = &saussehen[saussehen_n++]; }
+		*z = sa;
+	}
 	if (ltx.n > STADTTEXT_MAX) fehler(d->zeile, "zu viel Text in der Stadt: %d Zeichen, höchstens %d. Sind es weniger als zehn Gerüchte, zählen sie mehrfach", ltx.n, STADTTEXT_MAX);
 	ablegen(name, "DAT", dat); ablegen(name, "LTX", ltx);
 }
@@ -602,7 +700,7 @@ fertig_bilder:
    orte/ Karten (Stadtplaene, Dungeons), allgemein/ Texte, Namen, Ressourcen, Kaempfe, andere/ Loesung und Tests, meta/ was die Werkzeuge schreiben */
 const char *daten_ordner(const char *name)	/* name ohne .json */
 {
-	static const char *const fest[][2] = { { "namen", "allgemein" }, { "ressourcen", "allgemein" }, { "kaempfe", "allgemein" }, { "loesung", "andere" }, { "tests", "andere" }, { "versionen", "meta" }, { "nutzung", "meta" } }; size_t i;
+	static const char *const fest[][2] = { { "namen", "allgemein" }, { "ressourcen", "allgemein" }, { "kaempfe", "allgemein" }, { "gebaeudearten", "allgemein" }, { "loesung", "andere" }, { "tests", "andere" }, { "versionen", "meta" }, { "nutzung", "meta" } }; size_t i;
 	if (!strncmp(name, "texte_", 6)) return "allgemein";
 	for (i = 0; i < sizeof(fest) / sizeof(*fest); i++) if (!strcmp(name, fest[i][0])) return fest[i][1];
 	return "orte";
@@ -718,7 +816,6 @@ void daten_verweise_zaehlen(const char *ordner)
 	}
 }
 /* Neue Sprache: die Staedte neu, ihre Haustuer und Geruechte koennen aus texte_<sprache>.json kommen. Wirkt beim naechsten Betreten */
-static char letzter_ordner[4200];
 void daten_sprache_neu(void)
 {
 	int i; char *t; struct wert *w; const struct skript_ort *o;
@@ -728,6 +825,26 @@ void daten_sprache_neu(void)
 	for (i = 1; (o = skript_ort(i)); i++) if (o->datei && (t = inhalt(letzter_ordner, o->datei))) { w = lies_json(t); stadt(w, o->datei, o->titel); weg(w); free(t); }
 	ersetzen = 0;
 }
+/* Bilder einer Stadt (oder eines Aussehens) im Unterordner rel als PNG: daraus HOUSE1.NVF ... unter rel/ */
+static const char *stadtbilder_bauen(const char *ordner, const char *rel)
+{
+	static uint8_t alt[65000]; int i;
+	for (i = 0; ressourcen_stadtdatei(i); i++) {
+		char pfad[4400], d[40], name[200], nvfname[16]; uint8_t *nvf; int32_t l; int nr, n, h; const char *f; FILE *da; struct puffer z;
+		snprintf(pfad, sizeof(pfad), "%s/%s/%s_00.png", ordner, rel, ressourcen_stadtdatei(i));
+		if (!(da = fopen(pfad, "rb"))) continue;
+		fclose(da);
+		snprintf(nvfname, sizeof(nvfname), "%s.NVF", ressourcen_stadtdatei(i));
+		for (nr = 0; nr <= ARCHIVE_FILE_OUTRO_XMI && !(g_fnames_v302de[nr] && !strcmp(g_fnames_v302de[nr], nvfname)); nr++) { }
+		n = 0; if (nr <= ARCHIVE_FILE_OUTRO_XMI && (h = load_archive_file(nr)) != -1) { n = read_archive_file(h, alt, sizeof(alt)); close(h); }
+		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, rel);
+		f = ressourcen_stadtbilder(pfad, i, alt, n, &nvf, &l, d, sizeof(d));
+		if (!f && nvf && l > 64000) { free(nvf); snprintf(d, sizeof(d), "%s_00.png", ressourcen_stadtdatei(i)); f = "und die anderen Bilder dieser Datei ergeben mehr als 64000 Bytes, das Spiel liest nicht mehr. Weniger Farbwechsel in einer Zeile helfen"; }
+		if (f) { snprintf(meldung, sizeof(meldung), "%s/%s %s", rel, d, f); return meldung; }
+		snprintf(name, sizeof(name), "%s/%s", rel, ressourcen_stadtdatei(i)); z.b = nvf; z.n = z.platz = l; ersetzen = 1; ablegen(name, "NVF", z); ersetzen = 0;
+	}
+	return NULL;
+}
 /* Fehler: Meldung als Ergebnis, sonst NULL */
 const char *daten_laden_versuch(const char *ordner)
 {
@@ -735,6 +852,8 @@ const char *daten_laden_versuch(const char *ordner)
 
 	snprintf(letzter_ordner, sizeof(letzter_ordner), "%s", ordner);
 	if (setjmp(sprung)) return meldung;
+	free(garten); garten = NULL; garten_n = 0; saussehen_n = 0;
+	if ((t = inhalt(ordner, "gebaeudearten"))) { w = lies_json(t); gebaeudearten_lesen(w); weg(w); free(t); }
 	for (i = 1; (o = skript_ort(i)); i++) if (o->datei) {
 		if (!(t = inhalt(ordner, o->datei))) { snprintf(meldung, sizeof(meldung), "%s fehlt, der Stadtplan von %s", datei, o->name); return meldung; }
 		w = lies_json(t); stadt(w, o->datei, o->titel); weg(w); free(t);
@@ -752,26 +871,20 @@ const char *daten_laden_versuch(const char *ordner)
 		if ((f = ressourcen_wandbilder(pfad, k->bilder, &nvf, &l, d, sizeof(d)))) { snprintf(meldung, sizeof(meldung), "%s/%s %s", k->wand, d, f); return meldung; }
 		snprintf(name, sizeof(name), "%s/%s", k->wand, satz[(int)k->bilder]); z.b = nvf; z.n = z.platz = l; ersetzen = 1; ablegen(name, "NVF", z); ersetzen = 0;	/* beim Neuladen der neue Stand */
 	}
-	{	/* Bilder einer Stadt als PNG (HOUSE1_00.png ...) in einem Unterordner: daraus die Dateien des Spiels, welt_dateiname() lenkt in der Stadt dorthin */
-		DIR *const dd = opendir(ordner); struct dirent *e; static uint8_t alt[65000];
-		while (dd && (e = readdir(dd))) {
-			char pfad[4400], d[40], name[80], nvfname[16]; uint8_t *nvf; int32_t l; int nr, n, h; const char *f; FILE *da; struct puffer z;
-			if (e->d_name[0] == '.' || !strcmp(e->d_name, "quelle") || strlen(e->d_name) > 60) continue;
-			for (i = 0; ressourcen_stadtdatei(i); i++) {
-				snprintf(pfad, sizeof(pfad), "%s/%s/%s_00.png", ordner, e->d_name, ressourcen_stadtdatei(i));
-				if (!(da = fopen(pfad, "rb"))) continue;
-				fclose(da);
-				snprintf(nvfname, sizeof(nvfname), "%s.NVF", ressourcen_stadtdatei(i));
-				for (nr = 0; nr <= ARCHIVE_FILE_OUTRO_XMI && !(g_fnames_v302de[nr] && !strcmp(g_fnames_v302de[nr], nvfname)); nr++) { }
-				n = 0; if (nr <= ARCHIVE_FILE_OUTRO_XMI && (h = load_archive_file(nr)) != -1) { n = read_archive_file(h, alt, sizeof(alt)); close(h); }
-				snprintf(pfad, sizeof(pfad), "%s/%s", ordner, e->d_name);
-				f = ressourcen_stadtbilder(pfad, i, alt, n, &nvf, &l, d, sizeof(d));
-				if (!f && nvf && l > 64000) { free(nvf); snprintf(d, sizeof(d), "%s_00.png", ressourcen_stadtdatei(i)); f = "und die anderen Bilder dieser Datei ergeben mehr als 64000 Bytes, das Spiel liest nicht mehr. Weniger Farbwechsel in einer Zeile helfen"; }
-				if (f) { snprintf(meldung, sizeof(meldung), "%s/%s %s", e->d_name, d, f); closedir(dd); return meldung; }
-				snprintf(name, sizeof(name), "%s/%s", e->d_name, ressourcen_stadtdatei(i)); z.b = nvf; z.n = z.platz = l; ersetzen = 1; ablegen(name, "NVF", z); ersetzen = 0;
+	{	/* Bilder einer Stadt als PNG (HOUSE1_00.png ...) in einem Unterordner: daraus die Dateien des Spiels, welt_dateiname() lenkt in der Stadt dorthin.
+		   Ebenso die eigenen Aussehen in bilder/gebaeude/<name>/ (gebaeudearten.json), welt.c lenkt beim Laden eines Satzes dorthin */
+		static const char *const wo[2] = { "", "bilder/gebaeude/" }; int s;
+		for (s = 0; s < 2; s++) {
+			char oben[4400]; DIR *dd; struct dirent *e;
+			snprintf(oben, sizeof(oben), "%s/%s", ordner, wo[s]); dd = opendir(oben);
+			while (dd && (e = readdir(dd))) {
+				char rel[140]; const char *f;
+				if (e->d_name[0] == '.' || !strcmp(e->d_name, "quelle") || strlen(e->d_name) > 60) continue;
+				snprintf(rel, sizeof(rel), "%s%s", wo[s], e->d_name);
+				if ((f = stadtbilder_bauen(ordner, rel))) { closedir(dd); return f; }
 			}
+			if (dd) closedir(dd);
 		}
-		if (dd) closedir(dd);
 	}
 	return NULL;
 }
@@ -818,6 +931,6 @@ const char *daten_probe(const char *was, const char *json)
 const struct abenteuer_zustand *daten_zustand(void)
 {
 	static const struct abenteuer_zustand z[] = { ZUSTAND(fertig), ZUSTAND(fertig_n), ZUSTAND(kaempfe), ZUSTAND(kampf_n), ZUSTAND(stadtbilder), ZUSTAND(stadtbild_n),
-		ZUSTAND(gbild), ZUSTAND(gbild_n), ZUSTAND(dhinweise), ZUSTAND(dhinweis_n), ZUSTAND(marken), ZUSTAND(marken_n), ZUSTAND_ENDE };
+		ZUSTAND(gbild), ZUSTAND(gbild_n), ZUSTAND(dhinweise), ZUSTAND(dhinweis_n), ZUSTAND(marken), ZUSTAND(marken_n), ZUSTAND(garten), ZUSTAND(garten_n), ZUSTAND(saussehen), ZUSTAND(saussehen_n), ZUSTAND_ENDE };
 	return z;
 }

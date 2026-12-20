@@ -59,6 +59,9 @@ function abenteuer(ordner, texte) {   // texte: {name: Inhalt} statt der Dateien
     alle = texte ? Object.keys(texte) : fs.readdirSync(ordner);
     if (!texte) for (const u of ['skripte', 'orte', 'allgemein']) try { alle.push(...fs.readdirSync(path.join(ordner, u)).map(n => `${u}/${n}`)); } catch { /* fehlt */ }   // weitere Skripte in skripte/, Karten in orte/, feste JSON-Dateien in allgemein/
     namen = alle.filter(n => n.endsWith('.abt') && (!n.includes('/') || /^skripte\/[^/]+$/.test(n))).sort((a, b) => (b === 'start.abt') - (a === 'start.abt') || a.localeCompare(b)); } catch { return info; }
+  // eigene Aussehen von Häusern: Ordner in bilder/gebaeude/ mit HOUSEn_00.png
+  info.aussehen = texte ? [...new Set(Object.keys(texte).map(n => /^bilder\/gebaeude\/([^/]+)\/HOUSE[1-4]_00\.png$/i.exec(n)?.[1]).filter(Boolean))]
+    : (() => { try { return fs.readdirSync(path.join(ordner, 'bilder', 'gebaeude')).filter(d => { try { return fs.readdirSync(path.join(ordner, 'bilder', 'gebaeude', d)).some(f => /^HOUSE[1-4]_00\.png$/i.test(f)); } catch { return false; } }); } catch { return []; } })();
   for (const n of alle) {   // JSON-Dateien in orte/ und allgemein/: Zeilen für die Verweise, dazu texte_de.json, Übersetzungen und namen.json
     if (!/^(orte|allgemein)\/[^/]+\.json$/.test(n)) continue;   // nicht andere/ (Lösung, Tests) und meta/ (versionen, nutzung)
     let roh; try { roh = texte ? texte[n] : fs.readFileSync(path.join(ordner, n), 'utf8'); } catch { continue; }
@@ -214,6 +217,11 @@ function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalt
     return `**${wort}**\n\n${zitat(e.text)}` + (ascii(p[0]) === 'texte' ? Object.entries(info.sprachen).map(([s, m]) => m.has(ascii(e.name)) ? `\n\n*${s}:* ${zitat(m.get(ascii(e.name)))}` : '').join('') : '') +
       `\n\n${datei}, Zeile ${e.zeile}. ${n === 1 ? 'Eine Stelle nennt ihn' : n ? n + ' Stellen nennen ihn' : 'Nirgends benutzt'}, alle zeigt Umschalt+F12, umbenennen F2.`;
   }
+  if (p.length === 2 && /^geb(ä|ae)udearten$/.test(p[0])) {
+    const g = gebaeudearten(info).get(ascii(p[1])); if (!g) return `**${wort}**\n\nsteht nicht in allgemein/gebaeudearten.json`;
+    return `**Gebäudeart ${g.name}**\n\nwie \`${g.wie || '?'}\`, ${aussehenText(g.aussehen, info)}\n\nallgemein/gebaeudearten.json, Zeile ${g.zeile}. Im Stadtplan: \`"art": "gebäudearten.${g.name}"\``;
+  }
+  if (p.length === 2 && p[0] === 'aussehen' && AUSSEHEN[ascii(p[1])]) return `**${wort}**\n\n${AUSSEHEN[ascii(p[1])]}. Die vier Häuser des Spiels sind gleich groß, sie unterscheiden sich nur im Bild.\n\n[Gebäudearten und Aussehen](${ANLEITUNG}daten.md#gebäudearten-und-aussehen)`;
   const o = wo && originalHilfe(wort, zeile, info, L, wo); if (o) return o;
   if (p.length > 1) {
     const g = L.gruppen.get(ascii(p[0]));
@@ -679,6 +687,7 @@ function definition(wort, zeile, info, wo) {   // wo: {datei, zeile ab 0} im Skr
   const mk = markeVon(wort, info, wo);
   if (mk) { if (!wo.json) return { datei: path.join(info.ordner, mk.karte), zeile: mk.marke.zeile }; const b = markeVerweise(info, mk).find(v => v.block) || (wo.zeile !== mk.marke.zeile - 1 && { datei: mk.karte, zeile: mk.marke.zeile }); return b ? { datei: path.join(info.ordner, b.datei), zeile: b.zeile } : null; }   // ohne Block: von "feld" zur Marke
   const l = /^\s*lade\s+"([^"]+)"/.exec(zeile); if (l) return { datei: path.join(info.ordner, 'skripte', l[1] + '.abt'), zeile: 1 };
+  const ga = /^geb(ä|ae)udearten\.(.+)$/.exec(wort); if (ga) { const g = gebaeudearten(info).get(ascii(ga[2])); return g ? { datei: path.join(info.ordner, 'allgemein', 'gebaeudearten.json'), zeile: g.zeile } : null; }
   const t = /^(texte|namen|ressourcen)\.(.+)$/i.exec(wort); if (t) { const e = tabelle(info, t[1]).get(ascii(t[2])); return e ? { datei: path.join(info.ordner, 'allgemein', TABELLE[ascii(t[1])]), zeile: e.zeile } : null; }
   const e = eigen(info, wort.split('.').pop()); return e ? { datei: path.join(info.ordner, e.datei), zeile: e.zeile } : null;
 }
@@ -822,12 +831,25 @@ function jsonMarke(datei, zeilen, nr, spalte, info) {
 }
 
 // Was steht in einer JSON-Datei an der Stelle? Ein Verweis "texte.x" oder in texte_de.json und namen.json der Name eines Eintrags. -> {wort, start, ende} oder null
+/* --- Gebäudearten (allgemein/gebaeudearten.json) und die Häuser des Spiels (aussehen.x) --- */
+const AUSSEHEN = { steinhaus: 'Steinhaus mit Strohdach, Treppe vor der Tür (Haus 1 des Spiels, `a` im Plan)', blockhaus: 'Blockhaus aus Stämmen mit rot-weißen Fensterläden (Haus 2, `b`)', fachwerk: 'Fachwerkhaus (Haus 3, `c`)', ziegeldach: 'Steinhaus mit rotem Ziegeldach und Efeu (Haus 4, `d`)' };
+function gebaeudearten(info) {   // -> Map name -> {name, zeile ab 1, wie, aussehen}
+  const R = new Map(), Z = info.json?.['allgemein/gebaeudearten.json'] || [];
+  Z.forEach((s, i) => { const m = /^\s*"([^"\\]+)"\s*:\s*\{(.*)$/.exec(s); if (!m || m[1] === 'notiz') return; const w = k => (new RegExp(`"${k}"\\s*:\\s*"([^"\\\\]*)"`).exec(m[2]) || [])[1]; R.set(ascii(m[1]), { name: m[1], zeile: i + 1, wie: w('wie'), aussehen: w('aussehen') }); });
+  return R;
+}
+function aussehenText(a, info) {
+  if (!a) return 'Steinhaus, wie ohne Angabe';
+  const m = /^aussehen\.(.+)$/.exec(a); if (m) return AUSSEHEN[ascii(m[1])] ? `\`${a}\`: ${AUSSEHEN[ascii(m[1])]}` : `\`${a}\` gibt es nicht, möglich: ${Object.keys(AUSSEHEN).map(k => 'aussehen.' + k).join(', ')}`;
+  return (info.aussehen || []).includes(a) ? `eigene Bilder in \`bilder/gebaeude/${a}/\`` : `\`bilder/gebaeude/${a}/\` fehlt oder hat keine Bilder`;
+}
 function jsonWort(datei, zeile, spalte) {
   const n = String(datei).split(/[\\/]/).pop(), eintrag = n === 'namen.json' ? 'namen' : n === 'ressourcen.json' ? 'ressourcen' : /^texte_\w+\.json$/.test(n) ? 'texte' : null;
   for (const x of zeile.matchAll(/"([^"\\]*)"(\s*:)?/g)) {
     if (spalte <= x.index || spalte > x.index + x[1].length + 1) continue;
     if (eintrag && x[2] && x[1] !== 'notiz') return { wort: eintrag + '.' + x[1], start: x.index + 1, ende: x.index + 1 + x[1].length };
-    if (/^(texte|namen)\.[^.]+$/.test(x[1])) return { wort: x[1], start: x.index + 1, ende: x.index + 1 + x[1].length };
+    if (/^(texte|namen)\.[^.]+$/.test(x[1]) || /^(geb(ä|ae)udearten|aussehen)\.[^.]+$/.test(x[1])) return { wort: x[1], start: x.index + 1, ende: x.index + 1 + x[1].length };
+    if (n === 'gebaeudearten.json' && x[2] && x[1] !== 'notiz' && !/^(wie|aussehen)$/.test(x[1])) return { wort: 'gebäudearten.' + x[1], start: x.index + 1, ende: x.index + 1 + x[1].length };
   }
   return null;
 }
@@ -851,6 +873,7 @@ function kartenHilfe(zeilen, nr, spalte) {   // zeilen der Datei, nr und spalte 
   const bedeutung = c => {
     if (Z[c]) return Z[c];
     if (stadt && /[A-Z]/.test(c)) { const g = gebaeude(c); return g ? `Gebäude: ${g}` : 'Gebäude, steht aber nicht unter `gebäude`'; }
+    if (stadt && /[e-z]/.test(c) && !marken[c] && gebaeude(c)) return `Wohnhaus: ${gebaeude(c)}`;
     if (marken[c]) { const f = marken[c].feld, w = f && FELDWOERTER[f.replace('tuer', 'tür').replace('saeule', 'säule')]; return `Feld **${marken[c].name}**, im Skript \`stelle ${marken[c].name}\`. Darunter liegt ${f ? `\`${f}\`: ${w ? Z[w] : 'unbekannt, möglich: ' + Object.keys(FELDWOERTER).join(', ')}` : dungeon ? 'ein Gang' : 'eine Straße'}`; }
     return 'unbekanntes Zeichen, es fehlt unter `felder`';
   };
@@ -893,9 +916,12 @@ function jsonVorschlaege(zeilen, nr, spalte, info, L) {   // zeilen der Datei, n
   if (schluessel === 'beute' || schluessel === 'gegenstand') return werte([...gruppe('gegenstände'), ...info.eigene.filter(e => e.art === 'gegenstand').map(e => e.name)].map(n => 'gegenstände.' + n), 'Gegenstand');
   if (schluessel === 'gegner' && liste && !k) return monster();
   if (schluessel === 'kampfplatz') return { teil: m[1], liste: (L.namen['kampfplätze'] || []).map(x => ({ label: 'kampfplätze.' + x[0], art: 'name', detail: `Kampfplatz ${x[1]}`, doku: inhaltHilfe('kampfplätze', x[0], x[1], L, {}) || undefined })) };
+  const eigeneArten = () => [...gebaeudearten(info).values()].map(g => ({ label: 'gebäudearten.' + g.name, art: 'name', detail: `wie ${g.wie || '?'}`, doku: `wie \`${g.wie || '?'}\`, ${aussehenText(g.aussehen, info)}` }));
+  if (schluessel === 'wie') return { teil: m[1], liste: [...JSONWERTE.gebaeudeart.filter(a => !/^(tempel|markt|wegweiser)$/.test(a)), 'wohnhaus'].map(w => ({ label: w, art: 'name', detail: w === 'wohnhaus' ? 'Haus ohne Funktion' : 'Gebäudeart' })) };
+  if (schluessel === 'aussehen') return { teil: m[1], liste: [...Object.entries(AUSSEHEN).map(([k, t]) => ({ label: 'aussehen.' + k, art: 'name', detail: t.split(' (')[0], doku: t })), ...(info.aussehen || []).map(a => ({ label: a, art: 'name', detail: 'eigene Bilder', doku: `eigene Bilder in \`bilder/gebaeude/${a}/\`` }))] };
   if (schluessel === 'art') {   // im Stadtplan unter "gebäude", im Kampf unter "gegner"
     for (let i = nr; i >= 0; i--) {
-      if (/"geb(ä|ae)ude"\s*:/.test(zeilen[i])) return werte(JSONWERTE.gebaeudeart, 'Gebäudeart');
+      if (/"geb(ä|ae)ude"\s*:/.test(zeilen[i])) { const w = werte([...JSONWERTE.gebaeudeart, 'wohnhaus'], 'Gebäudeart'); w.liste.push(...eigeneArten()); return w; }
       if (/"gegner"\s*:/.test(zeilen[i])) return monster();
     }
   }
