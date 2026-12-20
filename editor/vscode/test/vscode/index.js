@@ -120,6 +120,17 @@ exports.run = async function () {
     pruef('Neues Abenteuer zeigt start.abt', await ext.exports.neuGeoeffnet() && vscode.window.activeTextEditor?.document.uri.fsPath === uri.fsPath, vscode.window.activeTextEditor?.document.uri.fsPath);
     pruef('nur beim ersten Öffnen', !await ext.exports.neuGeoeffnet());
 
+    // F5 auch aus einem Bild: das Abenteuer folgt dem aktiven Reiter, nicht nur dem Texteditor (bilder/gebaeude/<name>/ liegt drei Ordner tief)
+    const bildOrdner = path.join(ordner, 'bilder', 'gebaeude', 'probe'), bild = vscode.Uri.file(path.join(bildOrdner, 'vorne.png'));
+    fs.mkdirSync(bildOrdner, { recursive: true });
+    fs.writeFileSync(bild.fsPath, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64'));
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    await vscode.commands.executeCommand('vscode.open', bild);
+    const imBild = await bis(() => ext.exports.ordnerJetzt() === ordner, 10);
+    pruef('Bild offen: Abenteuer erkannt, F5 startet es', imBild && !vscode.window.activeTextEditor, [ext.exports.ordnerJetzt(), vscode.window.tabGroups.activeTabGroup.activeTab?.label]);
+    await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    fs.rmSync(path.join(ordner, 'bilder'), { recursive: true, force: true });
+
     // Spiel starten und beenden, wenn ein Programm eingetragen ist
     const heim = process.env.DSA_TEST_HEIM;
     if (heim) {   // fertiges Paket: nichts darf aus dem Repo kommen, nichts in den Ordner der Erweiterung

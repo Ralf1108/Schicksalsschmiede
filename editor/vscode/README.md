@@ -38,7 +38,7 @@ Nur mal ansehen? Strg+Umschalt+P, `Beispiel öffnen`: zum Beispiel die Mühle am
 
 | Taste | Wirkung |
 |---|---|
-| **F5** | Spiel starten, Umschalt+F5 beendet es |
+| **F5** | Spiel starten, aus jeder Datei des Abenteuers, auch aus einem Bild. Umschalt+F5 beendet es |
 | **Strg+S** | speichern, prüfen, im Spiel neu laden |
 | **Strg+Leertaste** | zeigt, was an dieser Stelle möglich ist. Neben dem markierten Vorschlag steht seine Hilfe mit Werten und Bildern, noch einmal Strg+Leertaste blendet sie ein oder aus |
 | **Maus über ein Wort** | erklärt es, bei Befehlen mit Beispiel |
@@ -46,7 +46,7 @@ Nur mal ansehen? Strg+Umschalt+P, `Beispiel öffnen`: zum Beispiel die Mühle am
 | **Umschalt+F12** | zeigt alle Stellen, die ihn benutzen |
 | **F2** | benennt einen Text, Namen oder ein Bild überall um |
 | **Strg+Umschalt+P**, dann `DSA` | alle Befehle der Erweiterung |
-| **Rechtsklick auf `bilder/gebaeude/<name>`** | `Hausbilder … rechnen`: aus `vorne.png` und `seite.png` die 20 Bilder eines Hauses |
+| **Rechtsklick auf `bilder/gebaeude/<name>`, `vorne.png` oder `seite.png`** | `Hausbilder … rechnen`: aus `vorne.png` und `seite.png` die 20 Bilder eines Hauses |
 
 ## Was sie für dich tut
 

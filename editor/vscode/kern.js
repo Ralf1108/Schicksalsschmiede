@@ -952,7 +952,7 @@ function stellenImText(t) {
 }
 function ordnerVon(datei) {
   let o = path.dirname(datei);
-  for (let i = 0; i < 3; i++, o = path.dirname(o)) if (fs.existsSync(path.join(o, 'start.abt'))) return o;
+  for (let i = 0; i < 4; i++, o = path.dirname(o)) if (fs.existsSync(path.join(o, 'start.abt'))) return o;   // bis bilder/gebaeude/<name>/
   return null;
 }
 /* --- Schicksalsschmiede: über dem Abenteuer suchen --- */

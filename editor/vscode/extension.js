@@ -327,16 +327,21 @@ function pruefen(ordner, laut = false, fertig = () => {}) {   // fertig(Zahl der
   });
 }
 
+/* Datei im aktiven Reiter: Text, aber auch Bilder und andere Ansichten (die haben keinen activeTextEditor) */
+function aktiveDatei() {
+  const t = vscode.window.tabGroups?.activeTabGroup?.activeTab?.input, u = t && (t.uri || t.modified);
+  return u && u.scheme === 'file' ? u.fsPath : vscode.window.activeTextEditor?.document.uri.fsPath;
+}
 function zeigeLeiste() {
-  const d = vscode.window.activeTextEditor?.document, o = d && K.ordnerVon(d.uri.fsPath);
+  const d = aktiveDatei(), o = d && K.ordnerVon(d);
   kontext('imAbenteuer', !!o); if (!o) { leiste.hide(); return; }
   const s = stand.get(o) || { text: '$(check) DSA: noch nicht geprüft', tip: 'Klick: prüfen' };
   leiste.text = s.text + (spiel ? '  $(play) Spiel läuft' : ''); leiste.tooltip = s.tip; leiste.show();
 }
 
 function ordnerJetzt() {
-  const d = vscode.window.activeTextEditor?.document;
-  const o = d && K.ordnerVon(d.uri.fsPath);
+  const d = aktiveDatei();
+  const o = d && K.ordnerVon(d);
   if (o) return o;
   return (vscode.workspace.workspaceFolders || []).map(w => w.uri.fsPath).find(p => fs.existsSync(path.join(p, 'start.abt')));
 }
@@ -344,6 +349,7 @@ function ordnerJetzt() {
 /* ---------- Hausbilder: aus vorne.png und seite.png die 20 Bilder eines Hauses rechnen (hausbilder.js) ---------- */
 async function hausbilder(uri) {
   let ordner = uri && uri.fsPath;
+  if (ordner && /\.png$/i.test(ordner)) ordner = path.dirname(ordner);   // Rechtsklick auf vorne.png oder seite.png
   if (!ordner) {
     const o = ordnerJetzt(); if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen.'); return; }
     const g = path.join(o, 'bilder', 'gebaeude'), da = fs.existsSync(g) ? fs.readdirSync(g).filter(n => fs.statSync(path.join(g, n)).isDirectory()) : [];
@@ -438,6 +444,7 @@ function activate(ctx) {
       if (cfg().get('pruefenBeimSpeichern') && /\.(abt|json|png)$/i.test(d.uri.fsPath)) pruefen(o);
     }),
     vscode.window.onDidChangeActiveTextEditor(zeigeLeiste),
+    ...(vscode.window.tabGroups ? [vscode.window.tabGroups.onDidChangeTabs(zeigeLeiste), vscode.window.tabGroups.onDidChangeTabGroups(zeigeLeiste)] : []),
     vscode.commands.registerCommand('dsaScript.pruefen', () => { const o = ordnerJetzt(); if (o) pruefen(o, true); else vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen.'); }),
     vscode.commands.registerCommand('dsaScript.spielStarten', spielStarten),
     vscode.commands.registerCommand('dsaScript.spielBeenden', spielBeenden),
@@ -457,7 +464,7 @@ function activate(ctx) {
   const offen = () => kontext('abenteuerOffen', offeneOrdner().some(w => fs.existsSync(path.join(w, 'start.abt'))));
   offen(); ctx.subscriptions.push(vscode.workspace.onDidChangeWorkspaceFolders(offen));
   (async () => { if (!await neuGeoeffnet() && !await begruessen()) spielordnerPruefen(); })();   // höchstens eine Meldung beim Start
-  return { kern: K, pruefen, stand: o2 => stand.get(o2), spiel: () => spiel, protokoll: () => protokoll, merken, neuGeoeffnet, orte: () => ({ pruefer: pruefer(''), programm: programm(''), abenteuer: abenteuerordner(), mit: MIT }) };   // für die Tests
+  return { kern: K, pruefen, ordnerJetzt, stand: o2 => stand.get(o2), spiel: () => spiel, protokoll: () => protokoll, merken, neuGeoeffnet, orte: () => ({ pruefer: pruefer(''), programm: programm(''), abenteuer: abenteuerordner(), mit: MIT }) };   // für die Tests
 }
 function deactivate() { spielBeenden(); }
 module.exports = { activate, deactivate };

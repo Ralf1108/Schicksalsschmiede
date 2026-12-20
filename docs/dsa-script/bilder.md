@@ -116,7 +116,7 @@ Das Spiel zeigt ein Haus nur von zwei Seiten: der Seite mit der Tür (Bilder 0 b
 | `vorne.png` | die Seite mit der Tür |
 | `seite.png` | die anderen Seiten, freiwillig: fehlt sie, gilt `vorne.png` |
 
-Dann in VS Code Rechtsklick auf den Ordner, `Hausbilder aus vorne.png und seite.png rechnen` (oder Strg+Umschalt+P, `Hausbilder`). Ohne VS Code: `node editor/vscode/hausbilder.js abenteuer/<abenteuer>/bilder/gebaeude/<name>`. Daraus werden `HOUSE1_00.png` bis `HOUSE1_19.png`: nah, drei kleiner, sechs schräg.
+Dann in VS Code Rechtsklick auf den Ordner, auf `vorne.png` oder `seite.png`, `Hausbilder aus vorne.png und seite.png rechnen`. Ist eins der beiden Bilder offen, steht der Befehl auch als Knopf oben rechts, sonst Strg+Umschalt+P, `Hausbilder`. Ohne VS Code: `node editor/vscode/hausbilder.js abenteuer/<abenteuer>/bilder/gebaeude/<name>`. Daraus werden `HOUSE1_00.png` bis `HOUSE1_19.png`: nah, drei kleiner, sechs schräg.
 
 - **Das Haus füllt das ganze Bild,** das Dach als Streifen oben über die ganze Breite, wie bei den Häusern des Spiels. Ein dreieckiges Giebeldach geht nicht: Schräg zeigt das Spiel jedes Haus als volles Viereck, die leeren Ecken wären dort Löcher. Das Werkzeug füllt solche Lücken in den schrägen Bildern mit der Farbe darunter und meldet ein Bild, das oben durchsichtig ist. Durchsichtig darf höchstens der untere Rand sein.
 - **Größe:** beliebig, am besten 340 × 230 Bildpunkte (das Doppelte von Bild 0).
