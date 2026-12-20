@@ -1,6 +1,8 @@
 # Neues in DSA Script für VS Code
 
-## Noch nicht veröffentlicht
+## 0.8.0 (20.12.2026)
+
+Eigene Häuser: jede Stadt kann Gebäude mit eigenem Aussehen haben, ein Haus entsteht aus zwei Bildern. Ein Bruch, siehe **Bruch**: wer in 0.7.0 `"haus"` am Gebäude schrieb, stellt auf `"aussehen"` um. Die Prüfung nennt das neue Wort.
 
 - F5 startet das Spiel aus jeder Datei des Abenteuers, auch wenn ein Bild offen ist. Vorher kannte die Erweiterung nur den Texteditor, bei einem Bild geschah nichts.
 - **Eigene Gebäudearten und Aussehen:** In `allgemein/gebaeudearten.json` stehen eigene Arten wie `"mühle": {"wie": "sonder", "aussehen": "muehle"}`, im Stadtplan als `"art": "gebäudearten.mühle"`. Ein Aussehen ist eines der vier Häuser des Spiels (`aussehen.steinhaus`, `.blockhaus`, `.fachwerk`, `.ziegeldach`) oder ein Ordner mit eigenen Bildern in `bilder/gebaeude/`. Bis zu 16 eigene in einer Stadt, die anderen Häuser behalten ihr Aussehen. Wohnhäuser mit eigenem Aussehen bekommen einen Kleinbuchstaben von `e` bis `z`. Vorschläge, Hilfe und F12 dazu im Editor. Beispiel: die Mühle in „Die Mühle am Schwarzbach“.
