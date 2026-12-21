@@ -1,5 +1,9 @@
 # Neues in DSA Script für VS Code
 
+## 0.8.2 (21.12.2026)
+
+- Die mitgelieferten Beispiele enthalten jetzt auch ihre JPG-Bilder, etwa `vorne.jpg` und `seite.jpg` des Stellmachers in der Mühle. So lassen sich die Hausbilder auch dort neu rechnen.
+
 ## 0.8.1 (21.12.2026)
 
 JPG in den Werkzeugen, die Häuser des Spiels als Vorlage, feine Hausbilder passen jetzt ins Spiel. Nichts an der Sprache, alte Abenteuer laufen unverändert.

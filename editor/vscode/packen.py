@@ -28,7 +28,7 @@ def mit_adressen(text):
         return f"{m[1]}({netz}{quote(pfad.relative_to(REPO).as_posix())}{'#' + anker if anker else ''})"
     return re.sub(r'(!?\[[^\]]*\])\(([^)\s]+)\)', neu, text)
 
-PNG_ABT = ('.abt', '.json', '.png', '.txt', '.md')
+PNG_ABT = ('.abt', '.json', '.png', '.jpg', '.jpeg', '.txt', '.md')   # .jpg: Ausgangsbilder für Hausbilder (vorne.jpg, seite.jpg)
 def mitgeliefert():
     """Was ohne Repo gebraucht wird: Name im Paket -> Datei. Abenteuer nur, was in Git steht, nie private aus dem Arbeitsordner"""
     git = lambda *a: subprocess.run(['git', '-C', str(REPO), *a], check=True, capture_output=True, text=True, encoding='utf-8').stdout
@@ -93,7 +93,7 @@ def main():
     typen = '''<?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension=".json" ContentType="application/json" /><Default Extension=".js" ContentType="application/javascript" />
-  <Default Extension=".md" ContentType="text/markdown" /><Default Extension=".vsixmanifest" ContentType="text/xml" /><Default Extension=".png" ContentType="image/png" />
+  <Default Extension=".md" ContentType="text/markdown" /><Default Extension=".vsixmanifest" ContentType="text/xml" /><Default Extension=".png" ContentType="image/png" /><Default Extension=".jpg" ContentType="image/jpeg" /><Default Extension=".jpeg" ContentType="image/jpeg" />
   <Default Extension=".txt" ContentType="text/plain" /><Default Extension=".abt" ContentType="text/plain" /><Default Extension=".mjs" ContentType="application/javascript" />
   <Default Extension=".wasm" ContentType="application/wasm" /><Default Extension=".exe" ContentType="application/octet-stream" />
 </Types>

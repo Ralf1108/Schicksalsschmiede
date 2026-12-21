@@ -2,7 +2,7 @@
  "name": "dsa-script",
  "displayName": "DSA Script (inoffizielles Fanprojekt)",
  "description": "Schreib dein eigenes Abenteuer für „Das Schwarze Auge: Die Schicksalsklinge“ (1992). Mit fertiger Vorlage, Hilfe samt Beispielen und dem Spiel daneben: speichern, und die Änderung ist drin. Inoffizielles Fanprojekt, das Originalspiel brauchst du dazu.",
- "version": "0.8.1",
+ "version": "0.8.2",
  "publisher": "realms-of-arkania-mod",
  "private": true,
  "license": "GPL-3.0-or-later",
