@@ -90,6 +90,9 @@ ort dorf namen.schwarzbach, 226, 172
   gebäude namen.haus_der_kräuterfrau   # eigene Gebäudeart mit eigenem Aussehen (bilder/gebaeude/fachwerkhaus)
     ausgabe texte.die_kräuterfrau_öffnet
 
+  gebäude namen.haus_des_stellmachers  # Aussehen aus zwei JPGs einer KI (bilder/gebaeude/blockhaus_chatgpt)
+    ausgabe texte.der_stellmacher_öffnet
+
   gebäude namen.haus_des_müllers
     wenn auftrag und jelka_frei
       wenn halstuch

@@ -1,4 +1,5 @@
 {
   "mühle": {"wie": "sonder", "aussehen": "muehle"},
-  "fachwerkhaus": {"wie": "sonder", "aussehen": "fachwerkhaus"}
+  "fachwerkhaus": {"wie": "sonder", "aussehen": "fachwerkhaus"},
+  "steinkate": {"wie": "sonder", "aussehen": "blockhaus_chatgpt"}
 }

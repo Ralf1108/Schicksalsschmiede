@@ -3,7 +3,7 @@
     ",,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,",
-    ",,,MF,T,,,W,,,,,",
+    ",,,MFST,,,W,,,,,",
     ",,,.....p....,,,",
     ",,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,",
@@ -21,6 +21,7 @@
   "gebäude": {
     "M": {"art": "gebäudearten.mühle", "name": "namen.haus_des_müllers"},
     "F": {"art": "gebäudearten.fachwerkhaus", "name": "namen.haus_der_kräuterfrau"},
+    "S": {"art": "gebäudearten.steinkate", "name": "namen.haus_des_stellmachers"},
     "T": {"art": "kneipe", "name": "namen.zum_schwarzen_bach"},
     "W": {"art": "wegweiser", "nummer": 1}
   },

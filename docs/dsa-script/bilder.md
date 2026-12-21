@@ -139,3 +139,5 @@ Die Vorlagen kommen aus dem eigenen `SCHICK.DAT` und sind Bilder des Spiels: Git
 Beispiel: die Mühle in `abenteuer/muehle`, `bilder/gebaeude/muehle/`. Bild 0 zeigt die Seite mit Tür, Schild, Mahlstein und Säcken, Bild 10 die andere Seite mit dem Wasserrad. Gemalt sind sie von `abenteuer/muehle/quelle/muehle_bilder.py` ganz neu, ohne Bildpunkte des Spiels: Vom Spiel übernimmt es nur, wo die schrägen Wände im Bild liegen, und rechnet 1 bis 9 und 11 bis 19 aus 0 und 10.
 
 Daneben steht das Haus der Kräuterfrau, gerechnet mit `hausbilder.js` aus `bilder/gebaeude/fachwerkhaus/vorne.png` und `seite.png`. Beim Hineingehen zeigt `gebäude namen.haus_der_kräuterfrau` in `start.abt` einen Text.
+
+Das dritte, das Haus des Stellmachers, kommt aus zwei JPGs, die eine KI gemalt hat (1536 × 1024): `bilder/gebaeude/blockhaus_chatgpt/vorne.jpg` und `seite.jpg`. Es zeigt, was bei sehr feinen Bildern geschieht: Gepackt wären es 65.200 Bytes, das Werkzeug fasst ähnliche Farben zusammen, bis es unter 64.000 passt.

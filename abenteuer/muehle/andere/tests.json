@@ -1,5 +1,9 @@
 {
   "tests": {
+    "Haus des Stellmachers": [
+      {"stadt": [5, 4]},
+      {"hinein": [5, 3], "erwarte": "HALBFERTIGES RAD"}
+    ],
     "Haus der Kräuterfrau": [
       {"stadt": [4, 4]},
       {"hinein": [4, 3], "erwarte": "SALBEI UND RAUCH"}

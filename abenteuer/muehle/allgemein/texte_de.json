@@ -1,6 +1,7 @@
 {
  "notiz": "Alle Texte des Abenteuers, im Skript texte.name. Übersetzungen: texte_en.json und so weiter, was dort fehlt, bleibt deutsch.",
  "die_kräuterfrau_öffnet": "Eine alte Kräuterfrau öffnet die Tür. Es duftet nach Salbei und Rauch. Die Mühle? Seit Räuber im Wald hausen, traut sich keiner mehr hinaus. Seht euch vor, Fremde.",
+ "der_stellmacher_öffnet": "Ein grauhaariger Stellmacher wischt sich die Hände an der Schürze ab. Neben der Tür lehnt ein halbfertiges Rad. Der Müller? Hat mir vor einer Woche Achsen bestellt und nie abgeholt.",
  "es_dämmert_als_ihr": "Es dämmert, als ihr das Dorf Schwarzbach erreicht. Die Leute sehen euch misstrauisch an.",
  "jelka_ist_frei_zitternd": "Jelka ist frei! Zitternd schließt sie sich euch an. Bringt sie zu ihrem Vater.",
  "in_der_kammer_schnarcht": "In der Kammer schnarcht der Räuberhauptmann. Neben ihm liegt Jelka, gefesselt.",
