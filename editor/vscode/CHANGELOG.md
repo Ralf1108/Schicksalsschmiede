@@ -1,6 +1,8 @@
 # Neues in DSA Script für VS Code
 
-## Noch nicht veröffentlicht
+## 0.8.1 (21.12.2026)
+
+JPG in den Werkzeugen, die Häuser des Spiels als Vorlage, feine Hausbilder passen jetzt ins Spiel. Nichts an der Sprache, alte Abenteuer laufen unverändert.
 
 - Die Mühle hat ein drittes eigenes Haus, das des Stellmachers, aus zwei JPGs einer KI.
 - **JPG:** Rechtsklick auf ein JPG oder PNG, `Als Spielbild umrechnen`: wählt die Art (Ortsbild, Porträt, Gegenstand, Landkarte) und schreibt daneben ein PNG in Größe und Farben des Spiels, ohne Python. Die Hausbilder nehmen auch `vorne.jpg` und `seite.jpg`. Im Abenteuer und im Spiel bleibt es bei PNG.
