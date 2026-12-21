@@ -342,6 +342,13 @@ ht = K.hilfe('wer.talent', '  wenn wer.talent[talente.klettern] > 3', vorlage, L
     // JPG: Hausbilder aus vorne.jpg (progressiv), gepackt unter der Grenze des Spiels
     const jp = path.join(tmp, 'jpg'); fs.mkdirSync(jp); fs.copyFileSync(path.join(__dirname, 'bilder/haus.jpg'), path.join(jp, 'vorne.jpg'));
     const rj = H.bauen(jp); pruef('JPG: Hausbilder aus vorne.jpg', rj.dateien && rj.dateien.length === 20 && rj.bytes <= 64000, rj);
+    // zu fein: glätten, zuerst die kleinen und schrägen Bilder, die großen von vorn (0, 1, 10, 11) bleiben, wenn es reicht
+    const ki = path.join(REPO, 'abenteuer/muehle/bilder/gebaeude/blockhaus_chatgpt'), roh = path.join(tmp, 'roh'), glatt = path.join(tmp, 'glatt');
+    for (const o of [roh, glatt]) { fs.mkdirSync(o); for (const f of ['vorne.jpg', 'seite.jpg']) fs.copyFileSync(path.join(ki, f), path.join(o, f)); }
+    const rr = H.bauen(roh, { grenze: 1e9 }), rg = H.bauen(glatt);
+    pruef('Zu fein: ohne Glätten über der Grenze, geglättet darunter', rr.bytes > 64000 && rg.bytes <= 64000 && rg.bytes > 63000 && rg.hinweise.some(h => /zu fein/.test(h)), [rr.bytes, rg.bytes]);
+    const gleichBild = n => { const f = `HOUSE1_${String(n).padStart(2, '0')}.png`; return fs.readFileSync(path.join(roh, f)).equals(fs.readFileSync(path.join(glatt, f))); };
+    pruef('Zu fein: große Bilder von vorn unverändert, schräge geglättet', [0, 1, 10, 11].every(gleichBild) && ![5, 15].every(gleichBild));
     // Als Spielbild umrechnen
     const B = require('../bild'), gross = path.join(__dirname, 'bilder/haus_gross.jpg'), ziel = n => path.join(tmp, n);
     const farbenVon = f => { const x = H.pngLesen(fs.readFileSync(f)); const s = new Set(); for (let i = 0; i < x.w * x.h; i++) if (x.rgba[i * 4 + 3]) s.add(x.rgba.readUInt32BE(i * 4)); return { x, s }; };

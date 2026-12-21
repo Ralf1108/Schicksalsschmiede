@@ -131,8 +131,12 @@ function schraeg(quelle, vorlage, farbe) {   // wie schraeg() in abenteuer/muehl
 // ordner: der Ordner des Aussehens. Rückgabe { form, dateien, ohneSeite } oder { fehler }
 /* Das Spiel packt die 20 Bilder zeilenweise (0x7f, Anzahl, Farbe, wie ressourcen.c) und liest höchstens GRENZE Bytes.
    Detailreiche Bilder (etwa von einer KI gemalt) wechseln fast in jedem Bildpunkt die Farbe und packen sich schlecht.
-   Dann werden ähnliche Nachbarn in einer Zeile zu einer Farbe, schrittweise stärker, bis es passt. */
+   Dann werden ähnliche Nachbarn in einer Zeile zu einer Farbe, schrittweise stärker, bis es passt. Die Stufen sind die
+   Abstände zwischen den 31 Hausfarben, vom kleinsten an (dazwischen ändert sich nichts). Je Stufe ein Bild nach dem anderen,
+   zuerst die kleinen und schrägen, und nach jedem Bild aufhören, sobald es passt. Die großen Ansichten von vorn (0 und 10,
+   die man am meisten sieht) bekommen nur einen Bruchteil der Schwelle. */
 const GRENZE = 64000;
+const GEWICHT = n => ({ 0: 1 / 16, 1: 1 / 4 })[n % 10] ?? 1;   // Teil der Schwelle je Bild: 0 und 10 ein Sechzehntel, 1 und 11 ein Viertel
 function gepackt(p, b, h) {
   let o = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < b;) { let m = 1; while (x + m < b && p[y * b + x + m] === p[y * b + x] && m < 255) m++; const c = p[y * b + x]; o += m > 3 || c === 0x7f ? 3 : m; x += m; }
@@ -145,7 +149,7 @@ function glaetten(x, pal, schwelle) {   // in jeder Zeile: ein Bildpunkt nah an 
   return { b, h, p };
 }
 
-function bauen(ordner, { form, spiel } = {}) {
+function bauen(ordner, { form, spiel, grenze = GRENZE } = {}) {   // grenze: nur für Tests
   const da = f => { try { const L = fs.readdirSync(ordner), s = f.replace(/\.png$/, ''); return L.find(n => n.toLowerCase() === f) || L.find(n => new RegExp(`^${s}\\.(jpe?g|png)$`, 'i').test(n)); } catch { return undefined; } };   // vorne.png, sonst vorne.jpg
   if (!da(EINGABE[0])) return { fehler: `${path.join(ordner, EINGABE[0])} fehlt: ein Bild der Seite mit der Tür, am besten 340 × 230 Bildpunkte, das Haus füllt das ganze Bild.` };
   if (!form) { const vorhanden = [1, 2, 3, 4].filter(n => da(`house${n}_00.png`)); form = vorhanden.length === 1 ? vorhanden[0] : 1; }
@@ -159,10 +163,20 @@ function bauen(ordner, { form, spiel } = {}) {
   }
   let fertig = bilder.slice(0, 20).map((v, n) => { const q = quellen[n < 10 ? 0 : 1]; return { b: v.b, h: v.h, p: n % 10 < 4 ? gerade(q, v.b, v.h, farbe) : schraeg(q, v, farbe) }; });
   const vorher = groesse(fertig);
-  for (let schwelle = 200; groesse(fertig) > GRENZE && schwelle < 200000; schwelle *= 1.5) fertig = fertig.map(x => glaetten(x, pal, schwelle));
+  if (vorher > grenze) {
+    const stufen = new Set(), abst = (i, j) => 2 * (pal[i * 3] - pal[j * 3]) ** 2 + 4 * (pal[i * 3 + 1] - pal[j * 3 + 1]) ** 2 + 3 * (pal[i * 3 + 2] - pal[j * 3 + 2]) ** 2;
+    for (let i = ERSTE; i <= LETZTE; i++) for (let j = i + 1; j <= LETZTE; j++) stufen.add(abst(i, j));
+    const folge = fertig.map((x, n) => n).sort((a, b) => GEWICHT(b) - GEWICHT(a) || fertig[a].b * fertig[a].h - fertig[b].b * fertig[b].h);   // kleine, schräge zuerst
+    let groe = vorher;
+    aussen: for (const st of [...stufen].sort((a, b) => a - b)) for (const n of folge) {
+      const neu = glaetten(fertig[n], pal, st * GEWICHT(n) + 1), alt = gepackt(fertig[n].p, fertig[n].b, fertig[n].h), jetzt = gepackt(neu.p, neu.b, neu.h);
+      if (jetzt >= alt) continue;
+      fertig[n] = neu; groe -= alt - jetzt; if (groe <= grenze) break aussen;
+    }
+  }
   const nachher = groesse(fertig);
-  if (nachher > GRENZE) return { fehler: `Die Bilder ergeben gepackt ${nachher} Bytes, das Spiel liest höchstens ${GRENZE}. Größere einfarbige Flächen in vorne und seite helfen.` };
-  if (nachher < vorher) hinweise.push(`Die Bilder waren zu fein für das Spiel (gepackt ${vorher} Bytes, erlaubt ${GRENZE}). Ähnliche Farben nebeneinander sind darum zusammengefasst, jetzt ${nachher} Bytes. Wer das selbst steuern will: größere einfarbige Flächen malen.`);
+  if (nachher > grenze) return { fehler: `Die Bilder ergeben gepackt ${nachher} Bytes, das Spiel liest höchstens ${grenze}. Größere einfarbige Flächen in vorne und seite helfen.` };
+  if (nachher < vorher) hinweise.push(`Die Bilder waren zu fein für das Spiel (gepackt ${vorher} Bytes, erlaubt ${grenze}). Ähnliche Farben nebeneinander sind darum zusammengefasst, jetzt ${nachher} Bytes. Wer das selbst steuern will: größere einfarbige Flächen malen.`);
   const dateien = fertig.map((x, n) => { const name = `HOUSE${form}_${String(n).padStart(2, '0')}.png`; fs.writeFileSync(path.join(ordner, name), pngSchreiben(x.b, x.h, x.p, pal)); return name; });
   return { form: +form, dateien, ohneSeite: !da(EINGABE[1]), hinweise, bytes: nachher };
 }
