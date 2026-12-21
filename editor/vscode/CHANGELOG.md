@@ -4,6 +4,7 @@
 
 - Die Mühle hat ein drittes eigenes Haus, das des Stellmachers, aus zwei JPGs einer KI.
 - **JPG:** Rechtsklick auf ein JPG oder PNG, `Als Spielbild umrechnen`: wählt die Art (Ortsbild, Porträt, Gegenstand, Landkarte) und schreibt daneben ein PNG in Größe und Farben des Spiels, ohne Python. Die Hausbilder nehmen auch `vorne.jpg` und `seite.jpg`. Im Abenteuer und im Spiel bleibt es bei PNG.
+- Der Befehl heißt jetzt „Hausbilder aus vorne und seite rechnen“, denn beide dürfen PNG oder JPG sein.
 - Hausbilder: Sind die Bilder für das Spiel zu fein (gepackt über 64.000 Bytes, das Spiel liest dann nicht), fasst das Werkzeug ähnliche Farben nebeneinander zusammen und meldet es, zuerst in den kleinen und schrägen Bildern, die großen Ansichten von vorn zuletzt. Vorher fiel das erst der Prüfung auf.
 - **Häuser des Spiels als Vorlage:** Rechtsklick auf `bilder/gebaeude`, `Häuser des Spiels als Vorlage auspacken`. Legt `vorlage_steinhaus` bis `vorlage_ziegeldach` an, je mit den 20 Bildern und `vorne.png`/`seite.png` zum Übermalen, aus dem eigenen Spiel. ZIP und Git lassen `vorlage_*` aus.
 

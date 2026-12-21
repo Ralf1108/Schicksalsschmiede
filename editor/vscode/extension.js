@@ -354,7 +354,7 @@ async function hausbilder(uri) {
     const o = ordnerJetzt(); if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen.'); return; }
     const g = path.join(o, 'bilder', 'gebaeude'), da = fs.existsSync(g) ? fs.readdirSync(g).filter(n => fs.statSync(path.join(g, n)).isDirectory()) : [];
     const mit = da.filter(n => fs.readdirSync(path.join(g, n)).some(f => /^vorne\.(png|jpe?g)$/i.test(f)));
-    if (!mit.length) { vscode.window.showInformationMessage(`DSA Script: Leg in bilder/gebaeude/<name>/ ein Bild vorne.png (Seite mit der Tür) und seite.png (die anderen Seiten), dann rechnet dieser Befehl die 20 Bilder des Hauses.${da.length ? '' : ' Den Ordner bilder/gebaeude gibt es noch nicht.'}`); return; }
+    if (!mit.length) { vscode.window.showInformationMessage(`DSA Script: Leg in bilder/gebaeude/<name>/ ein Bild vorne.png oder vorne.jpg (Seite mit der Tür) und seite.png oder seite.jpg (die anderen Seiten), dann rechnet dieser Befehl die 20 Bilder des Hauses.${da.length ? '' : ' Den Ordner bilder/gebaeude gibt es noch nicht.'}`); return; }
     const w = mit.length === 1 ? mit[0] : await vscode.window.showQuickPick(mit, { placeHolder: 'Welches Aussehen?' }); if (!w) return;
     ordner = path.join(g, w);
   }

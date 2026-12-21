@@ -29,7 +29,7 @@
    { "command": "dsaScript.alsZip", "title": "Abenteuer als ZIP packen", "category": "DSA Script", "icon": "$(file-zip)" },
    { "command": "dsaScript.einfuehrung", "title": "Einführung öffnen", "category": "DSA Script", "icon": "$(mortar-board)" },
    { "command": "dsaScript.anleitung", "title": "Anleitung öffnen (im Browser)", "category": "DSA Script", "icon": "$(book)" },
-   { "command": "dsaScript.hausbilder", "title": "Hausbilder aus vorne.png und seite.png rechnen", "category": "DSA Script", "icon": "$(file-media)" },
+   { "command": "dsaScript.hausbilder", "title": "Hausbilder aus vorne und seite rechnen", "category": "DSA Script", "icon": "$(file-media)" },
    { "command": "dsaScript.hausvorlagen", "title": "Häuser des Spiels als Vorlage auspacken", "category": "DSA Script", "icon": "$(file-media)" },
    { "command": "dsaScript.bildUmrechnen", "title": "Als Spielbild umrechnen (PNG oder JPG)", "category": "DSA Script", "icon": "$(file-media)" }
   ],
