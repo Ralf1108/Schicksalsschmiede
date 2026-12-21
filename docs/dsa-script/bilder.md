@@ -2,7 +2,7 @@
 
 Eigene Bilder sind normale PNG-Dateien im Ordner deines Abenteuers. So geht es:
 
-1. **Umwandeln:** `python abenteuer/bild.py ort mein_bild.jpg abenteuer/mein_abenteuer/bilder/tempel_alt.png` bringt ein Bild auf die richtige Größe und Farbzahl. Einmal vorher: `pip install pillow`. `bild.py` liegt [im Repo](../installieren.md#was-nur-mit-dem-repo-geht), die Erweiterung bringt es nicht mit. Ohne geht es auch, wenn dein PNG schon Größe und Farbzahl aus der Tabelle hat.
+1. **Umwandeln:** In VS Code Rechtsklick auf ein JPG oder PNG im Abenteuer, `Als Spielbild umrechnen`, dann die Art wählen (Ortsbild, Porträt, Gegenstand, Landkarte). Daneben entsteht ein PNG in Größe und Farben des Spiels, aus `tempel.jpg` wird `tempel.png`, aus einem PNG `<name>_spiel.png`. Ohne VS Code: `node editor/vscode/bild.js ort tempel.jpg bilder/tempel_alt.png`, oder mit Python `python abenteuer/bild.py ort …` (`pip install pillow`). Ins Spiel kommt nur PNG, das JPG darf liegen bleiben.
 2. **Eintragen:** in `allgemein/ressourcen.json` einen Namen geben: `"tempel_alt": "bilder/tempel_alt.png"`.
 3. **Benutzen:** im Skript `bild ressourcen.tempel_alt`.
 
@@ -113,13 +113,14 @@ Das Spiel zeigt ein Haus nur von zwei Seiten: der Seite mit der Tür (Bilder 0 b
 
 | Datei in `bilder/gebaeude/<name>/` | Was |
 |---|---|
-| `vorne.png` | die Seite mit der Tür |
-| `seite.png` | die anderen Seiten, freiwillig: fehlt sie, gilt `vorne.png` |
+| `vorne.png` oder `vorne.jpg` | die Seite mit der Tür |
+| `seite.png` oder `seite.jpg` | die anderen Seiten, freiwillig: fehlt sie, gilt `vorne` |
 
 Dann in VS Code Rechtsklick auf den Ordner, auf `vorne.png` oder `seite.png`, `Hausbilder aus vorne.png und seite.png rechnen`. Ist eins der beiden Bilder offen, steht der Befehl auch als Knopf oben rechts, sonst Strg+Umschalt+P, `Hausbilder`. Ohne VS Code: `node editor/vscode/hausbilder.js abenteuer/<abenteuer>/bilder/gebaeude/<name>`. Daraus werden `HOUSE1_00.png` bis `HOUSE1_19.png`: nah, drei kleiner, sechs schräg.
 
 - **Das Haus füllt das ganze Bild,** das Dach als Streifen oben über die ganze Breite, wie bei den Häusern des Spiels. Ein dreieckiges Giebeldach geht nicht: Schräg zeigt das Spiel jedes Haus als volles Viereck, die leeren Ecken wären dort Löcher. Das Werkzeug füllt solche Lücken in den schrägen Bildern mit der Farbe darunter und meldet ein Bild, das oben durchsichtig ist. Durchsichtig darf höchstens der untere Rand sein.
-- **Größe:** beliebig, am besten 340 × 230 Bildpunkte (das Doppelte von Bild 0).
+- **Größe:** beliebig, am besten 340 × 230 Bildpunkte (das Doppelte von Bild 0). Ein großes Bild, etwa 1536 × 1024 von einer KI, geht auch.
+- **Feine Bilder:** Das Spiel packt die 20 Bilder eines Hauses zeilenweise und liest davon höchstens 64.000 Bytes. Ein Bild mit Farbwechsel in fast jedem Bildpunkt (Stein, Stroh, Rauschen) wird zu groß. Dann fasst das Werkzeug ähnliche Farben nebeneinander zusammen, bis es passt, und sagt es. Wer das selbst steuern will, malt größere einfarbige Flächen.
 - **Farben:** beliebig, jede wird die nächste der 31 Hausfarben. Bei einem PNG mit Farbtabelle wie aus dem Spiel ist Farbe 128 durchsichtig.
 - **Die schrägen Bilder** folgen den Umrissen der Häuser des Spiels und brauchen dafür `SCHICK.DAT` (Spielordner). Bildpunkte des Spiels kommen nicht hinein.
 - Die Form wählt `--form 2` (Blockhaus) bis `4`, ohne Angabe die, deren Bilder schon im Ordner liegen, sonst 1.

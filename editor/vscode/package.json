@@ -30,7 +30,8 @@
    { "command": "dsaScript.einfuehrung", "title": "Einführung öffnen", "category": "DSA Script", "icon": "$(mortar-board)" },
    { "command": "dsaScript.anleitung", "title": "Anleitung öffnen (im Browser)", "category": "DSA Script", "icon": "$(book)" },
    { "command": "dsaScript.hausbilder", "title": "Hausbilder aus vorne.png und seite.png rechnen", "category": "DSA Script", "icon": "$(file-media)" },
-   { "command": "dsaScript.hausvorlagen", "title": "Häuser des Spiels als Vorlage auspacken", "category": "DSA Script", "icon": "$(file-media)" }
+   { "command": "dsaScript.hausvorlagen", "title": "Häuser des Spiels als Vorlage auspacken", "category": "DSA Script", "icon": "$(file-media)" },
+   { "command": "dsaScript.bildUmrechnen", "title": "Als Spielbild umrechnen (PNG oder JPG)", "category": "DSA Script", "icon": "$(file-media)" }
   ],
   "keybindings": [
    { "command": "dsaScript.spielStarten", "key": "f5", "when": "(dsaScript.imAbenteuer || dsaScript.abenteuerOffen) && !inDebugMode" },
@@ -41,12 +42,13 @@
    "explorer/context": [
     { "command": "dsaScript.hausbilder", "when": "explorerResourceIsFolder && resourcePath =~ /[\\\\/]bilder[\\\\/]gebaeude[\\\\/][^\\\\/]+$/", "group": "7_modification" },
     { "command": "dsaScript.hausvorlagen", "when": "explorerResourceIsFolder && resourcePath =~ /[\\\\/]bilder[\\\\/]gebaeude$/", "group": "7_modification" },
-    { "command": "dsaScript.hausbilder", "when": "resourceFilename =~ /^(vorne|seite)\\.png$/i && resourcePath =~ /[\\\\/]bilder[\\\\/]gebaeude[\\\\/]/", "group": "7_modification" }
+    { "command": "dsaScript.bildUmrechnen", "when": "!explorerResourceIsFolder && resourceExtname =~ /^\\.(png|jpe?g)$/i && !(resourcePath =~ /[\\\\/]gebaeude[\\\\/]/)", "group": "7_modification" },
+    { "command": "dsaScript.hausbilder", "when": "resourceFilename =~ /^(vorne|seite)\\.(png|jpe?g)$/i && resourcePath =~ /[\\\\/]bilder[\\\\/]gebaeude[\\\\/]/", "group": "7_modification" }
    ],
-   "editor/title/context": [{ "command": "dsaScript.hausbilder", "when": "resourceFilename =~ /^(vorne|seite)\\.png$/i && resourcePath =~ /[\\\\/]bilder[\\\\/]gebaeude[\\\\/]/", "group": "1_dsa" }],
+   "editor/title/context": [{ "command": "dsaScript.hausbilder", "when": "resourceFilename =~ /^(vorne|seite)\\.(png|jpe?g)$/i && resourcePath =~ /[\\\\/]bilder[\\\\/]gebaeude[\\\\/]/", "group": "1_dsa" }],
    "editor/title": [
     { "command": "dsaScript.spielStarten", "when": "dsaScript.imAbenteuer && !dsaScript.spielLaeuft", "group": "navigation" },
-    { "command": "dsaScript.hausbilder", "when": "resourceFilename =~ /^(vorne|seite)\\.png$/i && resourcePath =~ /[\\\\/]bilder[\\\\/]gebaeude[\\\\/]/", "group": "navigation" },
+    { "command": "dsaScript.hausbilder", "when": "resourceFilename =~ /^(vorne|seite)\\.(png|jpe?g)$/i && resourcePath =~ /[\\\\/]bilder[\\\\/]gebaeude[\\\\/]/", "group": "navigation" },
     { "command": "dsaScript.spielBeenden", "when": "dsaScript.imAbenteuer && dsaScript.spielLaeuft", "group": "navigation" },
     { "command": "dsaScript.anleitung", "when": "dsaScript.imAbenteuer", "group": "1_dsa@1" },
     { "command": "dsaScript.einfuehrung", "when": "dsaScript.imAbenteuer", "group": "1_dsa@2" },

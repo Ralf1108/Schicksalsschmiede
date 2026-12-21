@@ -339,6 +339,24 @@ ht = K.hilfe('wer.talent', '  wenn wer.talent[talente.klettern] > 3', vorlage, L
     let g2 = 0, a2 = 0; for (let n = 0; n < 20; n++) { const x = H.pngLesen(fs.readFileSync(path.join(kopie, r2.dateien[n]))); for (let i = 0; i < x.index.length; i++) { a2++; if ((x.index[i] === 128) === (alt[n].index[i] === 128)) g2++; } }
     pruef('Vorlagen: neu gerechnet, Umriss wie das Spiel', g2 / a2 > 0.97, g2 / a2);
     fs.writeFileSync(path.join(g, 'start.abt'), '');
+    // JPG: Hausbilder aus vorne.jpg (progressiv), gepackt unter der Grenze des Spiels
+    const jp = path.join(tmp, 'jpg'); fs.mkdirSync(jp); fs.copyFileSync(path.join(__dirname, 'bilder/haus.jpg'), path.join(jp, 'vorne.jpg'));
+    const rj = H.bauen(jp); pruef('JPG: Hausbilder aus vorne.jpg', rj.dateien && rj.dateien.length === 20 && rj.bytes <= 64000, rj);
+    // Als Spielbild umrechnen
+    const B = require('../bild'), gross = path.join(__dirname, 'bilder/haus_gross.jpg'), ziel = n => path.join(tmp, n);
+    const farbenVon = f => { const x = H.pngLesen(fs.readFileSync(f)); const s = new Set(); for (let i = 0; i < x.w * x.h; i++) if (x.rgba[i * 4 + 3]) s.add(x.rgba.readUInt32BE(i * 4)); return { x, s }; };
+    let u = B.umrechnen('ort', gross, ziel('ort.png')), f = farbenVon(ziel('ort.png'));
+    pruef('Umrechnen: Ortsbild 208 × 135, höchstens 31 Farben und Schwarz', !u.fehler && f.x.w === 208 && f.x.h === 135 && f.s.size <= 32, [u, f.x.w, f.x.h, f.s.size]);
+    u = B.umrechnen('karte', gross, ziel('karte.png')); f = farbenVon(ziel('karte.png'));
+    pruef('Umrechnen: Landkarte 320 × 200, höchstens 31 Farben', !u.fehler && f.x.w === 320 && f.x.h === 200 && f.s.size <= 31, [u, f.s.size]);
+    u = B.umrechnen('portraet', gross, ziel('kopf.png')); f = farbenVon(ziel('kopf.png'));
+    const allg = new Set(B.ARTEN.portraet.feste.map(c => ((c[0] << 24) | (c[1] << 16) | (c[2] << 8) | 255) >>> 0));
+    pruef('Umrechnen: Porträt 32 × 32 in den Farben des Spiels', !u.fehler && f.x.w === 32 && [...f.s].every(c => allg.has(c)), [u, f.s.size]);
+    const ding = path.join(tmp, 'ding.png'); fs.writeFileSync(ding, H.pngSchreiben(16, 16, Buffer.alloc(256, 1).fill(0, 0, 128), Buffer.from([0, 0, 0, 200, 40, 40]), 0));
+    u = B.umrechnen('gegenstand', ding, ziel('ding_aus.png')); f = farbenVon(ziel('ding_aus.png'));
+    pruef('Umrechnen: Gegenstand 16 × 16, Durchsichtiges bleibt durchsichtig', !u.fehler && f.x.w === 16 && f.x.rgba[3] === 0 && f.x.rgba[255 * 4 + 3] === 255, [u, f.x.rgba[3], f.x.rgba[255 * 4 + 3]]);
+    pruef('Umrechnen: neben die Eingabe, ein PNG wird nicht überschrieben', B.umrechnen('ort', ding).ausgabe === path.join(tmp, 'ding_spiel.png'));
+    pruef('Umrechnen: kein Bild, eine Meldung', /kein lesbares/.test(B.umrechnen('ort', path.join(__dirname, 'kern_test.js')).fehler || ''));
     pruef('Vorlagen: nicht im ZIP', !require('../packe').dateien(g).some(n => /vorlage_/.test(n)), require('../packe').dateien(g).length);
   }
   fs.rmSync(tmp, { recursive: true, force: true });

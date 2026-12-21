@@ -25,7 +25,7 @@ Schreiben, Prüfen und Spielen geht mit der Erweiterung allein. Einige Anleitung
 
 | Was | Befehl | Was du brauchst |
 |---|---|---|
-| Bilder auf Größe und Farbzahl bringen | `python abenteuer/bild.py`, `wandbilder.py`, `stadtbilder.py` | Repo holen, Python mit Pillow |
+| Wandbilder und Bildersatz einer Stadt bauen | `wandbilder.py`, `stadtbilder.py` | Repo holen, Python mit Pillow. Einzelne Bilder (auch JPG) rechnet die Erweiterung um: Rechtsklick, `Als Spielbild umrechnen` |
 | Kampfplätze ansehen | `python Nativ/tools/kampfplatz.py` | Repo holen, Python |
 | automatisch durchspielen | `node abenteuer/spielen.mjs` | Repo holen, Node, Prüfung gebaut |
 | eine herausgegebene Version festhalten | `node abenteuer/pruefen.mjs --version-festhalten` | Repo holen, Node, Prüfung gebaut |

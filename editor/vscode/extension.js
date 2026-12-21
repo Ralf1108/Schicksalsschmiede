@@ -349,11 +349,11 @@ function ordnerJetzt() {
 /* ---------- Hausbilder: aus vorne.png und seite.png die 20 Bilder eines Hauses rechnen (hausbilder.js) ---------- */
 async function hausbilder(uri) {
   let ordner = uri && uri.fsPath;
-  if (ordner && /\.png$/i.test(ordner)) ordner = path.dirname(ordner);   // Rechtsklick auf vorne.png oder seite.png
+  if (ordner && /\.(png|jpe?g)$/i.test(ordner)) ordner = path.dirname(ordner);   // Rechtsklick auf vorne.png oder seite.jpg
   if (!ordner) {
     const o = ordnerJetzt(); if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen.'); return; }
     const g = path.join(o, 'bilder', 'gebaeude'), da = fs.existsSync(g) ? fs.readdirSync(g).filter(n => fs.statSync(path.join(g, n)).isDirectory()) : [];
-    const mit = da.filter(n => fs.readdirSync(path.join(g, n)).some(f => f.toLowerCase() === 'vorne.png'));
+    const mit = da.filter(n => fs.readdirSync(path.join(g, n)).some(f => /^vorne\.(png|jpe?g)$/i.test(f)));
     if (!mit.length) { vscode.window.showInformationMessage(`DSA Script: Leg in bilder/gebaeude/<name>/ ein Bild vorne.png (Seite mit der Tür) und seite.png (die anderen Seiten), dann rechnet dieser Befehl die 20 Bilder des Hauses.${da.length ? '' : ' Den Ordner bilder/gebaeude gibt es noch nicht.'}`); return; }
     const w = mit.length === 1 ? mit[0] : await vscode.window.showQuickPick(mit, { placeHolder: 'Welches Aussehen?' }); if (!w) return;
     ordner = path.join(g, w);
@@ -365,6 +365,15 @@ async function hausbilder(uri) {
   vscode.window.showInformationMessage(`DSA Script: ${r.dateien.length} Bilder für ${name} gerechnet (Haus ${r.form}).${r.ohneSeite ? ' seite.png fehlt, die anderen Seiten sehen aus wie vorne.' : ''} Im Plan: "aussehen": "${name}"`);
 }
 
+async function bildUmrechnen(uri) {   // JPG oder PNG in ein Bild des Spiels: Art wählen, PNG daneben
+  let datei = uri && uri.fsPath;
+  if (!datei) { const w = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { Bilder: ['png', 'jpg', 'jpeg'] }, defaultUri: ordnerJetzt() ? vscode.Uri.file(ordnerJetzt()) : undefined }); if (!w) return; datei = w[0].fsPath; }
+  const B = require('./bild'), arten = Object.entries(B.ARTEN).map(([art, a]) => ({ label: a.was, description: `${a.b} × ${a.h}`, art }));
+  const w = await vscode.window.showQuickPick(arten, { placeHolder: `${path.basename(datei)}: wofür im Spiel?` }); if (!w) return;
+  const r = B.umrechnen(w.art, datei); if (r.fehler) { vscode.window.showErrorMessage('DSA Script: ' + r.fehler); return; }
+  const o = K.ordnerVon(r.ausgabe), rel = o ? path.relative(o, r.ausgabe).replace(/\\/g, '/') : path.basename(r.ausgabe);
+  vscode.window.showInformationMessage(`DSA Script: ${rel} geschrieben, ${r.was} ${r.b} × ${r.h}, ${r.farben} Farben. In allgemein/ressourcen.json eintragen, etwa "${path.basename(r.ausgabe, '.png')}": "${rel}".`, 'Öffnen').then(x => { if (x) vscode.commands.executeCommand('vscode.open', vscode.Uri.file(r.ausgabe)); });
+}
 async function hausvorlagen(uri) {   // Häuser des Spiels in bilder/gebaeude/vorlage_* auspacken
   let g = uri && uri.fsPath;
   if (!g) { const o = ordnerJetzt(); if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen.'); return; } g = path.join(o, 'bilder', 'gebaeude'); }
@@ -463,6 +472,7 @@ function activate(ctx) {
     vscode.commands.registerCommand('dsaScript.einfuehrung', einfuehrung),
     vscode.commands.registerCommand('dsaScript.hausbilder', hausbilder),
     vscode.commands.registerCommand('dsaScript.hausvorlagen', hausvorlagen),
+    vscode.commands.registerCommand('dsaScript.bildUmrechnen', bildUmrechnen),
     vscode.commands.registerCommand('dsaScript.anleitung', () => seite('dsa-script/README.md')),
     vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('dsaScript.spielordner')) { geladenAus = null; kontext('spielGefunden', !!spielordnerGefunden()); } }),
     { dispose: spielBeenden });

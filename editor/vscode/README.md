@@ -46,8 +46,9 @@ Nur mal ansehen? Strg+Umschalt+P, `Beispiel öffnen`: zum Beispiel die Mühle am
 | **Umschalt+F12** | zeigt alle Stellen, die ihn benutzen |
 | **F2** | benennt einen Text, Namen oder ein Bild überall um |
 | **Strg+Umschalt+P**, dann `DSA` | alle Befehle der Erweiterung |
+| **Rechtsklick auf ein JPG oder PNG** | `Als Spielbild umrechnen`: Ortsbild, Porträt, Gegenstand oder Landkarte in Größe und Farben des Spiels, als PNG daneben |
 | **Rechtsklick auf `bilder/gebaeude`** | `Häuser des Spiels als Vorlage auspacken`: vier Ordner `vorlage_…` zum Übermalen, aus deinem Spiel, nie weitergegeben |
-| **Rechtsklick auf `bilder/gebaeude/<name>`, `vorne.png` oder `seite.png`** | `Hausbilder … rechnen`: aus `vorne.png` und `seite.png` die 20 Bilder eines Hauses |
+| **Rechtsklick auf `bilder/gebaeude/<name>`, `vorne` oder `seite`** | `Hausbilder … rechnen`: aus `vorne` und `seite` (PNG oder JPG) die 20 Bilder eines Hauses |
 
 ## Was sie für dich tut
 

@@ -14,7 +14,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 HIER = Path(__file__).resolve().parent; REPO = HIER.parents[1]
-DATEIEN = ['package.json', 'extension.js', 'kern.js', 'befehle.json', 'language-configuration.json', 'README.md', 'syntaxes/dsa-script.tmLanguage.json', 'snippets/dsa-script.json', 'anlegen.js', 'packe.js', 'hausbilder.js', 'CHANGELOG.md', 'LICENSE.txt', *sorted(p.relative_to(HIER).as_posix() for p in (HIER / 'einfuehrung').glob('*.md'))]
+DATEIEN = ['package.json', 'extension.js', 'kern.js', 'befehle.json', 'language-configuration.json', 'README.md', 'syntaxes/dsa-script.tmLanguage.json', 'snippets/dsa-script.json', 'anlegen.js', 'packe.js', 'hausbilder.js', 'bild.js', 'jpeg.js', 'CHANGELOG.md', 'LICENSE.txt', *sorted(p.relative_to(HIER).as_posix() for p in (HIER / 'einfuehrung').glob('*.md'))]
 NETZ = 'https://github.com/Ralf1108/Schicksalsschmiede/blob/modularisierung/'
 
 def mit_adressen(text):

@@ -1,5 +1,5 @@
 // Die 20 Bilder eines Hauses aus zwei eigenen Bildern rechnen.
-//   vorne.png  die Seite mit der Tür
+//   vorne.png  die Seite mit der Tür (statt PNG auch JPG: vorne.jpg, seite.jpg)
 //   seite.png  jede andere Seite (fehlt sie, gilt vorne.png auch hier)
 // Das Spiel zeigt ein Haus nur von diesen zwei Seiten, je in zehn Bildern: 0 nah, 1 bis 3 weiter weg, 4 bis 9 schräg
 // (das Haus steht links oder rechts der Straße). 10 bis 19 ebenso für die andere Seite.
@@ -73,18 +73,14 @@ function stueck(typ, daten) {
   let c = -1; for (let i = 4; i < 8 + daten.length; i++) c = CRC[(c ^ k[i]) & 255] ^ (c >>> 8);
   k.writeUInt32BE((c ^ -1) >>> 0, 8 + daten.length); return k;
 }
-function pngSchreiben(b, h, punkte, pal) {   // 8 Bit mit Farbtabelle, 128 durchsichtig (das Spiel liest nur die Nummern)
+function pngSchreiben(b, h, punkte, pal, leer = LEER) {   // 8 Bit mit Farbtabelle, Farbe leer durchsichtig (Häuser: 128, das Spiel liest nur die Nummern), -1 = keine
   const kopf = Buffer.alloc(13); kopf.writeUInt32BE(b, 0); kopf.writeUInt32BE(h, 4); kopf[8] = 8; kopf[9] = 3;
   const roh = Buffer.alloc((b + 1) * h); for (let y = 0; y < h; y++) punkte.copy(roh, y * (b + 1) + 1, y * b, (y + 1) * b);
-  const trns = Buffer.alloc(LEER + 1, 255); trns[LEER] = 0;
-  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), stueck('IHDR', kopf), stueck('PLTE', pal), stueck('tRNS', trns), stueck('IDAT', zlib.deflateSync(roh, { level: 9 })), stueck('IEND', Buffer.alloc(0))]);
+  const trns = leer < 0 ? null : Buffer.alloc(leer + 1, 255); if (trns) trns[leer] = 0;
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), stueck('IHDR', kopf), stueck('PLTE', pal), ...(trns ? [stueck('tRNS', trns)] : []), stueck('IDAT', zlib.deflateSync(roh, { level: 9 })), stueck('IEND', Buffer.alloc(0))]);
 }
 
 /* ---------- Rechnen ---------- */
-function durchsicht(bild, trns) {   // Farbtabelle ohne tRNS: 128 ist durchsichtig wie im Spiel
-  if (bild.index && !trns) for (let i = 0; i < bild.index.length; i++) if (bild.index[i] === LEER) bild.rgba[i * 4 + 3] = 0;
-  return bild;
-}
 function loecher(bild) {   // Anteil durchsichtiger Bildpunkte in den oberen zwei Dritteln
   const { w, h, rgba } = bild, bis = Math.floor(h * 2 / 3); let n = 0;
   for (let i = 0; i < w * bis; i++) if (rgba[i * 4 + 3] < 128) n++;
@@ -133,8 +129,24 @@ function schraeg(quelle, vorlage, farbe) {   // wie schraeg() in abenteuer/muehl
 
 /* ---------- Alles zusammen ---------- */
 // ordner: der Ordner des Aussehens. Rückgabe { form, dateien, ohneSeite } oder { fehler }
+/* Das Spiel packt die 20 Bilder zeilenweise (0x7f, Anzahl, Farbe, wie ressourcen.c) und liest höchstens GRENZE Bytes.
+   Detailreiche Bilder (etwa von einer KI gemalt) wechseln fast in jedem Bildpunkt die Farbe und packen sich schlecht.
+   Dann werden ähnliche Nachbarn in einer Zeile zu einer Farbe, schrittweise stärker, bis es passt. */
+const GRENZE = 64000;
+function gepackt(p, b, h) {
+  let o = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < b;) { let m = 1; while (x + m < b && p[y * b + x + m] === p[y * b + x] && m < 255) m++; const c = p[y * b + x]; o += m > 3 || c === 0x7f ? 3 : m; x += m; }
+  return o;
+}
+const groesse = bilder => 3 + 8 * bilder.length + bilder.reduce((s, x) => s + gepackt(x.p, x.b, x.h), 0) + 2 + 3 * 64;
+function glaetten(x, pal, schwelle) {   // in jeder Zeile: ein Bildpunkt nah an der Farbe seines Laufs übernimmt sie
+  const { b, h } = x, p = Buffer.from(x.p), d = (i, j) => { const a = i * 3, c = j * 3; return 2 * (pal[a] - pal[c]) ** 2 + 4 * (pal[a + 1] - pal[c + 1]) ** 2 + 3 * (pal[a + 2] - pal[c + 2]) ** 2; };
+  for (let y = 0; y < h; y++) { let lauf = p[y * b]; for (let k = 1; k < b; k++) { const i = y * b + k; if (p[i] === LEER || lauf === LEER) { lauf = p[i]; continue; } if (p[i] !== lauf && d(p[i], lauf) < schwelle) p[i] = lauf; else lauf = p[i]; } }
+  return { b, h, p };
+}
+
 function bauen(ordner, { form, spiel } = {}) {
-  const da = f => { try { return fs.readdirSync(ordner).find(n => n.toLowerCase() === f); } catch { return undefined; } };
+  const da = f => { try { const L = fs.readdirSync(ordner), s = f.replace(/\.png$/, ''); return L.find(n => n.toLowerCase() === f) || L.find(n => new RegExp(`^${s}\\.(jpe?g|png)$`, 'i').test(n)); } catch { return undefined; } };   // vorne.png, sonst vorne.jpg
   if (!da(EINGABE[0])) return { fehler: `${path.join(ordner, EINGABE[0])} fehlt: ein Bild der Seite mit der Tür, am besten 340 × 230 Bildpunkte, das Haus füllt das ganze Bild.` };
   if (!form) { const vorhanden = [1, 2, 3, 4].filter(n => da(`house${n}_00.png`)); form = vorhanden.length === 1 ? vorhanden[0] : 1; }
   if (![1, 2, 3, 4].includes(+form)) return { fehler: `Form ${form} gibt es nicht, nur 1 bis 4.` };
@@ -142,17 +154,17 @@ function bauen(ordner, { form, spiel } = {}) {
   const { bilder, pal } = vorlagen(dat, +form), farbe = farbwahl(pal), quellen = [], hinweise = [];
   for (const f of EINGABE) {
     const n = da(f); if (!n) { quellen.push(quellen[0]); continue; }
-    const q = pngLesen(fs.readFileSync(path.join(ordner, n))); if (!q) return { fehler: `${n} ist kein lesbares PNG (ohne Zeilensprung speichern).` };
-    durchsicht(q, q.trns); if (loecher(q) > 0.02) hinweise.push(`${n} ist oben stellenweise durchsichtig. Das Haus sollte das ganze Bild füllen, das Dach als Streifen oben: schräg zeigt das Spiel es als volles Viereck, Lücken füllt es dort mit der Farbe darunter.`);
+    const q = require('./bild').bildLesen(fs.readFileSync(path.join(ordner, n))); if (!q) return { fehler: `${n} ist kein lesbares PNG oder JPG (PNG ohne Zeilensprung speichern).` }; if (loecher(q) > 0.02) hinweise.push(`${n} ist oben stellenweise durchsichtig. Das Haus sollte das ganze Bild füllen, das Dach als Streifen oben: schräg zeigt das Spiel es als volles Viereck, Lücken füllt es dort mit der Farbe darunter.`);
     quellen.push(q);
   }
-  const dateien = [];
-  for (let n = 0; n < 20; n++) {
-    const v = bilder[n], q = quellen[n < 10 ? 0 : 1], k = n % 10;
-    const p = k < 4 ? gerade(q, v.b, v.h, farbe) : schraeg(q, v, farbe), name = `HOUSE${form}_${String(n).padStart(2, '0')}.png`;
-    fs.writeFileSync(path.join(ordner, name), pngSchreiben(v.b, v.h, p, pal)); dateien.push(name);
-  }
-  return { form: +form, dateien, ohneSeite: !da(EINGABE[1]), hinweise };
+  let fertig = bilder.slice(0, 20).map((v, n) => { const q = quellen[n < 10 ? 0 : 1]; return { b: v.b, h: v.h, p: n % 10 < 4 ? gerade(q, v.b, v.h, farbe) : schraeg(q, v, farbe) }; });
+  const vorher = groesse(fertig);
+  for (let schwelle = 200; groesse(fertig) > GRENZE && schwelle < 200000; schwelle *= 1.5) fertig = fertig.map(x => glaetten(x, pal, schwelle));
+  const nachher = groesse(fertig);
+  if (nachher > GRENZE) return { fehler: `Die Bilder ergeben gepackt ${nachher} Bytes, das Spiel liest höchstens ${GRENZE}. Größere einfarbige Flächen in vorne und seite helfen.` };
+  if (nachher < vorher) hinweise.push(`Die Bilder waren zu fein für das Spiel (gepackt ${vorher} Bytes, erlaubt ${GRENZE}). Ähnliche Farben nebeneinander sind darum zusammengefasst, jetzt ${nachher} Bytes. Wer das selbst steuern will: größere einfarbige Flächen malen.`);
+  const dateien = fertig.map((x, n) => { const name = `HOUSE${form}_${String(n).padStart(2, '0')}.png`; fs.writeFileSync(path.join(ordner, name), pngSchreiben(x.b, x.h, x.p, pal)); return name; });
+  return { form: +form, dateien, ohneSeite: !da(EINGABE[1]), hinweise, bytes: nachher };
 }
 
 /* Häuser des Spiels als Vorlage: je Form ein Ordner vorlage_<name> mit den 20 Bildern und vorne.png/seite.png in doppelter
@@ -171,7 +183,7 @@ function vorlagenAuspacken(gebaeude, { spiel } = {}) {
   return { ordner };
 }
 
-module.exports = { bauen, pngLesen, EINGABE, vorlagenAuspacken, VORLAGE };
+module.exports = { bauen, pngLesen, pngSchreiben, EINGABE, vorlagenAuspacken, VORLAGE };
 
 if (require.main === module) {
   const a = process.argv.slice(2), wert = n => { const i = a.indexOf('--' + n); return i < 0 ? undefined : a.splice(i, 2)[1]; };

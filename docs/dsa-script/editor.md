@@ -54,7 +54,7 @@ Mit `DSA_BEOBACHTEN=1` lädt das Spiel neu, sobald eine Datei im Ordner gespeich
 
 Die Gruppe soll am Ende der Gasse in Schwarzbach etwas finden.
 
-1. Das Bild auf 16 × 16 bringen: `python abenteuer/bild.py gegenstand <Bild> bilder/pistole_klein.png`.
+1. Das Bild auf 16 × 16 bringen: Rechtsklick auf das Bild (PNG oder JPG), `Als Spielbild umrechnen`, `Gegenstand`. Ohne VS Code: `node editor/vscode/bild.js gegenstand <Bild> bilder/pistole_klein.png`.
 2. In `allgemein/ressourcen.json` einen Namen geben: `"pistole": "bilder/pistole_klein.png"`.
 3. Im Skript den Gegenstand anlegen und finden lassen:
 
