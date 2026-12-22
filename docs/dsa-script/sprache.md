@@ -30,7 +30,7 @@ dungeon grab "grab"                   # Karte in orte/grab.json
 - Texte vergleichen `=` und `!=`, groß und klein zählt dabei nicht: `wenn eingabe_text() = "Rabe"`. Soll auch das stimmen: `exakt_gleich(a, b)`. Was der Spieler eintippt und Namen von Helden liefert das Spiel immer in Großbuchstaben, dort passt nur `=`. `<` und Rechnen gehen mit Texten nicht.
 - `format` setzt Werte in einen fertigen Satz: `ausgabe format("%s hat %d Dukaten.", name(held), 5)`. `%s` nimmt einen Text, `%d` eine Zahl. Das ist besser, wenn das Abenteuer übersetzt werden soll, denn der ganze Satz steht dann in `texte_de.json`.
 - `2W6` würfelt. `=` vergleicht in Bedingungen, am Zeilenanfang setzt es.
-- Befehle stehen ohne Klammern am Zeilenanfang (`schaden held, 2`) oder mit Klammern in Ausdrücken (`gib(gegenstände.seil)`).
+- Steht ein Befehl allein in der Zeile, sind die Klammern freiwillig: `schaden held, 2` und `schaden(held, 2)` tun dasselbe. Wird sein Ergebnis gebraucht, müssen sie sein: `wenn nimm_held(held, gegenstände.seil)`.
 - Eine Zahl beginnt nicht mit 0, also `7` statt `07`.
 - Feste Namen des Spiels stehen in Gruppen, und die Gruppe steht in der Mehrzahl: `talente.klettern`, `gegenstände.seil`, `gesichter.ritter`. So heißt der Befehl `gesicht` nie wie die Gruppe. Bei `zauber` und `monster` sind Einzahl und Mehrzahl gleich. Alle Gruppen: [namen.md](namen.md). Die alte Einzahl (`talent.klettern`, bis 15.12.2026) meldet der Übersetzer mit dem neuen Namen.
 
