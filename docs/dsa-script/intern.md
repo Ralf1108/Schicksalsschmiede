@@ -207,6 +207,7 @@ Wie in [ereignisse.md](ereignisse.md). Maßgeblich ist `Nativ/abenteuer/abenteue
 
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
+| `nimm_vom_platz(held, inventarplatz [, anzahl])` | Zahl | wie nimm_held mit einem Platz, auch wenn der in einer Variable steht |
 | `stapel_held(held, gegenstand)` | Zahl | auf wie vielen Plätzen im Gepäck der Gegenstand liegt, gleich wie viele Stück |
 | `stapel_gruppe(gegenstand)` | Zahl | wie stapel_held für die ganze Gruppe |
 | `verlieren(held, prozent, meldung)` |  | Held verliert vielleicht etwas |

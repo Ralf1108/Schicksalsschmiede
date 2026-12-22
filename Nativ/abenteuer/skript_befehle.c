@@ -241,10 +241,10 @@ B(nimm_held)
 	for (k = 0; k < NR_HERO_INVENTORY_SLOTS && rest > 0; k++) { int m = stueck(w[0], k, w[1]); if (m > rest) m = rest; if (m) { drop_item(get_hero(w[0]), k, m); rest -= m; } }
 	return 1;
 }
-B(leere_platz)
+B(nimm_vom_platz)
 {
 	if (w[1] == -1) return 0;	/* platz_von(): nicht dabei */
-	if (w[1] < 0 || w[1] >= NR_HERO_INVENTORY_SLOTS) { skript_abbruch("leere_platz: die Plätze eines Helden heißen plätze.kopf bis plätze.rucksack_16, 0 bis 22"); return 0; }
+	if (w[1] < 0 || w[1] >= NR_HERO_INVENTORY_SLOTS) { skript_abbruch("nimm_vom_platz: die Plätze eines Helden heißen plätze.kopf bis plätze.rucksack_16, 0 bis 22"); return 0; }
 	{ const struct inventory *const p = &get_hero(w[0])->inventory[w[1]]; return p->item_id ? drop_item(get_hero(w[0]), w[1], n > 2 ? w[2] : g_itemsdat[p->item_id].flags.stackable ? p->quantity : 1) : 0; }
 }
 B(bezahle) { if (w[0] < 0 || get_party_money() < w[0]) return 0; add_party_money(-w[0]); return 1; }
@@ -447,7 +447,7 @@ static const char *wertname(char art, int32_t w)	/* "schloesser" fuer ein Talent
 }
 static const char *const PROTOKOLL_BEFEHLE[] = { "janein", "eingabe", "frage", "frage_pflicht", "frage_n", "dialog", "dialog_pflicht", "dialog_n", "dialog_kurz",
 	"talentprobe", "eigenschaftsprobe", "zauberprobe", "talentprobe_wert", "eigenschaftsprobe_wert", "zauberprobe_wert", "zauberprobe_gruppe", "gruppenprobe", "gruppenprobe_eigenschaft", "kampf", "schaden", "schaden_gruppe",
-	"ap", "ap_jeder", "ap_verteilt", "ap_verlust", "begleiter_kommt", "begleiter_geht", "begleiter_dazu", "gib", "gib_held", "nimm_held", "leere_platz", "nimm_gruppe", "gib_geld", "bezahle",
+	"ap", "ap_jeder", "ap_verteilt", "ap_verlust", "begleiter_kommt", "begleiter_geht", "begleiter_dazu", "gib", "gib_held", "nimm_held", "nimm_vom_platz", "nimm_gruppe", "gib_geld", "bezahle",
 	"versetze", "versetze_stadt", "dungeon_aus", "abenteuer_ende", NULL };
 void skript_protokoll_befehl(int befehl, int n, const int32_t *w, int32_t r, const char *datei, int zeile)
 {
@@ -456,7 +456,7 @@ void skript_protokoll_befehl(int befehl, int n, const int32_t *w, int32_t r, con
 	if (!skript_protokoll_an() || befehl >= 1024) return;
 	if (!gewaehlt[befehl]) { gewaehlt[befehl] = -1; for (i = 0; PROTOKOLL_BEFEHLE[i]; i++) if (!strcmp(name, PROTOKOLL_BEFEHLE[i])) gewaehlt[befehl] = 1; }
 	if (gewaehlt[befehl] < 0) return;
-	snprintf(z, sizeof(z), "%s", name); l = strlen(z);
+	snprintf(z, sizeof(z), "%s", strcmp(name, "nimm_vom_platz") ? name : "nimm_held"); l = strlen(z);
 	for (i = j = 0; i < n && l + 80 < sizeof(z); i++) {	/* Angaben: Held mit Namen, Text in Anfuehrungszeichen, feste Namen ohne Vorsatz */
 		const char mu = m && m[j] && m[j] != '*' ? m[j] : 0, ar = k->arten && k->arten[i] ? k->arten[i] : '-'; const char *nm;
 		while (m && m[j] == '?') j++;

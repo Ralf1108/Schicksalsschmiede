@@ -3163,7 +3163,7 @@ static int32_t b112(int n, const int32_t *w) { check_group(); return 0; }
 int32_t bf_gib(int n, const int32_t *w);
 int32_t bf_gib_held(int n, const int32_t *w);
 int32_t bf_nimm_held(int n, const int32_t *w);
-int32_t bf_leere_platz(int n, const int32_t *w);
+int32_t bf_nimm_vom_platz(int n, const int32_t *w);
 int32_t bf_nimm_gruppe(int n, const int32_t *w);
 int32_t bf_platz_von(int n, const int32_t *w);
 static int32_t b119(int n, const int32_t *w) { return get_first_hero_with_item(w[0]); }
@@ -3390,7 +3390,7 @@ const struct skript_befehl skript_befehle[] = {
 	{ "gib", "z?z", bf_gib, 0, 9, 0, "g-", 'z' },
 	{ "gib_held", "hz?z", bf_gib_held, 0, 9, 0, "-g-", 'z' },
 	{ "nimm_held", "hz?z", bf_nimm_held, 0, 9, 0, "-g-", 'z' },
-	{ "leere_platz", "hz?z", bf_leere_platz, 0, 9, 0, "-p-", 'z' },
+	{ "nimm_vom_platz", "hz?z", bf_nimm_vom_platz, 1, 9, 0, "-p-", 'z' },
 	{ "nimm_gruppe", "z?z", bf_nimm_gruppe, 0, 9, 0, "g-", 'z' },
 	{ "platz_von", "zz", bf_platz_von, 0, 9, 0, "-g", 'z' },
 	{ "besitzer", "z", b119, 0, 9, 0, "g", 'i' },

@@ -221,13 +221,11 @@ sonst
   ausgabe "Keiner von euch hat ein Seil."
 
 == befehl nimm_held
+# ein Seil, egal wo es steckt
 wenn nimm_held(held, gegenstände.seil)
   ausgabe name(held) + " gibt das Seil her."
-
-== befehl leere_platz
-# Der Held verliert, was er auf dem Kopf trägt
-wenn held.gepäck[plätze.kopf] != gegenstände.kein
-  leere_platz held, plätze.kopf
+# was er auf dem Kopf trägt, egal was es ist
+nimm_held held, plätze.kopf
 
 == befehl platz_von
 wenn platz_von(held, gegenstände.seil) >= 0

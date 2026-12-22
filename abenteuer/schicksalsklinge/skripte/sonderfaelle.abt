@@ -402,7 +402,7 @@ funktion beutel_oeffnen()
   wenn dungeon_nr = dungeons.ruine_des_schwarzmagiers und ebene = 0
     karte[3 * 16 + 10] = kartenarten.gang + 1
   ausgabe spieltext(775)
-  leere_platz nutzer, platz_von(nutzer, gegenstände.beutel), 1
+  nimm_vom_platz nutzer, platz_von(nutzer, gegenstände.beutel), 1
 
 bei gegenstand_benutzt (ding)
   wenn ding = gegenstände.schuldbuch

@@ -35,16 +35,19 @@ bei neues_spiel
   spruch = losung + " " + (1 + 1)
   notiz = "Tag " + heute()
   notiz = notiz + "!"
-  # leere_platz: erst zwei Stück, dann ohne Anzahl alles, dann den Kopf
-  gib_held 0, gegenstände.pfeil, 5
-  p = platz_von(0, gegenstände.pfeil)
+  # nimm_held mit Platz: der Rucksackplatz ist danach frei, neue Pfeile landen dort. Erst zwei davon, dann ohne Anzahl alles, dann den Kopf
   held = 0
-  n = held.gepäck_anzahl[p]
-  leere_platz held, p, 2
-  platz_ok = held.gepäck_anzahl[p] = n - 2
-  leere_platz held, p
-  leere_platz held, plätze.kopf
-  platz_ok = platz_ok und held.gepäck[p] = gegenstände.kein und held.gepäck[plätze.kopf] = gegenstände.kein
+  nimm_held held, gegenstände.pfeil, anzahl_held(held, gegenstände.pfeil)
+  nimm_held held, plätze.rucksack_1
+  gib_held held, gegenstände.pfeil, 5
+  platz_ok = held.gepäck[plätze.rucksack_1] = gegenstände.pfeil
+  nimm_held held, plätze.rucksack_1, 2
+  platz_ok = platz_ok und anzahl_held(held, gegenstände.pfeil) = 3
+  nimm_held held, gegenstände.pfeil
+  platz_ok = platz_ok und anzahl_held(held, gegenstände.pfeil) = 2
+  nimm_held held, plätze.rucksack_1
+  nimm_held held, plätze.kopf
+  platz_ok = platz_ok und held.gepäck[plätze.rucksack_1] = gegenstände.kein und held.gepäck[plätze.kopf] = gegenstände.kein
   # Proben liefern nur 1 oder 0, auch bei einem Patzer
   proben_ok = wahr
   für i von 1 bis 200

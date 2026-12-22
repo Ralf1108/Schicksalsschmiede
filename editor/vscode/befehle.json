@@ -1644,14 +1644,14 @@
 "pflicht": 2,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "nimmt einem Helden einen Gegenstand ab. 1 = abgegeben, 0 = er hat zu wenige, dann bleibt alles wie es ist",
+"text": "nimmt einem Helden etwas ab. Mit gegenstände.seil diesen Gegenstand, egal wo er steckt, ohne anzahl einen. Mit plätze.kopf das, was auf diesem Platz liegt, egal was es ist, ohne anzahl alles. 1 = abgegeben, 0 = er hat es nicht oder zu wenige davon, dann bleibt alles wie es ist",
 "gruppe": "Gegenstände, Geld, Truhen"
 },
 {
-"name": "leere_platz",
+"name": "nimm_vom_platz",
 "ab": "0.9",
 "bis": "",
-"intern": false,
+"intern": true,
 "angaben": [
 "held",
 "inventarplatz",
@@ -1660,7 +1660,7 @@
 "pflicht": 2,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: leere_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held",
+"text": "wie nimm_held mit einem Platz, auch wenn der in einer Variable steht",
 "gruppe": "Gegenstände, Geld, Truhen"
 },
 {
@@ -15874,8 +15874,7 @@ false
 "gib": "gib gegenstände.seil\ngib gegenstände.heiltrank, 2",
 "gib_held": "gib_held held, gegenstände.schwert, 1",
 "nimm_gruppe": "wenn nimm_gruppe(gegenstände.seil)\n  ausgabe \"Ihr gebt das Seil her.\"\nsonst\n  ausgabe \"Keiner von euch hat ein Seil.\"",
-"nimm_held": "wenn nimm_held(held, gegenstände.seil)\n  ausgabe name(held) + \" gibt das Seil her.\"",
-"leere_platz": "# Der Held verliert, was er auf dem Kopf trägt\nwenn held.gepäck[plätze.kopf] != gegenstände.kein\n  leere_platz held, plätze.kopf",
+"nimm_held": "# ein Seil, egal wo es steckt\nwenn nimm_held(held, gegenstände.seil)\n  ausgabe name(held) + \" gibt das Seil her.\"\n# was er auf dem Kopf trägt, egal was es ist\nnimm_held held, plätze.kopf",
 "platz_von": "wenn platz_von(held, gegenstände.seil) >= 0\n  ausgabe format(\"%s hat ein Seil dabei.\", name(held))",
 "besitzer": "held = besitzer(gegenstände.seil)\nwenn held >= 0\n  ausgabe format(\"%s holt das Seil hervor.\", name(held))",
 "anzahl_gruppe": "wenn anzahl_gruppe(gegenstände.seil) >= 2\n  ausgabe \"Die Seile reichen bis zum Grund.\"",

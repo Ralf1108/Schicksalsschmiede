@@ -89,8 +89,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 |---|---|---|
 | `gib(gegenstand [, anzahl])` | Zahl | Gruppe erhält einen Gegenstand, 1 = angenommen |
 | `gib_held(held, gegenstand [, anzahl])` | Zahl | Held erhält einen Gegenstand |
-| `nimm_held(held, gegenstand [, anzahl])` | Zahl | nimmt einem Helden einen Gegenstand ab. 1 = abgegeben, 0 = er hat zu wenige, dann bleibt alles wie es ist |
-| `leere_platz(held, inventarplatz [, anzahl])` | Zahl | nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: leere_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held |
+| `nimm_held(held, gegenstand [, anzahl])` | Zahl | nimmt einem Helden etwas ab. Mit gegenstände.seil diesen Gegenstand, egal wo er steckt, ohne anzahl einen. Mit plätze.kopf das, was auf diesem Platz liegt, egal was es ist, ohne anzahl alles. 1 = abgegeben, 0 = er hat es nicht oder zu wenige davon, dann bleibt alles wie es ist |
 | `nimm_gruppe(gegenstand [, anzahl])` | Zahl | nimmt der Gruppe einen Gegenstand ab, egal wer ihn trägt. 1 = abgegeben, 0 = zu wenige, dann bleibt alles wie es ist |
 | `platz_von(held, gegenstand)` | Zahl | Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist |
 | `besitzer(gegenstand)` | Held | erster Held mit dem Gegenstand, -1 = keiner |

@@ -494,7 +494,7 @@ static void unbekannt(const char *n)
 		{ "return", "Schreib zurück" }, { "break", "Schreib abbruch" }, { "continue", "Schreib weiter" }, { "not", "Schreib nicht" }, { "and", "Schreib und" }, { "or", "Schreib oder" }, { "true", "Schreib wahr" }, { "ja", "Schreib wahr" }, { "false", "Schreib falsch" }, { "nein", "Schreib falsch" }, { "print", "Schreib ausgabe" },
 		{ "endif", "Ein Block endet, wo die Einrückung endet" }, { "end", "Ein Block endet, wo die Einrückung endet" }, { "ende", "Ein Block endet, wo die Einrückung endet" }, { "let", "Eigene Werte entstehen ohne Wort davor: x = 5" }, { "var", "Eigene Werte entstehen ohne Wort davor: x = 5" },
 		{ "gleich", "Texte vergleicht man mit =, zum Beispiel wenn eingabe_text() = \"Rabe\". Soll auch groß und klein stimmen: exakt_gleich(a, b)" }, { "verbinde", "Texte verbindet man mit +, zum Beispiel \"Hallo \" + name(held)" },
-		{ "nimm", "Einen Gegenstand nimmt nimm_held(held, gegenstände.seil), der ganzen Gruppe nimm_gruppe(gegenstände.seil). Einen Platz leert leere_platz(held, plätze.kopf)" }, { NULL } };
+		{ "nimm", "Einem Helden nimmt nimm_held(held, gegenstände.seil) oder nimm_held(held, plätze.kopf), der ganzen Gruppe nimm_gruppe(gegenstände.seil)" }, { NULL } };
 	int i; const char *a;
 	for (i = 0; statt[i][0]; i++) if (!strcmp(n, statt[i][0])) fehler("%s gibt es nicht. %s", n, statt[i][1]);
 	if ((i = streu_suche(n, 0, 1)) >= 0) nicht_sichtbar(n, skript_merker_liste[i].intern, skript_merker_liste[i].ab, skript_merker_liste[i].bis);
@@ -825,11 +825,12 @@ static void vorlage_pruefen(const struct skript_aufruf *a, int n)	/* format: so 
 static void variable_neu(char *name, int groesse, int anzahl, int sichern, int mit_namen);
 static void nur_eigenstaendig(const char *was);
 static int dungeon_hier;	/* der Dungeon, in dessen Block der Uebersetzer steht, 0 = anderswo */
+static int vom_platz;	/* nimm_held mit plaetze.x statt eines Gegenstands */
 static struct skript_aufruf gelesen;	/* feste Angaben des letzten parameter() */
 static int parameter(const char *muster, const char *arten, int klammer, const char *name)
 {
 	int n = 0, freiwillig = 0, exakt = 0; struct skript_aufruf a; memset(&a, 0, sizeof(a)); a.q = hier(); a.dungeon = dungeon_hier;
-	const int vergleich_alt = im_vergleich; im_vergleich = 0;
+	const int vergleich_alt = im_vergleich; int platz_statt = 0; im_vergleich = 0;
 	if (!(klammer ? ist(")") : tok == T_ZEILE || tok == T_ENDE)) do {
 		if (muster && *muster == '?') { freiwillig = 1; muster++; }
 		if (muster && !*muster) fehler("%s: zu viele Angaben", name);
@@ -854,7 +855,9 @@ static int parameter(const char *muster, const char *arten, int klammer, const c
 					if (ar == 'a' || ar == 'h') fehler("%s: hier gehört ein Name hin, kein Text. Eigene Bilder bekommen ihn in ressourcen.json, hier steht dann ressourcen.name, die des Spiels heißen %s.name", name, v->vorsatz);
 					if (v->art) fehler("%s: hier gehört ein Name wie %s.name hin, kein Text", name, v->vorsatz);
 				}
-				if (muster && !strcmp(name, "leere_platz") && n == 1 && name_gelesen && !strncmp(name_gelesen, "gegenstaende.", 13)) fehler("leere_platz: hier gehört ein Platz hin, etwa plätze.kopf. Einen Gegenstand nimmt nimm_held");
+				if (muster && !strcmp(name, "nimm_held") && n == 1 && name_gelesen && !strncmp(name_gelesen, "plaetze.", 8)) {	/* statt eines Gegenstands ein Platz: das macht nimm_vom_platz */
+					platz_statt = 1; a.wert[n] = w; a.fest |= 1 << n; n++; if (*muster != '*') muster++; continue;
+				}
 				if (muster && !intern_frei && n < (int)strlen(arten) && !art_passt(name, arten[n], w, name_gelesen, z, sizeof(z))) fehler("%s", z);
 				if (muster && w >= SKRIPT_TEXT && (n || strcmp(name, "format")) && (strstr(texte[w - SKRIPT_TEXT], "%s") || strstr(texte[w - SKRIPT_TEXT], "%d"))) pruefung_hinweis(hier(), "%s: %%s und %%d füllt nur format(...) aus, hier erscheinen sie so im Text", name);
 				if (muster && n < (int)strlen(arten) && zahl_gelesen && !name_gelesen && arten[n] != 'b') {	/* Nummern mit Namen nur als Name, sonst fehlen sie in pruefen.mjs --nutzung und sind unlesbar */
@@ -863,14 +866,15 @@ static int parameter(const char *muster, const char *arten, int klammer, const c
 				}
 				if (n < 4) { a.fest |= 1 << n; a.wert[n] = w; }
 				if (mu) angabe_pruefen(name, mu, w);
-			} else if ((mu == 't' || mu == 'T') && typ == 'z') fehler("%s: hier wird ein Text gebraucht, keine Zahl. Mit einem Text davor wird aus der Zahl einer: \"\" + ...", name);
+			} else if (!strcmp(name, "nimm_held") && n == 1 && nackt.ende == code_n && nackt.ende && nackt.art == 'l') fehler("nimm_held: platz_von() braucht es hier nicht, schreib den Gegenstand selbst: nimm_held(held, gegenstände.seil)");
+			else if ((mu == 't' || mu == 'T') && typ == 'z') fehler("%s: hier wird ein Text gebraucht, keine Zahl. Mit einem Text davor wird aus der Zahl einer: \"\" + ...", name);
 			else if (mu && strchr("zhH", mu) && typ == 't') fehler("%s: hier wird eine Zahl gebraucht, kein Text", name);
 		}
 		n++;
 		if (muster && *muster != '*') muster++;
 	} while (nimm(","));
 	if (muster && *muster && *muster != '?' && *muster != '*' && !freiwillig) fehler("%s: es fehlen Angaben", name);
-	im_vergleich = vergleich_alt; gelesen = a; return n;
+	im_vergleich = vergleich_alt; gelesen = a; vom_platz = platz_statt; return n;
 }
 /* Angaben, die fuer sich gueltig sind, aber sicher nicht so gemeint */
 static void angaben_pruefen(const struct skript_aufruf *a)
@@ -890,12 +894,13 @@ static void angaben_pruefen(const struct skript_aufruf *a)
 }
 static void aufruf(const char *name, int klammer)
 {
-	const int b = suche_befehl(name), f = b < 0 ? suche_funktion(name) : -1, ab = code_n; int n;
+	int b = suche_befehl(name); const int f = b < 0 ? suche_funktion(name) : -1, ab = code_n; int n;
 	if (b < 0 && f < 0) unbekannt(name);
 	{ const char *const vor = im_befehl; im_befehl = b >= 0 ? skript_befehle[b].name : funktionen[f].name; n = parameter(b >= 0 ? skript_befehle[b].muster : NULL, b >= 0 ? skript_befehle[b].arten : "", klammer, name); im_befehl = vor; }
 	if (f >= 0 && n != funktionen[f].parameter) fehler("%s braucht %d Angaben, nicht %d", name, funktionen[f].parameter, n);
 	if (f >= 0) funktionen[f].benutzt = 1;
 	else {
+		if (vom_platz) { for (b = 0; strcmp(skript_befehle[b].name, "nimm_vom_platz"); b++) { } vom_platz = 0; }
 		gelesen.befehl = skript_befehle[b].name; gelesen.n = n; if (!strcmp(name, "format") && gelesen.fest & 1) vorlage_pruefen(&gelesen, n);
 		angaben_pruefen(&gelesen);
 		rufe = groesser(rufe, ruf_n, sizeof(*rufe)); rufe[ruf_n++] = gelesen;

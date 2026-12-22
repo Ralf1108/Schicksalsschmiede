@@ -141,7 +141,7 @@ Hier verrechnet man sich leicht, und keine Prüfung merkt es. Deshalb diese Befe
 |---|---|
 | 15 Dukaten geben | `gib_geld dukaten(15)`. 1 Dukat = 10 Silber = 100 Heller, ohne `dukaten()` oder `silber()` zählt das Spiel in Hellern |
 | 5 Silber verlangen | `wenn bezahle(silber(5))` … `sonst` zu wenig Geld |
-| Gegenstand abgeben | `wenn nimm_gruppe(gegenstände.weinflasche)` … `sonst` niemand hat einen. Von einem bestimmten Helden: `nimm_held(held, gegenstände.weinflasche)`. Was er an einer Stelle trägt, egal was: `leere_platz held, plätze.kopf` ([alle Plätze](namen.md#plätze)) |
+| Gegenstand abgeben | `wenn nimm_gruppe(gegenstände.weinflasche)` … `sonst` niemand hat einen. Von einem bestimmten Helden: `nimm_held(held, gegenstände.weinflasche)`. Was er an einer Stelle trägt, egal was: `nimm_held held, plätze.kopf` ([alle Plätze](namen.md#plätze)) |
 | Irgendein Held schafft es | `held = gruppenprobe(talente.sinnesschärfe, 0)`, dann `wenn held >= 0` |
 | Jeder Held muss es schaffen | `für jeden held` und darin `wenn nicht talentprobe(held, talente.klettern, 2)` |
 | Der Beste versucht es | `talentprobe(bester_held(talente.feilschen), talente.feilschen, 0)` |

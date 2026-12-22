@@ -288,11 +288,11 @@ funktion TRV_barrier(text_start)
           i = platz_von((held := besitzer(gegenstände.seil)), gegenstände.seil)
           wenn i = -1
             i = platz_von((held := besitzer(gegenstände.strickleiter)), gegenstände.strickleiter)
-          leere_platz held, i, 1
+          nimm_vom_platz held, i, 1
           i = platz_von((held := besitzer(gegenstände.seil)), gegenstände.seil)
           wenn i = -1
             i = platz_von((held := besitzer(gegenstände.strickleiter)), gegenstände.strickleiter)
-          leere_platz held, i, 1
+          nimm_vom_platz held, i, 1
           wenn tools_num >= 3
             dialog_kurz gesichter.ritter, text2(text_start + 6)
           sonst

@@ -132,7 +132,7 @@ dungeon 3
         i = besitzer(gegenstände.kristall)
         wiederhole
           held = i
-          leere_platz held, platz_von(held, gegenstände.kristall), 1
+          nimm_vom_platz held, platz_von(held, gegenstände.kristall), 1
           i = besitzer(gegenstände.kristall)
         bis i = -1
         kampf kämpfe.f051_14c

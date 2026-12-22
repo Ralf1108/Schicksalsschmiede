@@ -136,8 +136,8 @@ begleiter_da = *begleiter_da z > z | 1 = dieser eigene Begleiter ist in der Grup
 ## Gegenstände, Geld, Truhen
 gib = *gib z?z > z | Gruppe erhält einen Gegenstand, 1 = angenommen (gegenstand, anzahl)
 gib_held = *gib_held hz?z > z | Held erhält einen Gegenstand (held, gegenstand, anzahl)
-nimm_held = *nimm_held hz?z > z | nimmt einem Helden einen Gegenstand ab. 1 = abgegeben, 0 = er hat zu wenige, dann bleibt alles wie es ist (held, gegenstand, anzahl)
-leere_platz = *leere_platz hz?z > z | nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: leere_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held (held, inventarplatz, anzahl)
+nimm_held = *nimm_held hz?z > z | nimmt einem Helden etwas ab. Mit gegenstände.seil diesen Gegenstand, egal wo er steckt, ohne anzahl einen. Mit plätze.kopf das, was auf diesem Platz liegt, egal was es ist, ohne anzahl alles. 1 = abgegeben, 0 = er hat es nicht oder zu wenige davon, dann bleibt alles wie es ist (held, gegenstand, anzahl)
+!nimm_vom_platz = *nimm_vom_platz hz?z > z | wie nimm_held mit einem Platz, auch wenn der in einer Variable steht (held, inventarplatz, anzahl)
 nimm_gruppe = *nimm_gruppe z?z > z | nimmt der Gruppe einen Gegenstand ab, egal wer ihn trägt. 1 = abgegeben, 0 = zu wenige, dann bleibt alles wie es ist (gegenstand, anzahl)
 platz_von = *platz_von zz > z | Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist (held, gegenstand)
 besitzer = get_first_hero_with_item z > i | erster Held mit dem Gegenstand, -1 = keiner (gegenstand)

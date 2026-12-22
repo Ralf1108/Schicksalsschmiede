@@ -87,7 +87,7 @@ funktion INF_yasma_umbrik_isleif(person, zustand)
       gesprächsschritt = wahl(besitzer(gegenstände.knochen_mit_rune) != -1, 16, 17)
     sonst wenn zustand = 19
       wenn (held := besitzer(gegenstände.knochen_mit_rune)) != -1
-        leere_platz held, platz_von(held, gegenstände.knochen_mit_rune), 1
+        nimm_vom_platz held, platz_von(held, gegenstände.knochen_mit_rune), 1
     sonst wenn zustand = 23
       gs_informer_flags[personen.umbrik] = 2
       gib gegenstände.empfehlungsschreiben_siebenstein
