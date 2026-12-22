@@ -108,7 +108,22 @@
 "pflicht": 0,
 "mehr": false,
 "ergebnis": "Text",
-"text": "der zuletzt eingetippte Text",
+"text": "der zuletzt eingetippte Text, immer in Großbuchstaben. Vergleichen: eingabe_text() = \"Rabe\", groß und klein zählt dabei nicht",
+"gruppe": "Text und Fragen"
+},
+{
+"name": "exakt_gleich",
+"ab": "0.9",
+"bis": "",
+"intern": false,
+"angaben": [
+"a",
+"b"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = beide Texte sind genau gleich, auch groß und klein. Sonst reicht =",
 "gruppe": "Text und Fragen"
 },
 {
@@ -491,7 +506,7 @@
 "pflicht": 0,
 "mehr": false,
 "ergebnis": "Text",
-"text": "Kürzel der gewählten Sprache, zum Beispiel DE",
+"text": "Kürzel der gewählten Sprache, zum Beispiel de",
 "gruppe": "Text und Fragen"
 },
 {
@@ -2650,7 +2665,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "",
-"text": "lässt Zeit vergehen, zum Beispiel zeit stunden(2). Siehe auch minuten() und tage()",
+"text": "lässt Zeit vergehen, zum Beispiel zeit stunden(2). Siehe auch minuten() und tage(). Die Uhr des Spiels zählt in Schritten: 1 Minute = 90, 1 Stunde = 5400, 1 Tag = 129600",
 "gruppe": "Zeit und Reise"
 },
 {
@@ -2700,7 +2715,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "",
-"text": "lässt Zeit vergehen bis zu dieser Tageszeit, zum Beispiel zeit_bis stunden(8) für 8 Uhr",
+"text": "lässt Zeit vergehen bis zu dieser Tageszeit, zum Beispiel zeit_bis stunden(8) für 8 Uhr. Die Uhr des Spiels zählt in Schritten: 1 Minute = 90, 1 Stunde = 5400, 1 Tag = 129600",
 "gruppe": "Zeit und Reise"
 },
 {
@@ -2877,7 +2892,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90",
+"text": "Dauer für zeit und zeit_bis. Die Uhr des Spiels zählt in Schritten: 1 Minute = 90, 1 Stunde = 5400, 1 Tag = 129600",
 "gruppe": "Rechnen"
 },
 {
@@ -2891,7 +2906,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90",
+"text": "Dauer für zeit und zeit_bis. Die Uhr des Spiels zählt in Schritten: 1 Minute = 90, 1 Stunde = 5400, 1 Tag = 129600",
 "gruppe": "Rechnen"
 },
 {
@@ -2905,7 +2920,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90",
+"text": "Dauer für zeit und zeit_bis. Die Uhr des Spiels zählt in Schritten: 1 Minute = 90, 1 Stunde = 5400, 1 Tag = 129600",
 "gruppe": "Rechnen"
 },
 {
@@ -15760,7 +15775,8 @@ false
 "befehl": {
 "ausgabe": "ausgabe \"Am Brunnen steht ein Händler.\"",
 "format": "ausgabe format(\"%s findet %d Dukaten.\", name(held), 5)",
-"eingabe": "wenn eingabe(\"Wie lautet das Losungswort?\", 10) >= 0\n  wenn eingabe_text() = \"SESAM\"\n    ausgabe \"Die Tür öffnet sich.\"",
+"exakt_gleich": "losung = \"Rabe\"\nwenn exakt_gleich(losung, \"Rabe\")\n  ausgabe \"Genau so, auch groß und klein.\"",
+"eingabe": "wenn eingabe(\"Wie lautet das Losungswort?\", 10) >= 0\n  wenn eingabe_text() = \"Sesam\"\n    ausgabe \"Die Tür öffnet sich.\"",
 "eingabe_text": "wenn eingabe(\"Wie lautet das Losungswort?\", 10) >= 0\n  ausgabe \"Ihr ruft: \" + eingabe_text() + \"!\"",
 "janein": "wenn janein(\"In den Keller hinabsteigen?\")\n  dungeon_betreten keller",
 "frage": "antwort = frage(\"Was tut ihr?\", \"Anklopfen\", \"Weitergehen\")\nwenn antwort = 1\n  ausgabe \"Niemand öffnet.\"",

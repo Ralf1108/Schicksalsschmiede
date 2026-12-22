@@ -176,6 +176,8 @@ const char *skript_ressource_datei(const char *name, const char *datei, const ch
 const char *skript_ressource_nr(int i, int *ordner);	/* die i-te Datei aus ressourcen.json, NULL = keine mehr */
 const char *skript_ressource_pfad(char art, int32_t nummer, const char **name);	/* art 'a' Bild, 'h' Portraet: Datei des eigenen oder NULL */
 int32_t skript_text_neu(const char *s);					/* gilt bis zum Ende des Ereignisses */
+int32_t skript_text_paar(const char *anzeige, const char *roh);	/* anzeige in Grossbuchstaben, roh wie geschrieben */
+const char *skript_text_roh(int32_t w);	/* wie geschrieben: so vergleicht = */
 char *skript_text(int32_t wert);
 /* Protokoll fuer das Log der Erweiterung: mit DSA_PROTOKOLL je Ereignis, Entscheidung, Probe, Kampf, Gegenstand und gesetztem Merker eine Zeile
    "Protokoll: datei.abt:zeile  was" nach stderr, Texte in UTF-8 */

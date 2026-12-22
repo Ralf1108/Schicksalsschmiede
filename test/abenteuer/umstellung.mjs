@@ -24,7 +24,7 @@ export async function umstellung(lade, laufzeitfehler) {
 
   const B = await starte('neu'); B.nimm(alt); B.log.length = 0; B.laden();
   gleich('umgestellte Merker', [B.wert('tor_offen'), B.wert('kupfer'), B.wert('besuche')], [70001, 622, 7]);
-  gleich('Text im Merker', B.M.UTF8ToString(B.M._spiel_text(B.M.stringToNewUTF8('losung'))), 'TOR 5!'); gleich('Kampf über den Namen', [kampfbyte(B, 1), kampfbyte(B, 2)], [0, 77]);
+  gleich('Text im Merker', B.M.UTF8ToString(B.M._spiel_text(B.M.stringToNewUTF8('losung'))), 'Tor 5!'); gleich('Kampf über den Namen', [kampfbyte(B, 1), kampfbyte(B, 2)], [0, 77]);
   gleich('Feld ist jetzt Wand, also zum Eingang', B.wo(), [2, 6, 6]); gleich('neue Karte mit altem Zustand', [B.feld(2, 3), B.feld(2, 1), B.feld(1, 5), B.feld(10, 4)], [0, 2, 15, 0]);
   B.geh(S); gleich('Rückweg aus dem alten Stand', [B.wo(), B.wert('ort')], [0, 6, 3, 2]); B.geh(S, S); gleich('einmal gilt weiter', [B.wo(), B.wert('besuche')], [0, 6, 5, 7]);
   B.speichern(); const neu = B.stand(); B.laden(); gleich('nicht noch einmal umgestellt', [B.wert('tor_offen'), B.wo()], [70001, 0, 6, 5]);

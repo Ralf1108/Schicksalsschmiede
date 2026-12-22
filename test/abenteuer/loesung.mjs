@@ -5,7 +5,6 @@
 import fs from 'node:fs'; import path from 'node:path';
 const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135, RICHTUNG = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const CP437 = b => [...b].map(c => ({ 0x84: 'ä', 0x94: 'ö', 0x81: 'ü', 0x8e: 'Ä', 0x99: 'Ö', 0x9a: 'Ü', 0xe1: 'ß' })[c] ?? String.fromCharCode(c)).join('');   // die Umlaute des Spiels
-const gross = s => s.replace(/[a-zäöü]/g, c => c.toUpperCase());   // das Spiel hält Texte in Großbuchstaben
 const HANDLUNG = ['übernimm', 'geh', 'ebene', 'truhe', 'stadt', 'hinein', 'warte', 'benutze', 'antworte', 'proben', 'kampf'], PRUEFUNG = ['erwarte', 'prüfe'], PROBEN = { gelingen: 1, misslingen: -1, würfeln: 0 }, KAMPF = { gewonnen: 0, verloren: 1, geflohen: 2, ausspielen: -1 };
 
 const skriptDateien = o => ['start.abt', ...(fs.existsSync(`${o}/skripte`) ? fs.readdirSync(`${o}/skripte`).filter(f => f.endsWith('.abt')).sort().map(f => 'skripte/' + f) : [])].filter(f => fs.existsSync(`${o}/${f}`));   // start.abt oben, alle weiteren in skripte/
@@ -178,7 +177,7 @@ async function ein_weg(lade, name, SCHRITTE, sonst, laufzeitfehler, ordner, ende
       if (s.truhe) { const [, x, y] = wo(), [tx, ty] = lage(s.truhe, 'truhe', true).slice(-2); drehe(RICHTUNG.findIndex(([a, b]) => x + a === tx && y + b === ty)); M._spiel_tun(0, 0); M._spiel_tun(0, SYMBOL7); }
       const neu = log.slice(ab).join('\n');
       if (s.erwarte && !s.erwarte.split('|').some(t => neu.includes(t))) throw new Error(`Text fehlt: ${s.erwarte}\n  gelesen: ${neu}`);
-      for (const [m, w] of Object.entries(s['prüfe'] ?? {})) { const ist = typeof w === 'string' ? merkertext(m) : wert(m); if (ist !== w && !(typeof w === 'string' && typeof ist === 'string' && gross(ist) === gross(w))) throw new Error(`${m} ist ${JSON.stringify(ist)} statt ${JSON.stringify(w)}`); }
+      for (const [m, w] of Object.entries(s['prüfe'] ?? {})) { const ist = typeof w === 'string' ? merkertext(m) : wert(m); if (ist !== w) throw new Error(`${m} ist ${JSON.stringify(ist)} statt ${JSON.stringify(w)}`); }
       if (!M._spiel_ende()) speichern_laden();
     } catch (e) { fehler++; console.log(`${ende ? 'Lösung' : `Test ${name}`}, Schritt ${i + 1} ${t}\n  ${e instanceof WebAssembly.RuntimeError || !e.message ? e.abbruch ? 'Das Spiel kommt nicht weiter, vermutlich eine Endlosschleife' : e.stack ?? e : e.message}\n  Ort ${wo()} Blick ${wert('blick')}`); break; }
   }

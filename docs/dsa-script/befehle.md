@@ -11,7 +11,8 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `entfällt(name)` |  | nur in umstellung: diesen Namen aus der alten Version braucht das Abenteuer nicht mehr, die Prüfung meldet seinen Verlust nicht |
 | `alter_wert(name [, platz])` | Zahl | nur in umstellung: Wert eines Merkers im alten Spielstand, auch wenn es ihn nicht mehr gibt, sonst 0 |
 | `format(vorlage, werte ...)` | Text | setzt Werte der Reihe nach in %s und %d ein |
-| `eingabe_text()` | Text | der zuletzt eingetippte Text |
+| `eingabe_text()` | Text | der zuletzt eingetippte Text, immer in Großbuchstaben. Vergleichen: eingabe_text() = "Rabe", groß und klein zählt dabei nicht |
+| `exakt_gleich(a, b)` | Zahl | 1 = beide Texte sind genau gleich, auch groß und klein. Sonst reicht = |
 | `ausgabe(text)` |  | zeigt einen Text im Fenster und wartet auf eine Taste |
 | `janein(frage)` | Zahl | Frage mit Ja und Nein, 1 = ja |
 | `eingabe(frage, stellen)` | Zahl | der Spieler tippt eine Zahl oder einen Text mit höchstens so vielen Stellen. Den Text liefert danach eingabe_text(), -1 = abgebrochen |
@@ -23,7 +24,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `dialog_kurz(gesicht, text)` |  | ein Satz mit Porträt ohne Antworten |
 | `fürwort(geschlecht, fall)` | Text | ER, SIE, IHN ... |
 | `sprache(sprache)` |  | wählt die Sprache der Texte aus texte_<sprache>.json, zum Beispiel "en". Was dort fehlt, bleibt deutsch |
-| `sprache_jetzt()` | Text | Kürzel der gewählten Sprache, zum Beispiel DE |
+| `sprache_jetzt()` | Text | Kürzel der gewählten Sprache, zum Beispiel de |
 | `gesicht_von(held)` |  | nimmt das Porträt eines Helden für den nächsten Dialog |
 
 ## Bild und Ton
@@ -135,11 +136,11 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
-| `zeit(dauer)` |  | lässt Zeit vergehen, zum Beispiel zeit stunden(2). Siehe auch minuten() und tage() |
+| `zeit(dauer)` |  | lässt Zeit vergehen, zum Beispiel zeit stunden(2). Siehe auch minuten() und tage(). Die Uhr des Spiels zählt in Schritten: 1 Minute = 90, 1 Stunde = 5400, 1 Tag = 129600 |
 | `stunde()` | Zahl | jetzige Stunde, 0 bis 23 |
 | `heute()` | Zahl | fortlaufende Nummer des Tages. Für Fristen: beim Auftrag in einem Merker festhalten und später abziehen |
 | `umkehren()` |  | auf einem Weg: die Gruppe geht zurück, woher sie kam |
-| `zeit_bis(uhrzeit)` |  | lässt Zeit vergehen bis zu dieser Tageszeit, zum Beispiel zeit_bis stunden(8) für 8 Uhr |
+| `zeit_bis(uhrzeit)` |  | lässt Zeit vergehen bis zu dieser Tageszeit, zum Beispiel zeit_bis stunden(8) für 8 Uhr. Die Uhr des Spiels zählt in Schritten: 1 Minute = 90, 1 Stunde = 5400, 1 Tag = 129600 |
 | `jahreszeit()` | Zahl | jahreszeiten.* |
 
 ## Ende
@@ -153,9 +154,9 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
 | `betrag(zahl)` | Zahl | ohne Vorzeichen |
-| `stunden(zahl)` | Zahl | Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90 |
-| `minuten(zahl)` | Zahl | Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90 |
-| `tage(zahl)` | Zahl | Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90 |
+| `stunden(zahl)` | Zahl | Dauer für zeit und zeit_bis. Die Uhr des Spiels zählt in Schritten: 1 Minute = 90, 1 Stunde = 5400, 1 Tag = 129600 |
+| `minuten(zahl)` | Zahl | Dauer für zeit und zeit_bis. Die Uhr des Spiels zählt in Schritten: 1 Minute = 90, 1 Stunde = 5400, 1 Tag = 129600 |
+| `tage(zahl)` | Zahl | Dauer für zeit und zeit_bis. Die Uhr des Spiels zählt in Schritten: 1 Minute = 90, 1 Stunde = 5400, 1 Tag = 129600 |
 | `dukaten(zahl)` | Zahl | Geld in Hellern: 1 Dukat = 10 Silber = 100 Heller |
 | `silber(zahl)` | Zahl | Geld in Hellern: 1 Silber = 10 Heller |
 | `feld(ebene, x, y [, blick])` | Zahl | Feldnummer im Dungeon |

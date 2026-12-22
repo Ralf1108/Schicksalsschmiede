@@ -142,26 +142,50 @@ static int streu_suche(const char *name, int art, int alle)	/* art: 0 = Merker, 
 static char *kopie(const char *s, int n) { char *p = malloc((size_t)n + 1); memcpy(p, s, (size_t)n); p[n] = 0; return p; }
 
 /* ==================== Texte zur Laufzeit ==================== */
-static char arena[65536]; static int arena_n;		/* Texte eines Ereignisses */
+static int gross(int c) { return c == 0x84 ? 0x8e : c == 0x94 ? 0x99 : c == 0x81 ? 0x9a : c < 0x80 ? toupper(c) : c; }
+/* Jeder Text liegt doppelt da, gleich hintereinander: erst in Grossbuchstaben, so zeigt ihn das Spiel, dann wie geschrieben, so vergleicht ihn das Skript.
+   In die Schrift des Spiels: Grossbuchstaben, ss, Platzhalter wie %s bleiben */
+static int grosser_text(const char *v, char *s, int platz)
+{
+	int n = 0;
+	while (*v && n + 14 < platz) {
+		const unsigned char c = (unsigned char)*v++;
+		if (c == '%') { s[n++] = '%'; while (*v && strchr("-0123456789.l", *v) && n + 4 < platz) s[n++] = *v++; if (*v) s[n++] = *v++; }
+		else if (c == 0xe1) { s[n++] = 'S'; s[n++] = 'S'; }
+		else s[n++] = (char)gross(c);
+	}
+	s[n] = 0; return n;
+}
+static char *paar(const char *anzeige, const char *roh)
+{
+	const size_t a = strlen(anzeige) + 1, b = strlen(roh) + 1; char *const p = malloc(a + b); if (!p) abort();
+	memcpy(p, anzeige, a); memcpy(p + a, roh, b); return p;
+}
+const char *skript_text_roh(int32_t w) { const char *const t = skript_text(w); return t + strlen(t) + 1; }
+static char arena[131072]; static int arena_n;		/* Texte eines Ereignisses */
 #define ARENA (SKRIPT_TEXT + 0x10000000)
 /* Texte, die ein Merker oder eine Variable behaelt. Jeder steht einmal hier und bleibt bis zum Ende des Programms */
 #define DAUER (SKRIPT_TEXT + 0x20000000)
 static char **dauertexte; static int dauer_n;
 static int32_t dauertext(const char *t)
 {
-	int i; for (i = 0; i < dauer_n; i++) if (!strcmp(dauertexte[i], t)) return DAUER + i;
-	dauertexte = groesser(dauertexte, dauer_n, sizeof(*dauertexte)); dauertexte[dauer_n] = kopie(t, (int)strlen(t)); return DAUER + dauer_n++;
+	static char g[8300]; int i; for (i = 0; i < dauer_n; i++) if (!strcmp(skript_text_roh(DAUER + i), t)) return DAUER + i;
+	grosser_text(t, g, sizeof(g));
+	dauertexte = groesser(dauertexte, dauer_n, sizeof(*dauertexte)); dauertexte[dauer_n] = paar(g, t); return DAUER + dauer_n++;
 }
 static int ist_text(int32_t w) { return w >= DAUER ? w < DAUER + dauer_n : w >= ARENA ? w < ARENA + arena_n : w >= SKRIPT_TEXT && w < SKRIPT_TEXT + text_n; }
 /* a + b, wenn eins davon ein Text ist: eine Zahl wird zu Ziffern */
 static int32_t aneinander(int32_t a, int32_t b)
 {
-	char z[4096]; int n = ist_text(a) ? snprintf(z, sizeof(z), "%s", skript_text(a)) : snprintf(z, sizeof(z), "%d", (int)a);
-	if (n < (int)sizeof(z)) n += ist_text(b) ? snprintf(z + n, sizeof(z) - (size_t)n, "%s", skript_text(b)) : snprintf(z + n, sizeof(z) - (size_t)n, "%d", (int)b);
-	if (n >= (int)sizeof(z)) { skript_abbruch("der Text ist zu lang, höchstens 4095 Zeichen"); return SKRIPT_TEXT; }
-	return skript_text_neu(z);
+	static char z[2][4096]; int r;
+	for (r = 0; r < 2; r++) {
+		char *const s = z[r]; const int l = (int)sizeof(z[0]); int n = ist_text(a) ? snprintf(s, (size_t)l, "%s", r ? skript_text_roh(a) : skript_text(a)) : snprintf(s, (size_t)l, "%d", (int)a);
+		if (n < l) n += ist_text(b) ? snprintf(s + n, (size_t)(l - n), "%s", r ? skript_text_roh(b) : skript_text(b)) : snprintf(s + n, (size_t)(l - n), "%d", (int)b);
+		if (n >= l) { skript_abbruch("der Text ist zu lang, höchstens 4095 Zeichen"); return SKRIPT_TEXT; }
+	}
+	return skript_text_paar(z[0], z[1]);
 }
-static int gleiche(int32_t a, int32_t b) { return a == b || (a >= SKRIPT_TEXT && b >= SKRIPT_TEXT && ist_text(a) && ist_text(b) && !strcmp(skript_text(a), skript_text(b))); }
+static int gleiche(int32_t a, int32_t b) { return a == b || (a >= SKRIPT_TEXT && b >= SKRIPT_TEXT && ist_text(a) && ist_text(b) && !strcmp(skript_text(a), skript_text(b))); }	/* wie =: ohne gross und klein */
 
 /* ==================== Uebersetzer ==================== */
 enum { T_ENDE, T_ZEILE, T_EIN, T_AUS, T_NAME, T_ZAHL, T_TEXT, T_WUERFEL, T_ZEICHEN };
@@ -263,7 +287,6 @@ int skript_fester_name(const char *name, int32_t *wert)
 	int i; for (i = 0; i < skript_namen_anzahl; i++) if (!strcmp(skript_namen[i].name, name)) { *wert = skript_namen[i].wert; return 1; }
 	return 0;
 }
-static int gross(int c) { return c == 0x84 ? 0x8e : c == 0x94 ? 0x99 : c == 0x81 ? 0x9a : c < 0x80 ? toupper(c) : c; }
 int skript_schrift(const char *utf8, char *ziel, int platz)
 {
 	int n = 0;
@@ -470,7 +493,7 @@ static void unbekannt(const char *n)
 	static const char *const statt[][2] = { { "if", "Schreib wenn" }, { "else", "Schreib sonst" }, { "elif", "Schreib sonst wenn" }, { "elseif", "Schreib sonst wenn" }, { "sonstwenn", "Schreib sonst wenn, mit Leerzeichen" }, { "while", "Schreib solange" }, { "for", "Schreib für, zum Beispiel für i von 1 bis 3" },
 		{ "return", "Schreib zurück" }, { "break", "Schreib abbruch" }, { "continue", "Schreib weiter" }, { "not", "Schreib nicht" }, { "and", "Schreib und" }, { "or", "Schreib oder" }, { "true", "Schreib wahr" }, { "ja", "Schreib wahr" }, { "false", "Schreib falsch" }, { "nein", "Schreib falsch" }, { "print", "Schreib ausgabe" },
 		{ "endif", "Ein Block endet, wo die Einrückung endet" }, { "end", "Ein Block endet, wo die Einrückung endet" }, { "ende", "Ein Block endet, wo die Einrückung endet" }, { "let", "Eigene Werte entstehen ohne Wort davor: x = 5" }, { "var", "Eigene Werte entstehen ohne Wort davor: x = 5" },
-		{ "gleich", "Texte vergleicht man mit =, zum Beispiel wenn eingabe_text() = \"RABE\"" }, { "verbinde", "Texte verbindet man mit +, zum Beispiel \"Hallo \" + name(held)" },
+		{ "gleich", "Texte vergleicht man mit =, zum Beispiel wenn eingabe_text() = \"Rabe\". Soll auch groß und klein stimmen: exakt_gleich(a, b)" }, { "verbinde", "Texte verbindet man mit +, zum Beispiel \"Hallo \" + name(held)" },
 		{ "nimm", "Einen Gegenstand nimmt nimm_held(held, gegenstände.seil), der ganzen Gruppe nimm_gruppe(gegenstände.seil). Einen Platz im Gepäck räumt nimm_platz(held, platz, anzahl)" }, { NULL } };
 	int i; const char *a;
 	for (i = 0; statt[i][0]; i++) if (!strcmp(n, statt[i][0])) fehler("%s gibt es nicht. %s", n, statt[i][1]);
@@ -508,19 +531,23 @@ static int block_eintrag = -1;	/* und sein Eintrag, fuer ohne_weg */
 static const char *const textdatei[] = { "texte_de.json", "namen.json" }, *const textvorsatz[] = { "texte.", "namen." };
 static char *textordner[16]; static int textordner_n; static char sprache[8] = "de";
 static int text_modus, text_ordner;	/* 0 = anlegen (de), 1 = ersetzen, 2 = nur pruefen */
+static char text_roh[8192];	/* derselbe Text, wie geschrieben */
 static const char *text_wandeln(const char *u, char *s, int platz)	/* UTF-8 in die Schrift des Spiels, wie fester_text. NULL = gut */
 {
-	static char f[120]; int n = 0;
+	static char f[120]; int n = 0, r = 0;
 	while (*u) {
 		const char *const v = u; int c;
 		if (*u == '\r') { c = '@'; u++; }	/* \n im JSON: Zeilenwechsel im Textfenster */
 		else if ((c = suche437(&u)) < 0) { snprintf(f, sizeof(f), "dieses Zeichen kennt das Spiel nicht: %.4s", v); return f; }
 		if (n + 8 > platz) return "Text ist zu lang";
-		if (c == '%') { s[n++] = '%'; while (*u && strchr("-0123456789.l", *u)) s[n++] = *u++; if (*u) s[n++] = *u++; }
+		if (r + 8 > (int)sizeof(text_roh)) return "Text ist zu lang";
+		if (c == '%') { s[n++] = text_roh[r++] = '%'; while (*u && strchr("-0123456789.l", *u)) s[n++] = text_roh[r++] = *u++; if (*u) s[n++] = text_roh[r++] = *u++; continue; }
+		text_roh[r++] = (char)c;
+		if (0) { }
 		else if (c == 0xe1) { s[n++] = 'S'; s[n++] = 'S'; }
 		else s[n++] = (char)gross(c);
 	}
-	s[n] = 0; if (n > 420) { snprintf(f, sizeof(f), "Text passt in kein Fenster: %d Zeichen, höchstens 420", n); return f; }
+	s[n] = text_roh[r] = 0; if (n > 420) { snprintf(f, sizeof(f), "Text passt in kein Fenster: %d Zeichen, höchstens 420", n); return f; }
 	return NULL;
 }
 static int textname_suche(const char *name, int ordner, int art)	/* -1 = keiner. ordner -1 = jeder, der zuletzt geladene zuerst */
@@ -537,13 +564,13 @@ const char *skript_textname(const char *name, const char *utf8, int zeile)
 	if (text_modus == 0) {
 		if (i >= 0) { snprintf(f, sizeof(f), "%s steht schon in Zeile %d", name, textnamen[i].zeile); return f; }
 		textnamen = groesser(textnamen, textname_n, sizeof(*textnamen)); texte = groesser(texte, text_n, sizeof(*texte));
-		texte[text_n] = kopie(s, (int)strlen(s)); i = textname_n++;
+		texte[text_n] = paar(s, text_roh); i = textname_n++;
 		snprintf(textnamen[i].name, sizeof(textnamen[0].name), "%s", name); ohne_umlaute(textnamen[i].name); textnamen[i].text = SKRIPT_TEXT + text_n++; textnamen[i].grund = texte[textnamen[i].text - SKRIPT_TEXT];
 		textnamen[i].roh = textnamen[i].roh_grund = kopie(utf8, (int)strlen(utf8)); textnamen[i].art = text_art;
 		textnamen[i].ordner = text_ordner; textnamen[i].zeile = zeile; textnamen[i].benutzt = 0; return NULL;
 	}
 	if (i < 0) { snprintf(f, sizeof(f), "%s gibt es in texte_de.json nicht. Dort stehen alle Texte, die anderen Sprachen übersetzen sie", name); return f; }
-	if (text_modus == 1) { texte[textnamen[i].text - SKRIPT_TEXT] = kopie(s, (int)strlen(s)); textnamen[i].roh = kopie(utf8, (int)strlen(utf8)); }
+	if (text_modus == 1) { texte[textnamen[i].text - SKRIPT_TEXT] = paar(s, text_roh); textnamen[i].roh = kopie(utf8, (int)strlen(utf8)); }
 	textnamen[i].uebersetzt = 1; return NULL;
 }
 static int ist_textdatei(const char *n, char *spr)	/* texte_xx.json, ausser texte_de.json */
@@ -613,21 +640,15 @@ const char *skript_sprache_jetzt(void) { return sprache; }
 /* Die Schrift des Spiels hat nur Grossbuchstaben. %s, %d usw. bleiben stehen. */
 static int fester_text(const char *v)
 {
-	static char s[2 * sizeof(tok_text)]; int n = 0;
-	while (*v) {
-		const unsigned char c = (unsigned char)*v++;
-		if (c == '%') { s[n++] = '%'; while (*v && strchr("-0123456789.l", *v)) s[n++] = *v++; if (*v) s[n++] = *v++; }
-		else if (c == 0xe1) { s[n++] = 'S'; s[n++] = 'S'; }
-		else s[n++] = (char)gross(c);
-	}
-	s[n] = 0; if (n > 420) fehler("Text passt in kein Fenster: %d Zeichen, höchstens 420", n);
-	texte = groesser(texte, text_n, sizeof(*texte)); texte[text_n] = kopie(s, n); return SKRIPT_TEXT + text_n++;
+	static char s[2 * sizeof(tok_text) + 16]; const int n = grosser_text(v, s, sizeof(s));
+	if (n > 420) fehler("Text passt in kein Fenster: %d Zeichen, höchstens 420", n);
+	texte = groesser(texte, text_n, sizeof(*texte)); texte[text_n] = paar(s, v); return SKRIPT_TEXT + text_n++;
 }
 /* Ein Text direkt im Skript, obwohl das Abenteuer texte_de.json oder namen.json hat? Nicht bei Namen von Dateien und Sprachen, nicht bei leeren */
 static void text_im_skript(int name)
 {
 	const char *p;
-	if (!texte_da || im_vergleich || block_art == EV_ort_bilder || block_art == EV_dungeon_bilder) return;
+	if (!texte_da || im_vergleich || (im_befehl && !strcmp(im_befehl, "exakt_gleich")) || block_art == EV_ort_bilder || block_art == EV_dungeon_bilder) return;
 	if (im_befehl && (!strcmp(im_befehl, "sprache") || !strcmp(im_befehl, "entfaellt") || !strcmp(im_befehl, "alter_wert"))) return;	/* zeigt das Spiel nicht */
 	for (p = tok_text; *p && !isalpha((unsigned char)*p) && (unsigned char)*p < 0x80; p++) { }
 	if (!*p) return;
@@ -662,7 +683,7 @@ static struct { int ende; const char *befehl; char art; int antworten; } nackt;	
 static void nackt_merken(const struct skript_befehl *b, int n)
 {
 	static const struct { const char *name; char art; } t[] = { { "kampf", 'k' }, { "talentprobe", 'p' }, { "eigenschaftsprobe", 'p' }, { "zauberprobe", 'p' }, { "platz_von", 'l' },
-		{ "frage", 'f' }, { "dialog", 'f' }, { "eingabe", 'e' }, { "frage_pflicht", 'i' }, { "dialog_pflicht", 'i' }, { NULL } }; int i;
+		{ "frage", 'f' }, { "dialog", 'f' }, { "eingabe", 'e' }, { "eingabe_text", 'g' }, { "name", 'g' }, { "frage_pflicht", 'i' }, { "dialog_pflicht", 'i' }, { NULL } }; int i;
 	nackt.ende = 0;
 	for (i = 0; t[i].name; i++) if (!strcmp(t[i].name, b->name)) nackt.art = t[i].art, nackt.ende = code_n;
 	if (b->ergebnis == 'h' || b->ergebnis == 'i') nackt.art = 'h', nackt.ende = code_n;
@@ -671,7 +692,7 @@ static void nackt_merken(const struct skript_befehl *b, int n)
 static void kein_nackter_wert(void)
 {
 	const char *const b = nackt.befehl;
-	if (typ == 't') fehler("ein Text allein ist keine Bedingung. Vergleiche ihn, zum Beispiel wenn eingabe_text() = \"RABE\"");
+	if (typ == 't') fehler("ein Text allein ist keine Bedingung. Vergleiche ihn, zum Beispiel wenn eingabe_text() = \"Rabe\"");
 	if (!nackt.ende || nackt.ende != code_n) return;
 	switch (nackt.art) {
 		case 'k': fehler(KAMPF_HINWEIS);
@@ -808,7 +829,7 @@ static int dungeon_hier;	/* der Dungeon, in dessen Block der Uebersetzer steht, 
 static struct skript_aufruf gelesen;	/* feste Angaben des letzten parameter() */
 static int parameter(const char *muster, const char *arten, int klammer, const char *name)
 {
-	int n = 0, freiwillig = 0; struct skript_aufruf a; memset(&a, 0, sizeof(a)); a.q = hier(); a.dungeon = dungeon_hier;
+	int n = 0, freiwillig = 0, exakt = 0; struct skript_aufruf a; memset(&a, 0, sizeof(a)); a.q = hier(); a.dungeon = dungeon_hier;
 	const int vergleich_alt = im_vergleich; im_vergleich = 0;
 	if (!(klammer ? ist(")") : tok == T_ZEILE || tok == T_ENDE)) do {
 		if (muster && *muster == '?') { freiwillig = 1; muster++; }
@@ -821,6 +842,10 @@ static int parameter(const char *muster, const char *arten, int klammer, const c
 		} else {
 			const int ab = code_n; int32_t w; const char vorher = angabe_art; name_gelesen = NULL; zahl_gelesen = 0;
 			angabe_art = muster && n < (int)strlen(arten) ? arten[n] : 0; ausdruck(); angabe_art = vorher;
+			if (!strcmp(name, "exakt_gleich")) {	/* eine Seite nur Grossbuchstaben, die andere fest mit kleinen: nie gleich */
+				if (nackt.ende && nackt.ende == code_n && nackt.art == 'g') exakt |= 1; else if (konstante(ab, &w) && w >= SKRIPT_TEXT && strcmp(skript_text(w), skript_text_roh(w))) exakt |= 2;
+				if (exakt == 3) fehler("exakt_gleich: was der Spieler eintippt und Namen von Helden stehen immer in Großbuchstaben, das ist hier nie gleich. Schreib = statt exakt_gleich");
+			}
 			const char mu = !muster || (n && !strcmp(name, "format")) ? 0 : *muster == '*' ? muster[-1] : *muster;
 			if (konstante(ab, &w)) {
 				char z[200];
@@ -1649,7 +1674,7 @@ static void vereinbarungen(void)
 				zeilenende(); continue;
 			}
 			lies();
-			if (tok == T_TEXT) { variable_neu(n, 4, 1, 1, 1); text_im_skript(0); { const int t = fester_text(tok_text); *(int32_t *)eigene[eigen_n - 1].p = dauertext(texte[t - SKRIPT_TEXT]); } lies(); zeilenende(); continue; }
+			if (tok == T_TEXT) { variable_neu(n, 4, 1, 1, 1); text_im_skript(0); { const int t = fester_text(tok_text); *(int32_t *)eigene[eigen_n - 1].p = dauertext(skript_text_roh(t)); } lies(); zeilenende(); continue; }
 			if (tok == T_ZAHL || ist("-")) { int32_t v; einzahl(n, &v); variable_neu(n, 4, 1, 1, 1); *(int32_t *)eigene[eigen_n - 1].p = v; zeilenende(); continue; }
 			if (tok != T_NAME || (m = streu_suche(tok_text, 0, 0)) < 0) unbekannt(tok_text);
 			alias_neu(n, m); lies(); zeilenende();
@@ -1764,7 +1789,7 @@ void skript_anfangswerte(void) { int i; for (i = 0; i < eigen_n; i++) memcpy(eig
 /* Platz, den skript_sichern() hoechstens braucht. Eine feste Grenze gibt es nicht mehr: Der Spielstand nimmt Dateien ueber 64 KB auf */
 static int text_platz(int i)	/* Texte in diesem Merker: im Spielstand $ und je Zeichen zwei Ziffern */
 {
-	int k, n = 0; if (eigene[i].groesse == 4) for (k = 0; k < eigene[i].anzahl; k++) { const int32_t w = ((const int32_t *)eigene[i].p)[k]; if (w >= SKRIPT_TEXT && ist_text(w)) n += 2 * (int)strlen(skript_text(w)) + 1; }
+	int k, n = 0; if (eigene[i].groesse == 4) for (k = 0; k < eigene[i].anzahl; k++) { const int32_t w = ((const int32_t *)eigene[i].p)[k]; if (w >= SKRIPT_TEXT && ist_text(w)) n += 2 * (int)strlen(skript_text_roh(w)) + 1; }
 	return n;
 }
 static int32_t text_aus_stand(const char *p, char **e)	/* p steht auf $ */
@@ -1784,7 +1809,7 @@ int skript_sichern(char *z, int platz)
 	for (i = 0; i < eigen_n; i++) if (eigen_zusatz[i].sichern && n + (int)strlen(eigene[i].name) + 2 + 12 * eigene[i].anzahl + text_platz(i) < platz) {
 		n += sprintf(z + n, "%s", eigene[i].name);
 		for (k = 0; k < eigene[i].anzahl; k++) if (eigene[i].groesse == 4 && ((const int32_t *)eigene[i].p)[k] >= SKRIPT_TEXT && ist_text(((const int32_t *)eigene[i].p)[k])) {
-			const char *t = skript_text(((const int32_t *)eigene[i].p)[k]); n += sprintf(z + n, " $"); for (; *t; t++) n += sprintf(z + n, "%02x", (unsigned char)*t);
+			const char *t = skript_text_roh(((const int32_t *)eigene[i].p)[k]); n += sprintf(z + n, " $"); for (; *t; t++) n += sprintf(z + n, "%02x", (unsigned char)*t);
 		} else n += sprintf(z + n, " %d", eigene[i].groesse == 1 ? ((const uint8_t *)eigene[i].p)[k] : eigene[i].groesse == 2 ? ((const uint16_t *)eigene[i].p)[k] : (int)((const int32_t *)eigene[i].p)[k]);
 		z[n++] = '\n'; z[n] = 0;
 	}
@@ -2113,25 +2138,27 @@ static void arena_aufraeumen(void)	/* behaelt nur Texte, die noch auf dem Stapel
 {
 	static char neu[sizeof(arena)]; int n = 0, i, k;
 	for (i = 0; i < sp; i++) if (stapel[i] >= ARENA && stapel[i] < ARENA + arena_n) {
-		const char *t = arena + (stapel[i] - ARENA); const int l = (int)strlen(t) + 1;
+		const char *t = arena + (stapel[i] - ARENA); const int l = (int)(strlen(t) + strlen(skript_text_roh(stapel[i]))) + 2;
 		for (k = 0; k < n; k += (int)strlen(neu + k) + 1) if (!strcmp(neu + k, t)) break;
 		if (k >= n) { if (n + l > (int)sizeof(neu)) break; k = n; memcpy(neu + n, t, (size_t)l); n += l; }
 		stapel[i] = ARENA + k;
 	}
 	memcpy(arena, neu, (size_t)n); arena_n = n;
 }
-int32_t skript_text_neu(const char *s)
+int32_t skript_text_neu(const char *s) { return skript_text_paar(s, s); }	/* Texte des Spiels, schon in Grossbuchstaben */
+int32_t skript_text_paar(const char *s, const char *roh)
 {
-	if (arena_n + (int)strlen(s) + 1 > (int)sizeof(arena) && ereignis_tiefe == 1) arena_aufraeumen();
+	const int ls = (int)strlen(s) + 1, l = ls + (int)strlen(roh) + 1;
+	if (arena_n + l > (int)sizeof(arena) && ereignis_tiefe == 1) arena_aufraeumen();
 	{
-	const int l = (int)strlen(s) + 1, p = arena_n;
+	const int p = arena_n;
 	if (p + l > (int)sizeof(arena)) { skript_abbruch("zu viel Text in einem Ereignis"); return SKRIPT_TEXT; }
-	memcpy(arena + p, s, (size_t)l); arena_n += l; return ARENA + p;
+	memcpy(arena + p, s, (size_t)ls); memcpy(arena + p + ls, roh, (size_t)(l - ls)); arena_n += l; return ARENA + p;
 	}
 }
 char *skript_text(int32_t w)
 {
-	static char leer[1];
+	static char leer[2];
 	if (w >= DAUER && w < DAUER + dauer_n) return dauertexte[w - DAUER];
 	if (w >= ARENA && w < ARENA + arena_n) return arena + (w - ARENA);
 	if (w >= SKRIPT_TEXT && w < SKRIPT_TEXT + text_n) return texte[w - SKRIPT_TEXT];
@@ -2179,7 +2206,7 @@ static void merker_setze(int m, int32_t i, int32_t w)
 	if (k->setze) { k->setze(i / k->zweite, i % k->zweite, w); return; }
 	if (w >= SKRIPT_TEXT && ist_text(w)) {
 		if (m < merker_n || eigen_zusatz[m - merker_n].sichern == 2) { char t[200]; snprintf(t, sizeof(t), "%s nimmt nur Zahlen, keinen Text", k->name); skript_abbruch(t); return; }
-		if (w >= ARENA || eigen_zusatz[m - merker_n].sichern) w = dauertext(skript_text(w));	/* der Textspeicher des Ereignisses ist danach leer */
+		if (w >= ARENA || eigen_zusatz[m - merker_n].sichern) w = dauertext(skript_text_roh(w));	/* der Textspeicher des Ereignisses ist danach leer */
 	}
 	if (k->groesse == 1) *p = (uint8_t)w; else if (k->groesse == 2) { const uint16_t v = (uint16_t)w; memcpy(p, &v, 2); } else memcpy(p, &w, 4);
 }
@@ -2188,7 +2215,7 @@ static void merker_protokoll(int m, int32_t i, int32_t w)	/* nur eigene merker, 
 {
 	const struct skript_merker *k; char t[200];
 	if (!skript_protokoll_an() || m < merker_n || m - merker_n >= eigen_n || eigen_zusatz[m - merker_n].sichern != 1) return;
-	k = skript_merker(m); if (i < 0 || i >= k->anzahl || gleiche(merker_lies(m, i), w)) return;
+	k = skript_merker(m); if (i < 0 || i >= k->anzahl || (gleiche(merker_lies(m, i), w) && (w < SKRIPT_TEXT || !ist_text(w) || !strcmp(skript_text_roh(merker_lies(m, i)), skript_text_roh(w))))) return;
 	if (w >= SKRIPT_TEXT) { skript_protokoll_text(t, sizeof(t), skript_text(w)); skript_protokoll(dateien[laufdatei], laufzeile, k->anzahl > 1 ? "merker %s[%d] = „%s“" : "merker %s = „%s“", k->name, (int)i, t); }
 	else if (k->anzahl > 1) skript_protokoll(dateien[laufdatei], laufzeile, "merker %s[%d] = %d", k->name, (int)i, (int)w);
 	else skript_protokoll(dateien[laufdatei], laufzeile, "merker %s = %d", k->name, (int)w);

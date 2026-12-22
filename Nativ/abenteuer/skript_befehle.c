@@ -47,7 +47,7 @@ B(eingabe_text) { return skript_text_neu(g_text_input_buf); }
 B(gespraechstitel) { return skript_text_neu(g_dialog_title ? g_dialog_title : ""); }
 B(gespraechstitel_setze) { static char t[80]; snprintf(t, sizeof(t), "%s", TXT(0)); g_dialog_title = t; return 0; }
 B(sprache) { char s[8]; const char *t = TXT(0); int i; for (i = 0; t[i] && i < 7; i++) s[i] = (char)(t[i] >= 'A' && t[i] <= 'Z' ? t[i] + 32 : t[i]); s[i] = 0; skript_sprache(s); return 0; }
-B(sprache_jetzt) { char s[8]; const char *t = skript_sprache_jetzt(); int i; for (i = 0; t[i] && i < 7; i++) s[i] = (char)(t[i] >= 'a' && t[i] <= 'z' ? t[i] - 32 : t[i]); s[i] = 0; return skript_text_neu(s); }	/* gross wie jeder Text im Skript */
+B(sprache_jetzt) { char s[8]; const char *t = skript_sprache_jetzt(); int i; for (i = 0; t[i] && i < 7; i++) s[i] = (char)(t[i] >= 'a' && t[i] <= 'z' ? t[i] - 32 : t[i]); s[i] = 0; return skript_text_paar(s, t); }	/* gross wie jeder Text im Skript */
 B(gesicht_von) { memcpy(g_dtp2, get_hero(w[0])->pic, 0x400); return 0; }
 B(ohne_anfang) { const char *t = TXT(0), *a = TXT(1); const size_t l = strlen(a); return strncmp(t, a, l) ? w[0] : skript_text_neu(t + l); }
 B(schatzkarte) { g_abenteuer.schatzkarte(); return 0; }
@@ -57,9 +57,12 @@ B(gegenstandsname) { return skript_text_neu(w[0] >= 0 && w[0] < 254 ? GUI_name_i
 static char puffer[4096];
 B(entfaellt) { if (!skript_in_umstellung()) skript_abbruch("entfällt gibt es nur in umstellung"); return 0; }	/* wirkt nur in der Pruefung: abenteuer/versionen.mjs */
 B(alter_wert) { return skript_alter_wert(TXT(0), n > 1 ? w[1] : 0); }
+B(exakt_gleich) { (void)n; return !strcmp(skript_text_roh(w[0]), skript_text_roh(w[1])); }	/* wie geschrieben, = achtet nicht auf gross und klein */
 B(format)	/* nur %s, %d, %i, %u, %c, %% mit Breite; alles andere bleibt stehen */
 {
-	const char *v = TXT(0); int i = 1, k = 0;
+	static char anzeige[sizeof(puffer)]; int roh;
+	for (roh = 0; roh < 2; roh++) {
+	const char *v = roh ? skript_text_roh(w[0]) : TXT(0); int i = 1, k = 0;
 	while (*v && k < (int)sizeof(puffer) - 600) {
 		char f[16]; int l = 1;
 		if (*v != '%') { puffer[k++] = *v++; continue; }
@@ -68,10 +71,12 @@ B(format)	/* nur %s, %d, %i, %u, %c, %% mit Breite; alles andere bleibt stehen *
 		if (!v[l] || !strchr("sdiuc", v[l])) { puffer[k++] = *v++; continue; }
 		if (i >= n) { v += l + 1; continue; }	/* zu wenige Werte: nichts einsetzen */
 		memcpy(f, v, (size_t)l + 1); f[l + 1] = 0;
-		if (v[l] == 's') k += snprintf(puffer + k, 600, f, TXT(i)); else { char *e = strchr(f, 'l'); if (e) memmove(e, e + 1, strlen(e)); k += snprintf(puffer + k, 600, f, (int)w[i]); }
+		if (v[l] == 's') k += snprintf(puffer + k, 600, f, roh ? skript_text_roh(w[i]) : TXT(i)); else { char *e = strchr(f, 'l'); if (e) memmove(e, e + 1, strlen(e)); k += snprintf(puffer + k, 600, f, (int)w[i]); }
 		i++; v += l + 1;
 	}
-	puffer[k] = 0; return skript_text_neu(puffer);
+	puffer[k] = 0; if (!roh) memcpy(anzeige, puffer, (size_t)k + 1);
+	}
+	return skript_text_paar(anzeige, puffer);
 }
 
 /* Fenster: in der Breite des Abenteuers (textbreite), aber breiter, wenn der Text sonst nicht auf den Bildschirm passt. In eigenstaendigen

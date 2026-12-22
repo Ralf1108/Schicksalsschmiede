@@ -27,7 +27,7 @@ dungeon grab "grab"                   # Karte in orte/grab.json
 - Namen schreibt man mit Umlauten: `gegenstände.knüppel`, `rätsel_gelöst`. Das Spiel liest `ae`, `oe`, `ue`, `ss` als dasselbe, `gegenstaende.knueppel` meint also denselben Namen. Diese Anleitung, der Editor und die Meldungen der Prüfung schreiben Umlaute.
 - Texte stehen in `"..."`, `\n` trennt Zeilen. Wörtliche Rede steht in `„...“`. Die Schrift kennt nur Großbuchstaben, das Spiel wandelt beim Laden um. Höchstens 420 Zeichen. Möglich sind Zeichen, die das Spiel kennt, also auch Umlaute.
 - Texte verbindet `+`, auch mit Zahlen: `ausgabe "Hallo " + name(held) + ", ihr habt noch " + tage + " Tage."`. Gerechnet wird von links nach rechts, Rechnungen darum in Klammern: `"Summe: " + (a + b)`.
-- Texte vergleichen `=` und `!=`: `wenn eingabe_text() = "Rabe"`. Groß und klein ist gleich. `<` und Rechnen gehen mit Texten nicht.
+- Texte vergleichen `=` und `!=`, groß und klein zählt dabei nicht: `wenn eingabe_text() = "Rabe"`. Soll auch das stimmen: `exakt_gleich(a, b)`. Was der Spieler eintippt und Namen von Helden liefert das Spiel immer in Großbuchstaben, dort passt nur `=`. `<` und Rechnen gehen mit Texten nicht.
 - `format` setzt Werte in einen fertigen Satz: `ausgabe format("%s hat %d Dukaten.", name(held), 5)`. `%s` nimmt einen Text, `%d` eine Zahl. Das ist besser, wenn das Abenteuer übersetzt werden soll, denn der ganze Satz steht dann in `texte_de.json`.
 - `2W6` würfelt. `=` vergleicht in Bedingungen, am Zeilenanfang setzt es.
 - Befehle stehen ohne Klammern am Zeilenanfang (`schaden held, 2`) oder mit Klammern in Ausdrücken (`gib(gegenstände.seil)`).

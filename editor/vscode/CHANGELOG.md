@@ -4,7 +4,8 @@
 
 Die Sprache ist auf naheliegende Schreibfehler durchgesehen: Was früher still das Falsche tat, meldet jetzt die Prüfung und nennt die richtige Schreibweise.
 
-- **Texte mit `=` und `+`:** `wenn eingabe_text() = "Rabe"`, `ausgabe "Hallo " + name(held)`, auch mit Zahlen. **Bruch:** `gleich()` und `verbinde()` entfallen.
+- **Texte mit `=` und `+`:** `wenn eingabe_text() = "Rabe"`, groß und klein zählt nicht. Genau vergleicht `exakt_gleich(a, b)`. `ausgabe "Hallo " + name(held)` verbindet, auch mit Zahlen. **Bruch:** `gleich()` und `verbinde()` entfallen.
+- Die Hilfe zu `zeit`, `zeit_bis`, `stunden`, `minuten` und `tage` nennt die Schritte der Uhr: 1 Minute = 90.
 - **Texte im `merker`:** `merker losung = "Rabe"`, sie stehen im Spielstand. `tests.json` prüft sie: `"prüfe": {"losung": "Rabe"}`.
 - **Kämpfe mit Namen:** `"name": "räuber"` in der Karte, im Skript `kampf(kämpfe.räuber)`. Die `nummer` darf dann fehlen. Mit Vorschlägen, Hilfe, F12 und Umbenennen.
 - `gebäude "Name" einmal`: der Block läuft nur beim ersten Betreten.

@@ -9,9 +9,14 @@ ausgabe "Am Brunnen steht ein Händler."
 == befehl format
 ausgabe format("%s findet %d Dukaten.", name(held), 5)
 
+== befehl exakt_gleich
+losung = "Rabe"
+wenn exakt_gleich(losung, "Rabe")
+  ausgabe "Genau so, auch groß und klein."
+
 == befehl eingabe
 wenn eingabe("Wie lautet das Losungswort?", 10) >= 0
-  wenn eingabe_text() = "SESAM"
+  wenn eingabe_text() = "Sesam"
     ausgabe "Die Tür öffnet sich."
 
 == befehl eingabe_text
