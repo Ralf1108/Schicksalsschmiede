@@ -986,6 +986,18 @@
 "gruppe": "Zufall und Proben"
 },
 {
+"name": "war_patzer",
+"ab": "0.9",
+"bis": "",
+"intern": false,
+"angaben": [],
+"pflicht": 0,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "1 = die letzte Probe war ein Patzer, sonst 0. Gleich nach der Probe fragen, am besten im sonst. Nach einer Gruppenprobe: einem der Helden, die es versucht haben, ist ein Patzer passiert. Patzer: eine 20, bei Talenten und Zaubern mit drei Würfeln zwei Zwanzigen",
+"gruppe": "Zufall und Proben"
+},
+{
 "name": "zauberkosten",
 "ab": "0.9",
 "bis": "",
@@ -1636,7 +1648,7 @@
 "gruppe": "Gegenstände, Geld, Truhen"
 },
 {
-"name": "nimm_platz",
+"name": "leere_platz",
 "ab": "0.9",
 "bis": "",
 "intern": false,
@@ -1648,7 +1660,7 @@
 "pflicht": 2,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: nimm_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held",
+"text": "nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: leere_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held",
 "gruppe": "Gegenstände, Geld, Truhen"
 },
 {
@@ -15835,6 +15847,7 @@ false
 "zufall_von": "gib_geld silber(zufall_von(5, 10))",
 "wuerfle": "schaden held, würfle(2, 6)",
 "talentprobe": "held = bester_held(talente.klettern)\nwenn talentprobe(held, talente.klettern, 2)\n  ausgabe format(\"%s klettert hinauf.\", name(held))\nsonst\n  ausgabe format(\"%s rutscht ab.\", name(held))\n  schaden held, 2",
+"war_patzer": "wenn talentprobe(held, talente.klettern, 2)\n  ausgabe \"Geschafft.\"\nsonst wenn war_patzer()\n  ausgabe \"Das Seil reißt!\"\n  schaden held, 6\nsonst\n  ausgabe \"Zu glatt.\"",
 "eigenschaftsprobe": "wenn eigenschaftsprobe(held, eigenschaften.mut, 0)\n  ausgabe format(\"%s geht voran.\", name(held))",
 "zauberprobe": "wenn zauberprobe(held, zauber.balsam_salabunde, 0)\n  heilung held, 10",
 "gruppenprobe": "held = gruppenprobe(talente.sinnesschärfe, 0)\nwenn held >= 0\n  ausgabe format(\"%s hört Schritte.\", name(held))",
@@ -15862,7 +15875,7 @@ false
 "gib_held": "gib_held held, gegenstände.schwert, 1",
 "nimm_gruppe": "wenn nimm_gruppe(gegenstände.seil)\n  ausgabe \"Ihr gebt das Seil her.\"\nsonst\n  ausgabe \"Keiner von euch hat ein Seil.\"",
 "nimm_held": "wenn nimm_held(held, gegenstände.seil)\n  ausgabe name(held) + \" gibt das Seil her.\"",
-"nimm_platz": "# Der Held verliert, was er auf dem Kopf trägt\nwenn held.gepäck[plätze.kopf] != gegenstände.kein\n  nimm_platz held, plätze.kopf",
+"leere_platz": "# Der Held verliert, was er auf dem Kopf trägt\nwenn held.gepäck[plätze.kopf] != gegenstände.kein\n  leere_platz held, plätze.kopf",
 "platz_von": "wenn platz_von(held, gegenstände.seil) >= 0\n  ausgabe format(\"%s hat ein Seil dabei.\", name(held))",
 "besitzer": "held = besitzer(gegenstände.seil)\nwenn held >= 0\n  ausgabe format(\"%s holt das Seil hervor.\", name(held))",
 "anzahl_gruppe": "wenn anzahl_gruppe(gegenstände.seil) >= 2\n  ausgabe \"Die Seile reichen bis zum Grund.\"",

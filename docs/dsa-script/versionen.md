@@ -41,8 +41,8 @@ Mit der Erweiterung 0.8.0 (20.12.2026), umzustellen: `"haus": 1` bis `4` am Geb�
 Umzustellen seit 22.12.2026, noch nicht herausgegeben:
 
 - `verbinde(a, b)` heißt `a + b`. `gleich(a, b)` heißt `a = b`, groß und klein zählt nicht. Genau vergleicht `exakt_gleich(a, b)`.
-- `nimm` ist aufgeteilt: `nimm_held(held, gegenstände.seil)` nimmt einen Gegenstand, `nimm_platz(held, plätze.kopf)` nimmt weg, was auf einem Platz liegt.
-- Proben liefern 1 oder 0 statt eines Werts: `wenn talentprobe(...)`. `> 0` und `<= 0` gelten weiter, einen Patzer (-99) unterscheiden sie nicht mehr.
+- `nimm` ist aufgeteilt: `nimm_held(held, gegenstände.seil)` nimmt einen Gegenstand, `leere_platz(held, plätze.kopf)` nimmt weg, was auf einem Platz liegt.
+- Proben liefern 1 oder 0 statt eines Werts: `wenn talentprobe(...)`. `> 0` und `<= 0` gelten weiter, statt -99 fragt man nach der Probe `war_patzer()`.
 - Fehler statt stillem Falschlauf: Suchen und Fragen ohne Vergleich als Bedingung (`wenn besitzer(...)` statt `>= 0`), `zeit 5` und `zeit_bis 8` ohne `stunden()` oder `minuten()`, `dialog` ohne `mit_gesicht` oder `ohne_gesicht`, Text statt Zahl und umgekehrt.
 
 Neu dazu: Texte im `merker`, Kämpfe mit `"name"` (`kämpfe.name`), `gebäude "Name" einmal`, in der Truhe `geld dukaten(1W6) + silber(5)`.

@@ -154,7 +154,7 @@ dungeon 10
         wenn (antwort := besitzer(gegenstände.platinschlüssel)) != -1
           held = antwort
           probe = platz_von(held, gegenstände.platinschlüssel)
-          nimm_platz held, probe, 1
+          leere_platz held, probe, 1
           dialog mit_gesicht, text(28), text(36)
           dialog mit_gesicht, text(28), text(37)
           gib gegenstände.heiltrank, 2

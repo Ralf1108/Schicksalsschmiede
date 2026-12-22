@@ -494,7 +494,7 @@ static void unbekannt(const char *n)
 		{ "return", "Schreib zurück" }, { "break", "Schreib abbruch" }, { "continue", "Schreib weiter" }, { "not", "Schreib nicht" }, { "and", "Schreib und" }, { "or", "Schreib oder" }, { "true", "Schreib wahr" }, { "ja", "Schreib wahr" }, { "false", "Schreib falsch" }, { "nein", "Schreib falsch" }, { "print", "Schreib ausgabe" },
 		{ "endif", "Ein Block endet, wo die Einrückung endet" }, { "end", "Ein Block endet, wo die Einrückung endet" }, { "ende", "Ein Block endet, wo die Einrückung endet" }, { "let", "Eigene Werte entstehen ohne Wort davor: x = 5" }, { "var", "Eigene Werte entstehen ohne Wort davor: x = 5" },
 		{ "gleich", "Texte vergleicht man mit =, zum Beispiel wenn eingabe_text() = \"Rabe\". Soll auch groß und klein stimmen: exakt_gleich(a, b)" }, { "verbinde", "Texte verbindet man mit +, zum Beispiel \"Hallo \" + name(held)" },
-		{ "nimm", "Einen Gegenstand nimmt nimm_held(held, gegenstände.seil), der ganzen Gruppe nimm_gruppe(gegenstände.seil). Was auf einem Platz liegt, nimmt nimm_platz(held, plätze.kopf)" }, { NULL } };
+		{ "nimm", "Einen Gegenstand nimmt nimm_held(held, gegenstände.seil), der ganzen Gruppe nimm_gruppe(gegenstände.seil). Einen Platz leert leere_platz(held, plätze.kopf)" }, { NULL } };
 	int i; const char *a;
 	for (i = 0; statt[i][0]; i++) if (!strcmp(n, statt[i][0])) fehler("%s gibt es nicht. %s", n, statt[i][1]);
 	if ((i = streu_suche(n, 0, 1)) >= 0) nicht_sichtbar(n, skript_merker_liste[i].intern, skript_merker_liste[i].ab, skript_merker_liste[i].bis);
@@ -854,7 +854,7 @@ static int parameter(const char *muster, const char *arten, int klammer, const c
 					if (ar == 'a' || ar == 'h') fehler("%s: hier gehört ein Name hin, kein Text. Eigene Bilder bekommen ihn in ressourcen.json, hier steht dann ressourcen.name, die des Spiels heißen %s.name", name, v->vorsatz);
 					if (v->art) fehler("%s: hier gehört ein Name wie %s.name hin, kein Text", name, v->vorsatz);
 				}
-				if (muster && !strcmp(name, "nimm_platz") && n == 1 && name_gelesen && !strncmp(name_gelesen, "gegenstaende.", 13)) fehler("nimm_platz: hier gehört ein Platz hin, etwa plätze.kopf. Einen Gegenstand nimmt nimm_held");
+				if (muster && !strcmp(name, "leere_platz") && n == 1 && name_gelesen && !strncmp(name_gelesen, "gegenstaende.", 13)) fehler("leere_platz: hier gehört ein Platz hin, etwa plätze.kopf. Einen Gegenstand nimmt nimm_held");
 				if (muster && !intern_frei && n < (int)strlen(arten) && !art_passt(name, arten[n], w, name_gelesen, z, sizeof(z))) fehler("%s", z);
 				if (muster && w >= SKRIPT_TEXT && (n || strcmp(name, "format")) && (strstr(texte[w - SKRIPT_TEXT], "%s") || strstr(texte[w - SKRIPT_TEXT], "%d"))) pruefung_hinweis(hier(), "%s: %%s und %%d füllt nur format(...) aus, hier erscheinen sie so im Text", name);
 				if (muster && n < (int)strlen(arten) && zahl_gelesen && !name_gelesen && arten[n] != 'b') {	/* Nummern mit Namen nur als Name, sonst fehlen sie in pruefen.mjs --nutzung und sind unlesbar */

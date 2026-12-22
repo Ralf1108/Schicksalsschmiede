@@ -106,6 +106,15 @@ sonst
   ausgabe format("%s rutscht ab.", name(held))
   schaden held, 2
 
+== befehl war_patzer
+wenn talentprobe(held, talente.klettern, 2)
+  ausgabe "Geschafft."
+sonst wenn war_patzer()
+  ausgabe "Das Seil reißt!"
+  schaden held, 6
+sonst
+  ausgabe "Zu glatt."
+
 == befehl eigenschaftsprobe
 wenn eigenschaftsprobe(held, eigenschaften.mut, 0)
   ausgabe format("%s geht voran.", name(held))
@@ -215,10 +224,10 @@ sonst
 wenn nimm_held(held, gegenstände.seil)
   ausgabe name(held) + " gibt das Seil her."
 
-== befehl nimm_platz
+== befehl leere_platz
 # Der Held verliert, was er auf dem Kopf trägt
 wenn held.gepäck[plätze.kopf] != gegenstände.kein
-  nimm_platz held, plätze.kopf
+  leere_platz held, plätze.kopf
 
 == befehl platz_von
 wenn platz_von(held, gegenstände.seil) >= 0

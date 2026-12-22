@@ -127,7 +127,7 @@ Dasselbe Ereignis darf mehrere Blöcke haben, zum Beispiel `bei zeit_tag` in zwe
 | `bleibt_draußen` | nur im Block `gebäude`: beendet ihn, und die Gruppe geht nicht hinein, siehe [welt.md](welt.md) |
 | `nichts` | tut nichts, für leere Blöcke |
 
-Eine Probe ist ja oder nein: `wenn talentprobe(held, talente.klettern, 0)`, misslungen: `wenn nicht talentprobe(...)`. Suchen dagegen nennen einen Helden, und 0 ist der erste, -1 keiner. Dort gehört der Vergleich dazu: `wenn besitzer(gegenstände.seil) >= 0`. Fehlt er, sagt es die Prüfung.
+Eine Probe ist ja oder nein: `wenn talentprobe(held, talente.klettern, 0)`, misslungen: `wenn nicht talentprobe(...)`. Ob es sogar ein Patzer war, sagt danach `war_patzer()`, am besten im `sonst`. Suchen dagegen nennen einen Helden, und 0 ist der erste, -1 keiner. Dort gehört der Vergleich dazu: `wenn besitzer(gegenstände.seil) >= 0`. Fehlt er, sagt es die Prüfung.
 
 Rechnen: `+ - * / %`, Vergleiche `= != < > <= >=`, Verknüpfung `und oder nicht`. `(name := wert)` setzt mitten in einer Bedingung. `wahl(bedingung, dann, sonst)` wählt einen Wert, nur der passende Teil wird berechnet.
 
@@ -141,7 +141,7 @@ Hier verrechnet man sich leicht, und keine Prüfung merkt es. Deshalb diese Befe
 |---|---|
 | 15 Dukaten geben | `gib_geld dukaten(15)`. 1 Dukat = 10 Silber = 100 Heller, ohne `dukaten()` oder `silber()` zählt das Spiel in Hellern |
 | 5 Silber verlangen | `wenn bezahle(silber(5))` … `sonst` zu wenig Geld |
-| Gegenstand abgeben | `wenn nimm_gruppe(gegenstände.weinflasche)` … `sonst` niemand hat einen. Von einem bestimmten Helden: `nimm_held(held, gegenstände.weinflasche)`. Was er an einer Stelle trägt, egal was: `nimm_platz held, plätze.kopf` ([alle Plätze](namen.md#plätze)) |
+| Gegenstand abgeben | `wenn nimm_gruppe(gegenstände.weinflasche)` … `sonst` niemand hat einen. Von einem bestimmten Helden: `nimm_held(held, gegenstände.weinflasche)`. Was er an einer Stelle trägt, egal was: `leere_platz held, plätze.kopf` ([alle Plätze](namen.md#plätze)) |
 | Irgendein Held schafft es | `held = gruppenprobe(talente.sinnesschärfe, 0)`, dann `wenn held >= 0` |
 | Jeder Held muss es schaffen | `für jeden held` und darin `wenn nicht talentprobe(held, talente.klettern, 2)` |
 | Der Beste versucht es | `talentprobe(bester_held(talente.feilschen), talente.feilschen, 0)` |

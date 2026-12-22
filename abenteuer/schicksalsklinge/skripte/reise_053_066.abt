@@ -153,7 +153,7 @@ bei reiseereignis 60
             antwort = platz_von((held := besitzer(gegenstände.seil)), gegenstände.seil)
             wenn antwort = -1
               antwort = platz_von((held := besitzer(gegenstände.strickleiter)), gegenstände.strickleiter)
-            nimm_platz held, antwort, 1
+            leere_platz held, antwort, 1
           zeit stunden(1)
           dialog_kurz gesichter.ritter, text2(32)
           fertig = 1

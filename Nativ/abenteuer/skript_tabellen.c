@@ -3116,70 +3116,71 @@ static int32_t b65(int n, const int32_t *w) { return test_spell(get_hero(w[0]), 
 static int32_t b66(int n, const int32_t *w) { return test_spell_group(w[0], w[1]); }
 int32_t bf_gruppenprobe(int n, const int32_t *w);
 int32_t bf_gruppenprobe_eigenschaft(int n, const int32_t *w);
-static int32_t b69(int n, const int32_t *w) { return get_spell_cost(w[0], w[1]); }
+int32_t bf_war_patzer(int n, const int32_t *w);
+static int32_t b70(int n, const int32_t *w) { return get_spell_cost(w[0], w[1]); }
 int32_t bf_probenlog(int n, const int32_t *w);
 int32_t bf_gunstlog(int n, const int32_t *w);
-static int32_t b72(int n, const int32_t *w) { return HP(get_first_hero_available_in_group()); }
-static int32_t b73(int n, const int32_t *w) { return HP(get_second_hero_available_in_group()); }
+static int32_t b73(int n, const int32_t *w) { return HP(get_first_hero_available_in_group()); }
+static int32_t b74(int n, const int32_t *w) { return HP(get_second_hero_available_in_group()); }
 int32_t bf_bester_held(int n, const int32_t *w);
-static int32_t b75(int n, const int32_t *w) { return get_random_hero(); }
-static int32_t b76(int n, const int32_t *w) { return HP(get_heaviest_hero()); }
-static int32_t b77(int n, const int32_t *w) { return get_hero_weight(get_hero(w[0])); }
-static int32_t b78(int n, const int32_t *w) { return select_hero_ok(skript_text(w[0])); }
-static int32_t b79(int n, const int32_t *w) { return select_hero_ok_forced(skript_text(w[0])); }
+static int32_t b76(int n, const int32_t *w) { return get_random_hero(); }
+static int32_t b77(int n, const int32_t *w) { return HP(get_heaviest_hero()); }
+static int32_t b78(int n, const int32_t *w) { return get_hero_weight(get_hero(w[0])); }
+static int32_t b79(int n, const int32_t *w) { return select_hero_ok(skript_text(w[0])); }
+static int32_t b80(int n, const int32_t *w) { return select_hero_ok_forced(skript_text(w[0])); }
 int32_t bf_name(int n, const int32_t *w);
-static int32_t b81(int n, const int32_t *w) { return check_hero(get_hero(w[0])); }
+static int32_t b82(int n, const int32_t *w) { return check_hero(get_hero(w[0])); }
 int32_t bf_gehoert_zur_gruppe(int n, const int32_t *w);
 int32_t bf_kann_zaubern(int n, const int32_t *w);
 int32_t bf_lebt_in_gruppe(int n, const int32_t *w);
-static int32_t b85(int n, const int32_t *w) { return is_hero_available_in_group(get_hero(w[0])); }
-static int32_t b86(int n, const int32_t *w) { return count_heroes_in_group(); }
-static int32_t b87(int n, const int32_t *w) { return count_heroes_available_in_group(); }
-static int32_t b88(int n, const int32_t *w) { return get_hero_CH_best(); }
-static int32_t b89(int n, const int32_t *w) { return get_hero_KK_best(); }
-static int32_t b90(int n, const int32_t *w) { sub_hero_le(get_hero(w[0]), w[1]); return 0; }
-static int32_t b91(int n, const int32_t *w) { sub_group_le(w[0]); return 0; }
-static int32_t b92(int n, const int32_t *w) { add_hero_le(get_hero(w[0]), w[1]); return 0; }
-static int32_t b93(int n, const int32_t *w) { add_group_le(w[0]); return 0; }
-static int32_t b94(int n, const int32_t *w) { sub_ae_splash(get_hero(w[0]), w[1]); return 0; }
-static int32_t b95(int n, const int32_t *w) { add_hero_ap(get_hero(w[0]), w[1]); return 0; }
-static int32_t b96(int n, const int32_t *w) { add_hero_ap_all(w[0]); return 0; }
-static int32_t b97(int n, const int32_t *w) { add_group_ap(w[0]); return 0; }
-static int32_t b98(int n, const int32_t *w) { sub_hero_ap_all(w[0]); return 0; }
-static int32_t b99(int n, const int32_t *w) { hero_disease_test(get_hero(w[0]), w[1], w[2]); return 0; }
-static int32_t b100(int n, const int32_t *w) { hero_get_drunken(get_hero(w[0])); return 0; }
-static int32_t b101(int n, const int32_t *w) { drink_while_drinking(w[0]); return 0; }
-static int32_t b102(int n, const int32_t *w) { hero_disappear(get_hero(w[0]), w[1], w[2]); return 0; }
+static int32_t b86(int n, const int32_t *w) { return is_hero_available_in_group(get_hero(w[0])); }
+static int32_t b87(int n, const int32_t *w) { return count_heroes_in_group(); }
+static int32_t b88(int n, const int32_t *w) { return count_heroes_available_in_group(); }
+static int32_t b89(int n, const int32_t *w) { return get_hero_CH_best(); }
+static int32_t b90(int n, const int32_t *w) { return get_hero_KK_best(); }
+static int32_t b91(int n, const int32_t *w) { sub_hero_le(get_hero(w[0]), w[1]); return 0; }
+static int32_t b92(int n, const int32_t *w) { sub_group_le(w[0]); return 0; }
+static int32_t b93(int n, const int32_t *w) { add_hero_le(get_hero(w[0]), w[1]); return 0; }
+static int32_t b94(int n, const int32_t *w) { add_group_le(w[0]); return 0; }
+static int32_t b95(int n, const int32_t *w) { sub_ae_splash(get_hero(w[0]), w[1]); return 0; }
+static int32_t b96(int n, const int32_t *w) { add_hero_ap(get_hero(w[0]), w[1]); return 0; }
+static int32_t b97(int n, const int32_t *w) { add_hero_ap_all(w[0]); return 0; }
+static int32_t b98(int n, const int32_t *w) { add_group_ap(w[0]); return 0; }
+static int32_t b99(int n, const int32_t *w) { sub_hero_ap_all(w[0]); return 0; }
+static int32_t b100(int n, const int32_t *w) { hero_disease_test(get_hero(w[0]), w[1], w[2]); return 0; }
+static int32_t b101(int n, const int32_t *w) { hero_get_drunken(get_hero(w[0])); return 0; }
+static int32_t b102(int n, const int32_t *w) { drink_while_drinking(w[0]); return 0; }
+static int32_t b103(int n, const int32_t *w) { hero_disappear(get_hero(w[0]), w[1], w[2]); return 0; }
 int32_t bf_eigenschaft_aendern(int n, const int32_t *w);
-static int32_t b104(int n, const int32_t *w) { return hero_has_lockpicks(get_hero(w[0])); }
-static int32_t b105(int n, const int32_t *w) { return DNG_check_climb_tools(); }
-static int32_t b106(int n, const int32_t *w) { add_npc(w[0]); return 0; }
+static int32_t b105(int n, const int32_t *w) { return hero_has_lockpicks(get_hero(w[0])); }
+static int32_t b106(int n, const int32_t *w) { return DNG_check_climb_tools(); }
+static int32_t b107(int n, const int32_t *w) { add_npc(w[0]); return 0; }
 int32_t bf_begleiter_kommt(int n, const int32_t *w);
 int32_t bf_begleiter_geht(int n, const int32_t *w);
 int32_t bf_begleiter_da(int n, const int32_t *w);
-static int32_t b110(int n, const int32_t *w) { remove_npc(w[0], w[1], w[2], T(w[3]), T(w[4])); return 0; }
-static int32_t b111(int n, const int32_t *w) { check_group(); return 0; }
+static int32_t b111(int n, const int32_t *w) { remove_npc(w[0], w[1], w[2], T(w[3]), T(w[4])); return 0; }
+static int32_t b112(int n, const int32_t *w) { check_group(); return 0; }
 int32_t bf_gib(int n, const int32_t *w);
 int32_t bf_gib_held(int n, const int32_t *w);
 int32_t bf_nimm_held(int n, const int32_t *w);
-int32_t bf_nimm_platz(int n, const int32_t *w);
+int32_t bf_leere_platz(int n, const int32_t *w);
 int32_t bf_nimm_gruppe(int n, const int32_t *w);
 int32_t bf_platz_von(int n, const int32_t *w);
-static int32_t b118(int n, const int32_t *w) { return get_first_hero_with_item(w[0]); }
+static int32_t b119(int n, const int32_t *w) { return get_first_hero_with_item(w[0]); }
 int32_t bf_anzahl_held(int n, const int32_t *w);
 int32_t bf_anzahl_gruppe(int n, const int32_t *w);
-static int32_t b121(int n, const int32_t *w) { return hero_count_item(get_hero(w[0]), w[1]); }
-static int32_t b122(int n, const int32_t *w) { return group_count_item(w[0]); }
-static int32_t b123(int n, const int32_t *w) { lose_random_item(get_hero(w[0]), w[1], skript_text(w[2])); return 0; }
-static int32_t b124(int n, const int32_t *w) { move_item(w[0], w[1], get_hero(w[2])); return 0; }
+static int32_t b122(int n, const int32_t *w) { return hero_count_item(get_hero(w[0]), w[1]); }
+static int32_t b123(int n, const int32_t *w) { return group_count_item(w[0]); }
+static int32_t b124(int n, const int32_t *w) { lose_random_item(get_hero(w[0]), w[1], skript_text(w[2])); return 0; }
+static int32_t b125(int n, const int32_t *w) { move_item(w[0], w[1], get_hero(w[2])); return 0; }
 int32_t bf_gegenstandsname(int n, const int32_t *w);
-static int32_t b126(int n, const int32_t *w) { return is_item_pleasing_ingerimm(w[0]); }
-static int32_t b127(int n, const int32_t *w) { return get_party_money(); }
-static int32_t b128(int n, const int32_t *w) { set_party_money(w[0]); return 0; }
-static int32_t b129(int n, const int32_t *w) { add_party_money(w[0]); return 0; }
+static int32_t b127(int n, const int32_t *w) { return is_item_pleasing_ingerimm(w[0]); }
+static int32_t b128(int n, const int32_t *w) { return get_party_money(); }
+static int32_t b129(int n, const int32_t *w) { set_party_money(w[0]); return 0; }
+static int32_t b130(int n, const int32_t *w) { add_party_money(w[0]); return 0; }
 int32_t bf_bezahle(int n, const int32_t *w);
-static int32_t b131(int n, const int32_t *w) { return replenish_stocks(w[0], w[1]); }
-static int32_t b132(int n, const int32_t *w) { return gather_herbs(get_hero(w[0]), w[1], w[2]); }
+static int32_t b132(int n, const int32_t *w) { return replenish_stocks(w[0], w[1]); }
+static int32_t b133(int n, const int32_t *w) { return gather_herbs(get_hero(w[0]), w[1], w[2]); }
 int32_t bf_kraeuter_suchen(int n, const int32_t *w);
 int32_t bf_vorraete_suchen(int n, const int32_t *w);
 int32_t bf_beute(int n, const int32_t *w);
@@ -3190,71 +3191,71 @@ int32_t bf_beute_menge(int n, const int32_t *w);
 int32_t bf_leiche(int n, const int32_t *w);
 int32_t bf_truhe_waehle(int n, const int32_t *w);
 int32_t bf_truhe_hat_falle(int n, const int32_t *w);
-static int32_t b143(int n, const int32_t *w) { loot_special_chest(w[0]); return 0; }
+static int32_t b144(int n, const int32_t *w) { loot_special_chest(w[0]); return 0; }
 int32_t bf_truhe_beute(int n, const int32_t *w);
 int32_t bf_truhe_falle(int n, const int32_t *w);
 int32_t bf_truhe_schloss(int n, const int32_t *w);
 int32_t bf_truhe_schluessel(int n, const int32_t *w);
-static int32_t b148(int n, const int32_t *w) { chest_closed(); return 0; }
-static int32_t b149(int n, const int32_t *w) { chest_poisoned2(); return 0; }
-static int32_t b150(int n, const int32_t *w) { chest_petrified(); return 0; }
-static int32_t b151(int n, const int32_t *w) { return do_fight(w[0]); }
-static int32_t b152(int n, const int32_t *w) { return FIG_count_active_enemies(); }
-static int32_t b153(int n, const int32_t *w) { return AFIG_count_heroes(w[0]); }
-static int32_t b154(int n, const int32_t *w) { return FIG_weapon_gfx_id_ranged(get_hero(w[0])); }
+static int32_t b149(int n, const int32_t *w) { chest_closed(); return 0; }
+static int32_t b150(int n, const int32_t *w) { chest_poisoned2(); return 0; }
+static int32_t b151(int n, const int32_t *w) { chest_petrified(); return 0; }
+static int32_t b152(int n, const int32_t *w) { return do_fight(w[0]); }
+static int32_t b153(int n, const int32_t *w) { return FIG_count_active_enemies(); }
+static int32_t b154(int n, const int32_t *w) { return AFIG_count_heroes(w[0]); }
+static int32_t b155(int n, const int32_t *w) { return FIG_weapon_gfx_id_ranged(get_hero(w[0])); }
 int32_t bf_versetze(int n, const int32_t *w);
 int32_t bf_springe(int n, const int32_t *w);
 int32_t bf_versetze_stadt(int n, const int32_t *w);
 int32_t bf_flucht_nach(int n, const int32_t *w);
-static int32_t b159(int n, const int32_t *w) { DNG_update_pos(); return 0; }
-static int32_t b160(int n, const int32_t *w) { DNG_inc_level(); return 0; }
-static int32_t b161(int n, const int32_t *w) { DNG_dec_level(); return 0; }
+static int32_t b160(int n, const int32_t *w) { DNG_update_pos(); return 0; }
+static int32_t b161(int n, const int32_t *w) { DNG_inc_level(); return 0; }
+static int32_t b162(int n, const int32_t *w) { DNG_dec_level(); return 0; }
 int32_t bf_dungeon_verlassen(int n, const int32_t *w);
 int32_t bf_auf_karte(int n, const int32_t *w);
 int32_t bf_dungeon_betreten(int n, const int32_t *w);
-static int32_t b165(int n, const int32_t *w) { DNG_pitfall_add_pit(w[0]); return 0; }
-static int32_t b166(int n, const int32_t *w) { return DNG_pitfall(w[0]); }
-static int32_t b167(int n, const int32_t *w) { TM_draw_track(w[0], w[1], w[2], w[3]); return 0; }
-static int32_t b168(int n, const int32_t *w) { DNG01_pitfall(); return 0; }
-static int32_t b169(int n, const int32_t *w) { DNG_waterbarrel(skript_merker_zeiger(w[0])); return 0; }
-static int32_t b170(int n, const int32_t *w) { update_visual_squares(); return 0; }
+static int32_t b166(int n, const int32_t *w) { DNG_pitfall_add_pit(w[0]); return 0; }
+static int32_t b167(int n, const int32_t *w) { return DNG_pitfall(w[0]); }
+static int32_t b168(int n, const int32_t *w) { TM_draw_track(w[0], w[1], w[2], w[3]); return 0; }
+static int32_t b169(int n, const int32_t *w) { DNG01_pitfall(); return 0; }
+static int32_t b170(int n, const int32_t *w) { DNG_waterbarrel(skript_merker_zeiger(w[0])); return 0; }
+static int32_t b171(int n, const int32_t *w) { update_visual_squares(); return 0; }
 int32_t bf_kartenfeld(int n, const int32_t *w);
 int32_t bf_kartenfeld_setze(int n, const int32_t *w);
-static int32_t b173(int n, const int32_t *w) { return div16(w[0]); }
-static int32_t b174(int n, const int32_t *w) { set_automap_tile(w[0], w[1]); return 0; }
-static int32_t b175(int n, const int32_t *w) { GRP_save_pos(w[0]); return 0; }
-static int32_t b176(int n, const int32_t *w) { GRP_switch_to_next(w[0]); return 0; }
-static int32_t b177(int n, const int32_t *w) { GRP_merge(); return 0; }
-static int32_t b178(int n, const int32_t *w) { do_location(); return 0; }
-static int32_t b179(int n, const int32_t *w) { leave_location(); return 0; }
-static int32_t b180(int n, const int32_t *w) { do_merchant(); return 0; }
-static int32_t b181(int n, const int32_t *w) { talk_merchant(); return 0; }
-static int32_t b182(int n, const int32_t *w) { do_smith(); return 0; }
-static int32_t b183(int n, const int32_t *w) { do_temple(); return 0; }
-static int32_t b184(int n, const int32_t *w) { do_tavern(); return 0; }
-static int32_t b185(int n, const int32_t *w) { do_inn(); return 0; }
-static int32_t b186(int n, const int32_t *w) { do_healer(); return 0; }
-static int32_t b187(int n, const int32_t *w) { do_informer(); return 0; }
-static int32_t b188(int n, const int32_t *w) { return skript_text_neu((char *)spell_analues()); }
-static int32_t b189(int n, const int32_t *w) { load_area_description(w[0]); return 0; }
-static int32_t b190(int n, const int32_t *w) { leave_dungeon(); return 0; }
+static int32_t b174(int n, const int32_t *w) { return div16(w[0]); }
+static int32_t b175(int n, const int32_t *w) { set_automap_tile(w[0], w[1]); return 0; }
+static int32_t b176(int n, const int32_t *w) { GRP_save_pos(w[0]); return 0; }
+static int32_t b177(int n, const int32_t *w) { GRP_switch_to_next(w[0]); return 0; }
+static int32_t b178(int n, const int32_t *w) { GRP_merge(); return 0; }
+static int32_t b179(int n, const int32_t *w) { do_location(); return 0; }
+static int32_t b180(int n, const int32_t *w) { leave_location(); return 0; }
+static int32_t b181(int n, const int32_t *w) { do_merchant(); return 0; }
+static int32_t b182(int n, const int32_t *w) { talk_merchant(); return 0; }
+static int32_t b183(int n, const int32_t *w) { do_smith(); return 0; }
+static int32_t b184(int n, const int32_t *w) { do_temple(); return 0; }
+static int32_t b185(int n, const int32_t *w) { do_tavern(); return 0; }
+static int32_t b186(int n, const int32_t *w) { do_inn(); return 0; }
+static int32_t b187(int n, const int32_t *w) { do_healer(); return 0; }
+static int32_t b188(int n, const int32_t *w) { do_informer(); return 0; }
+static int32_t b189(int n, const int32_t *w) { return skript_text_neu((char *)spell_analues()); }
+static int32_t b190(int n, const int32_t *w) { load_area_description(w[0]); return 0; }
+static int32_t b191(int n, const int32_t *w) { leave_dungeon(); return 0; }
 int32_t bf_reiseereignis(int n, const int32_t *w);
-static int32_t b192(int n, const int32_t *w) { return get_town_tile_type(w[0]); }
-static int32_t b193(int n, const int32_t *w) { timewarp(w[0]); return 0; }
+static int32_t b193(int n, const int32_t *w) { return get_town_tile_type(w[0]); }
+static int32_t b194(int n, const int32_t *w) { timewarp(w[0]); return 0; }
 int32_t bf_stunde(int n, const int32_t *w);
 int32_t bf_heute(int n, const int32_t *w);
 int32_t bf_umkehren(int n, const int32_t *w);
-static int32_t b197(int n, const int32_t *w) { timewarp_until_time_of_day(w[0]); return 0; }
-static int32_t b198(int n, const int32_t *w) { timewarp_until_midnight(); return 0; }
-static int32_t b199(int n, const int32_t *w) { return mod_day_timer(w[0]); }
-static int32_t b200(int n, const int32_t *w) { return get_current_season(); }
-static int32_t b201(int n, const int32_t *w) { trv_do_journey(w[0], w[1]); return 0; }
-static int32_t b202(int n, const int32_t *w) { sub_ingame_timers(w[0]); return 0; }
-static int32_t b203(int n, const int32_t *w) { sub_mod_timers(w[0]); return 0; }
-static int32_t b204(int n, const int32_t *w) { sub_heal_staffspell_timers(w[0]); return 0; }
-static int32_t b205(int n, const int32_t *w) { sub_light_timers(w[0]); return 0; }
+static int32_t b198(int n, const int32_t *w) { timewarp_until_time_of_day(w[0]); return 0; }
+static int32_t b199(int n, const int32_t *w) { timewarp_until_midnight(); return 0; }
+static int32_t b200(int n, const int32_t *w) { return mod_day_timer(w[0]); }
+static int32_t b201(int n, const int32_t *w) { return get_current_season(); }
+static int32_t b202(int n, const int32_t *w) { trv_do_journey(w[0], w[1]); return 0; }
+static int32_t b203(int n, const int32_t *w) { sub_ingame_timers(w[0]); return 0; }
+static int32_t b204(int n, const int32_t *w) { sub_mod_timers(w[0]); return 0; }
+static int32_t b205(int n, const int32_t *w) { sub_heal_staffspell_timers(w[0]); return 0; }
+static int32_t b206(int n, const int32_t *w) { sub_light_timers(w[0]); return 0; }
 int32_t bf_auskunft_bekannt(int n, const int32_t *w);
-static int32_t b207(int n, const int32_t *w) { return informer_id_from_current_town(); }
+static int32_t b208(int n, const int32_t *w) { return informer_id_from_current_town(); }
 int32_t bf_abenteuer_ende(int n, const int32_t *w);
 int32_t bf_betrag(int n, const int32_t *w);
 int32_t bf_stunden(int n, const int32_t *w);
@@ -3342,70 +3343,71 @@ const struct skript_befehl skript_befehle[] = {
 	{ "zauberprobe_gruppe", "zz", b66, 1, 9, 0, "z-", 'z' },
 	{ "gruppenprobe", "zz", bf_gruppenprobe, 0, 9, 0, "t-", 'i' },
 	{ "gruppenprobe_eigenschaft", "zz", bf_gruppenprobe_eigenschaft, 0, 9, 0, "e-", 'i' },
-	{ "zauberkosten", "zz", b69, 0, 9, 0, "z-", 'z' },
+	{ "war_patzer", "", bf_war_patzer, 0, 9, 0, "", 'z' },
+	{ "zauberkosten", "zz", b70, 0, 9, 0, "z-", 'z' },
 	{ "probenlog", "zH*", bf_probenlog, 1, 9, 0, "--", '-' },
 	{ "gunstlog", "zzz", bf_gunstlog, 1, 9, 0, "---", '-' },
-	{ "erster_held", "", b72, 0, 9, 0, "", 'h' },
-	{ "zweiter_held", "", b73, 1, 9, 0, "", 'h' },
+	{ "erster_held", "", b73, 0, 9, 0, "", 'h' },
+	{ "zweiter_held", "", b74, 1, 9, 0, "", 'h' },
 	{ "bester_held", "z", bf_bester_held, 0, 9, 0, "t", 'i' },
-	{ "zufallsheld", "", b75, 0, 9, 0, "", 'i' },
-	{ "schwerster_held", "", b76, 1, 9, 0, "", 'h' },
-	{ "gewicht", "h", b77, 1, 9, 0, "-", 'z' },
-	{ "waehle_held", "t", b78, 0, 9, 0, "-", 'i' },
-	{ "waehle_held_pflicht", "t", b79, 0, 9, 0, "-", 'i' },
+	{ "zufallsheld", "", b76, 0, 9, 0, "", 'i' },
+	{ "schwerster_held", "", b77, 1, 9, 0, "", 'h' },
+	{ "gewicht", "h", b78, 1, 9, 0, "-", 'z' },
+	{ "waehle_held", "t", b79, 0, 9, 0, "-", 'i' },
+	{ "waehle_held_pflicht", "t", b80, 0, 9, 0, "-", 'i' },
 	{ "name", "h", bf_name, 0, 9, 0, "-", 't' },
-	{ "handlungsfaehig", "h", b81, 0, 9, 0, "-", 'z' },
+	{ "handlungsfaehig", "h", b82, 0, 9, 0, "-", 'z' },
 	{ "gehoert_zur_gruppe", "hz", bf_gehoert_zur_gruppe, 0, 9, 0, "--", 'z' },
 	{ "kann_zaubern", "h", bf_kann_zaubern, 0, 9, 0, "-", 'z' },
 	{ "lebt_in_gruppe", "z", bf_lebt_in_gruppe, 0, 9, 0, "-", 'z' },
-	{ "in_gruppe", "h", b85, 1, 9, 0, "-", 'z' },
-	{ "helden_zahl", "", b86, 0, 9, 0, "", 'z' },
-	{ "helden_handlungsfaehig", "", b87, 1, 9, 0, "", 'z' },
-	{ "beste_charisma", "", b88, 1, 9, 0, "", 'i' },
-	{ "beste_koerperkraft", "", b89, 1, 9, 0, "", 'i' },
-	{ "schaden", "hz", b90, 0, 9, 0, "--", '-' },
-	{ "schaden_gruppe", "z", b91, 0, 9, 0, "-", '-' },
-	{ "heilung", "hz", b92, 0, 9, 0, "--", '-' },
-	{ "heilung_gruppe", "z", b93, 0, 9, 0, "-", '-' },
-	{ "astral_verlust", "hz", b94, 0, 9, 0, "--", '-' },
-	{ "ap", "hz", b95, 0, 9, 0, "--", '-' },
-	{ "ap_jeder", "z", b96, 0, 9, 0, "-", '-' },
-	{ "ap_verteilt", "z", b97, 0, 9, 0, "-", '-' },
-	{ "ap_verlust", "z", b98, 1, 9, 0, "-", '-' },
-	{ "krankheit", "hzz", b99, 0, 9, 0, "-k-", '-' },
-	{ "betrinken", "h", b100, 1, 9, 0, "-", '-' },
-	{ "trinken", "z", b101, 1, 9, 0, "-", '-' },
-	{ "verschwinden", "hzz", b102, 1, 9, 0, "---", '-' },
+	{ "in_gruppe", "h", b86, 1, 9, 0, "-", 'z' },
+	{ "helden_zahl", "", b87, 0, 9, 0, "", 'z' },
+	{ "helden_handlungsfaehig", "", b88, 1, 9, 0, "", 'z' },
+	{ "beste_charisma", "", b89, 1, 9, 0, "", 'i' },
+	{ "beste_koerperkraft", "", b90, 1, 9, 0, "", 'i' },
+	{ "schaden", "hz", b91, 0, 9, 0, "--", '-' },
+	{ "schaden_gruppe", "z", b92, 0, 9, 0, "-", '-' },
+	{ "heilung", "hz", b93, 0, 9, 0, "--", '-' },
+	{ "heilung_gruppe", "z", b94, 0, 9, 0, "-", '-' },
+	{ "astral_verlust", "hz", b95, 0, 9, 0, "--", '-' },
+	{ "ap", "hz", b96, 0, 9, 0, "--", '-' },
+	{ "ap_jeder", "z", b97, 0, 9, 0, "-", '-' },
+	{ "ap_verteilt", "z", b98, 0, 9, 0, "-", '-' },
+	{ "ap_verlust", "z", b99, 1, 9, 0, "-", '-' },
+	{ "krankheit", "hzz", b100, 0, 9, 0, "-k-", '-' },
+	{ "betrinken", "h", b101, 1, 9, 0, "-", '-' },
+	{ "trinken", "z", b102, 1, 9, 0, "-", '-' },
+	{ "verschwinden", "hzz", b103, 1, 9, 0, "---", '-' },
 	{ "eigenschaft_aendern", "hzzz", bf_eigenschaft_aendern, 0, 9, 0, "-e--", '-' },
-	{ "dietrich_platz", "h", b104, 1, 9, 0, "-", 'z' },
-	{ "kletterzeug", "", b105, 0, 9, 0, "", 'z' },
-	{ "begleiter_dazu", "z", b106, 1, 9, 0, "-", '-' },
+	{ "dietrich_platz", "h", b105, 1, 9, 0, "-", 'z' },
+	{ "kletterzeug", "", b106, 0, 9, 0, "", 'z' },
+	{ "begleiter_dazu", "z", b107, 1, 9, 0, "-", '-' },
 	{ "begleiter_kommt", "z", bf_begleiter_kommt, 0, 9, 0, "-", 'z' },
 	{ "begleiter_geht", "T", bf_begleiter_geht, 0, 9, 0, "-", '-' },
 	{ "begleiter_da", "z", bf_begleiter_da, 0, 9, 0, "-", 'z' },
-	{ "begleiter_weg", "zzzTT", b110, 1, 9, 0, "h----", '-' },
-	{ "gruppe_pruefen", "", b111, 1, 9, 0, "", '-' },
+	{ "begleiter_weg", "zzzTT", b111, 1, 9, 0, "h----", '-' },
+	{ "gruppe_pruefen", "", b112, 1, 9, 0, "", '-' },
 	{ "gib", "z?z", bf_gib, 0, 9, 0, "g-", 'z' },
 	{ "gib_held", "hz?z", bf_gib_held, 0, 9, 0, "-g-", 'z' },
 	{ "nimm_held", "hz?z", bf_nimm_held, 0, 9, 0, "-g-", 'z' },
-	{ "nimm_platz", "hz?z", bf_nimm_platz, 0, 9, 0, "-p-", 'z' },
+	{ "leere_platz", "hz?z", bf_leere_platz, 0, 9, 0, "-p-", 'z' },
 	{ "nimm_gruppe", "z?z", bf_nimm_gruppe, 0, 9, 0, "g-", 'z' },
 	{ "platz_von", "zz", bf_platz_von, 0, 9, 0, "-g", 'z' },
-	{ "besitzer", "z", b118, 0, 9, 0, "g", 'i' },
+	{ "besitzer", "z", b119, 0, 9, 0, "g", 'i' },
 	{ "anzahl_held", "hz", bf_anzahl_held, 0, 9, 0, "-g", 'z' },
 	{ "anzahl_gruppe", "z", bf_anzahl_gruppe, 0, 9, 0, "g", 'z' },
-	{ "stapel_held", "hz", b121, 1, 9, 0, "-g", 'z' },
-	{ "stapel_gruppe", "z", b122, 1, 9, 0, "g", 'z' },
-	{ "verlieren", "hzt", b123, 1, 9, 0, "---", '-' },
-	{ "tauschen", "zzh", b124, 1, 9, 0, "---", '-' },
+	{ "stapel_held", "hz", b122, 1, 9, 0, "-g", 'z' },
+	{ "stapel_gruppe", "z", b123, 1, 9, 0, "g", 'z' },
+	{ "verlieren", "hzt", b124, 1, 9, 0, "---", '-' },
+	{ "tauschen", "zzh", b125, 1, 9, 0, "---", '-' },
 	{ "gegenstandsname", "z", bf_gegenstandsname, 0, 9, 0, "g", 't' },
-	{ "gefaellt_ingerimm", "z", b126, 1, 9, 0, "g", 'z' },
-	{ "geld", "", b127, 0, 9, 0, "", 'z' },
-	{ "setze_geld", "z", b128, 1, 9, 0, "-", '-' },
-	{ "gib_geld", "z", b129, 0, 9, 0, "-", '-' },
+	{ "gefaellt_ingerimm", "z", b127, 1, 9, 0, "g", 'z' },
+	{ "geld", "", b128, 0, 9, 0, "", 'z' },
+	{ "setze_geld", "z", b129, 1, 9, 0, "-", '-' },
+	{ "gib_geld", "z", b130, 0, 9, 0, "-", '-' },
 	{ "bezahle", "z", bf_bezahle, 0, 9, 0, "-", 'z' },
-	{ "vorraete", "zz", b131, 1, 9, 0, "--", 'z' },
-	{ "kraeuter", "hzz", b132, 1, 9, 0, "---", 'z' },
+	{ "vorraete", "zz", b132, 1, 9, 0, "--", 'z' },
+	{ "kraeuter", "hzz", b133, 1, 9, 0, "---", 'z' },
 	{ "kraeuter_suchen", "z?z", bf_kraeuter_suchen, 0, 9, 0, "-g", '-' },
 	{ "vorraete_suchen", "z", bf_vorraete_suchen, 0, 9, 0, "-", '-' },
 	{ "beute", "m", bf_beute, 0, 9, 0, "-", '-' },
@@ -3416,71 +3418,71 @@ const struct skript_befehl skript_befehle[] = {
 	{ "leiche", "tm", bf_leiche, 1, 9, 0, "--", '-' },
 	{ "truhe_waehle", "zz", bf_truhe_waehle, 1, 9, 0, "--", '-' },
 	{ "truhe_hat_falle", "", bf_truhe_hat_falle, 1, 9, 0, "", 'z' },
-	{ "truhe_hier", "z", b143, 1, 9, 0, "-", '-' },
+	{ "truhe_hier", "z", b144, 1, 9, 0, "-", '-' },
 	{ "truhe_beute", "", bf_truhe_beute, 0, 9, 0, "", '-' },
 	{ "truhe_falle", "", bf_truhe_falle, 0, 9, 0, "", '-' },
 	{ "truhe_schloss", "", bf_truhe_schloss, 0, 9, 0, "", '-' },
 	{ "truhe_schluessel", "", bf_truhe_schluessel, 0, 9, 0, "", '-' },
-	{ "falle_verschlossen", "", b148, 1, 9, 0, "", '-' },
-	{ "falle_gift", "", b149, 1, 9, 0, "", '-' },
-	{ "falle_stein", "", b150, 1, 9, 0, "", '-' },
-	{ "kampf", "z", b151, 0, 9, 0, "-", 'z' },
-	{ "gegner_zahl", "", b152, 0, 9, 0, "", 'z' },
-	{ "helden_im_kampf", "z", b153, 1, 9, 0, "-", 'z' },
-	{ "waffe_fernkampf", "h", b154, 1, 9, 0, "-", 'z' },
+	{ "falle_verschlossen", "", b149, 1, 9, 0, "", '-' },
+	{ "falle_gift", "", b150, 1, 9, 0, "", '-' },
+	{ "falle_stein", "", b151, 1, 9, 0, "", '-' },
+	{ "kampf", "z", b152, 0, 9, 0, "-", 'z' },
+	{ "gegner_zahl", "", b153, 0, 9, 0, "", 'z' },
+	{ "helden_im_kampf", "z", b154, 1, 9, 0, "-", 'z' },
+	{ "waffe_fernkampf", "h", b155, 1, 9, 0, "-", 'z' },
 	{ "versetze", "zzz", bf_versetze, 0, 9, 0, "--b", '-' },
 	{ "springe", "zz", bf_springe, 0, 9, 0, "-b", '-' },
 	{ "versetze_stadt", "zzz?z", bf_versetze_stadt, 0, 9, 0, "---b", '-' },
 	{ "flucht_nach", "z", bf_flucht_nach, 0, 9, 0, "-", '-' },
-	{ "position_neu", "", b159, 1, 9, 0, "", '-' },
-	{ "ebene_tiefer", "", b160, 0, 9, 0, "", '-' },
-	{ "ebene_hoeher", "", b161, 0, 9, 0, "", '-' },
+	{ "position_neu", "", b160, 1, 9, 0, "", '-' },
+	{ "ebene_tiefer", "", b161, 0, 9, 0, "", '-' },
+	{ "ebene_hoeher", "", b162, 0, 9, 0, "", '-' },
 	{ "dungeon_verlassen", "", bf_dungeon_verlassen, 0, 9, 0, "", '-' },
 	{ "auf_karte", "z", bf_auf_karte, 0, 9, 0, "-", '-' },
 	{ "dungeon_betreten", "z", bf_dungeon_betreten, 0, 9, 0, "-", '-' },
-	{ "grube", "z", b165, 0, 9, 0, "-", '-' },
-	{ "grubensturz", "z", b166, 1, 9, 0, "-", 'z' },
-	{ "weg_zeichnen", "zzzz", b167, 1, 9, 0, "----", '-' },
-	{ "grubensturz_seil", "", b168, 1, 9, 0, "", '-' },
-	{ "wasserfass", "m", b169, 1, 9, 0, "-", '-' },
-	{ "nahfelder", "", b170, 1, 9, 0, "", '-' },
+	{ "grube", "z", b166, 0, 9, 0, "-", '-' },
+	{ "grubensturz", "z", b167, 1, 9, 0, "-", 'z' },
+	{ "weg_zeichnen", "zzzz", b168, 1, 9, 0, "----", '-' },
+	{ "grubensturz_seil", "", b169, 1, 9, 0, "", '-' },
+	{ "wasserfass", "m", b170, 1, 9, 0, "-", '-' },
+	{ "nahfelder", "", b171, 1, 9, 0, "", '-' },
 	{ "kartenfeld", "z?z", bf_kartenfeld, 0, 9, 0, "--", 'z' },
 	{ "kartenfeld_setze", "zz?zz", bf_kartenfeld_setze, 0, 9, 0, "--K-", '-' },
-	{ "kartenart", "z", b173, 1, 9, 0, "-", 'z' },
-	{ "karte_merken", "zz", b174, 1, 9, 0, "--", '-' },
-	{ "gruppe_ort_merken", "z", b175, 1, 9, 0, "-", '-' },
-	{ "gruppe_wechseln", "z", b176, 1, 9, 0, "-", '-' },
-	{ "gruppen_vereinen", "", b177, 1, 9, 0, "", '-' },
-	{ "ort_besuchen", "", b178, 1, 9, 0, "", '-' },
-	{ "ort_verlassen", "", b179, 1, 9, 0, "", '-' },
-	{ "haendler", "", b180, 1, 9, 0, "", '-' },
-	{ "haendler_gespraech", "", b181, 1, 9, 0, "", '-' },
-	{ "schmied", "", b182, 1, 9, 0, "", '-' },
-	{ "tempel", "", b183, 1, 9, 0, "", '-' },
-	{ "taverne", "", b184, 1, 9, 0, "", '-' },
-	{ "herberge", "", b185, 1, 9, 0, "", '-' },
-	{ "heiler", "", b186, 1, 9, 0, "", '-' },
-	{ "auskunft", "", b187, 1, 9, 0, "", '-' },
-	{ "zauber_analues", "", b188, 1, 9, 0, "", 't' },
-	{ "gebiet_laden", "z", b189, 1, 9, 0, "-", '-' },
-	{ "dungeon_aus", "", b190, 1, 9, 0, "", '-' },
+	{ "kartenart", "z", b174, 1, 9, 0, "-", 'z' },
+	{ "karte_merken", "zz", b175, 1, 9, 0, "--", '-' },
+	{ "gruppe_ort_merken", "z", b176, 1, 9, 0, "-", '-' },
+	{ "gruppe_wechseln", "z", b177, 1, 9, 0, "-", '-' },
+	{ "gruppen_vereinen", "", b178, 1, 9, 0, "", '-' },
+	{ "ort_besuchen", "", b179, 1, 9, 0, "", '-' },
+	{ "ort_verlassen", "", b180, 1, 9, 0, "", '-' },
+	{ "haendler", "", b181, 1, 9, 0, "", '-' },
+	{ "haendler_gespraech", "", b182, 1, 9, 0, "", '-' },
+	{ "schmied", "", b183, 1, 9, 0, "", '-' },
+	{ "tempel", "", b184, 1, 9, 0, "", '-' },
+	{ "taverne", "", b185, 1, 9, 0, "", '-' },
+	{ "herberge", "", b186, 1, 9, 0, "", '-' },
+	{ "heiler", "", b187, 1, 9, 0, "", '-' },
+	{ "auskunft", "", b188, 1, 9, 0, "", '-' },
+	{ "zauber_analues", "", b189, 1, 9, 0, "", 't' },
+	{ "gebiet_laden", "z", b190, 1, 9, 0, "-", '-' },
+	{ "dungeon_aus", "", b191, 1, 9, 0, "", '-' },
 	{ "reiseereignis", "z", bf_reiseereignis, 1, 9, 0, "-", 'z' },
-	{ "stadtfeld", "z", b192, 1, 9, 0, "-", 'z' },
-	{ "zeit", "z", b193, 0, 9, 0, "-", '-' },
+	{ "stadtfeld", "z", b193, 1, 9, 0, "-", 'z' },
+	{ "zeit", "z", b194, 0, 9, 0, "-", '-' },
 	{ "stunde", "", bf_stunde, 0, 9, 0, "", 'z' },
 	{ "heute", "", bf_heute, 0, 9, 0, "", 'z' },
 	{ "umkehren", "", bf_umkehren, 0, 9, 0, "", '-' },
-	{ "zeit_bis", "z", b197, 0, 9, 0, "-", '-' },
-	{ "zeit_bis_mitternacht", "", b198, 1, 9, 0, "", '-' },
-	{ "tagesuhr", "z", b199, 1, 9, 0, "-", 'z' },
-	{ "jahreszeit", "", b200, 0, 9, 0, "", 'z' },
-	{ "reise", "zz", b201, 1, 9, 0, "--", '-' },
-	{ "zaehler_spiel", "z", b202, 1, 9, 0, "-", '-' },
-	{ "zaehler_wirkung", "z", b203, 1, 9, 0, "-", '-' },
-	{ "zaehler_stab", "z", b204, 1, 9, 0, "-", '-' },
-	{ "zaehler_licht", "z", b205, 1, 9, 0, "-", '-' },
+	{ "zeit_bis", "z", b198, 0, 9, 0, "-", '-' },
+	{ "zeit_bis_mitternacht", "", b199, 1, 9, 0, "", '-' },
+	{ "tagesuhr", "z", b200, 1, 9, 0, "-", 'z' },
+	{ "jahreszeit", "", b201, 0, 9, 0, "", 'z' },
+	{ "reise", "zz", b202, 1, 9, 0, "--", '-' },
+	{ "zaehler_spiel", "z", b203, 1, 9, 0, "-", '-' },
+	{ "zaehler_wirkung", "z", b204, 1, 9, 0, "-", '-' },
+	{ "zaehler_stab", "z", b205, 1, 9, 0, "-", '-' },
+	{ "zaehler_licht", "z", b206, 1, 9, 0, "-", '-' },
 	{ "auskunft_bekannt", "z", bf_auskunft_bekannt, 1, 9, 0, "-", '-' },
-	{ "auskunft_hier", "", b207, 1, 9, 0, "", 'z' },
+	{ "auskunft_hier", "", b208, 1, 9, 0, "", 'z' },
 	{ "abenteuer_ende", "?T", bf_abenteuer_ende, 0, 9, 0, "-", '-' },
 	{ "betrag", "z", bf_betrag, 0, 9, 0, "-", 'z' },
 	{ "stunden", "z", bf_stunden, 0, 9, 0, "-", 'z' },

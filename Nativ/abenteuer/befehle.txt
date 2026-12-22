@@ -84,6 +84,7 @@ zauberprobe = *zauberprobe hzz > z | würfelt eine Probe auf einen Zauber. 1 = g
 !zauberprobe_gruppe = test_spell_group zz > z | wie zauberprobe, aber irgendein Held (zauber, erschwernis)
 gruppenprobe = *gruppenprobe zz > i | die Helden der Gruppe versuchen es der Reihe nach. Ergebnis: der erste, dem es gelingt, -1 = keinem (talent, erschwernis)
 gruppenprobe_eigenschaft = *gruppenprobe_eigenschaft zz > i | wie gruppenprobe mit einer Eigenschaft (eigenschaft, erschwernis)
+war_patzer = *war_patzer > z | 1 = die letzte Probe war ein Patzer, sonst 0. Gleich nach der Probe fragen, am besten im sonst. Nach einer Gruppenprobe: einem der Helden, die es versucht haben, ist ein Patzer passiert. Patzer: eine 20, bei Talenten und Zaubern mit drei Würfeln zwei Zwanzigen
 zauberkosten = get_spell_cost zz > z | Astralpunkte (zauber, halb)
 
 !probenlog = *probenlog zH* > - | schreibt eine Zeile in das Probenlog (art, held, werte ...)
@@ -136,7 +137,7 @@ begleiter_da = *begleiter_da z > z | 1 = dieser eigene Begleiter ist in der Grup
 gib = *gib z?z > z | Gruppe erhält einen Gegenstand, 1 = angenommen (gegenstand, anzahl)
 gib_held = *gib_held hz?z > z | Held erhält einen Gegenstand (held, gegenstand, anzahl)
 nimm_held = *nimm_held hz?z > z | nimmt einem Helden einen Gegenstand ab. 1 = abgegeben, 0 = er hat zu wenige, dann bleibt alles wie es ist (held, gegenstand, anzahl)
-nimm_platz = *nimm_platz hz?z > z | nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: nimm_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held (held, inventarplatz, anzahl)
+leere_platz = *leere_platz hz?z > z | nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: leere_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held (held, inventarplatz, anzahl)
 nimm_gruppe = *nimm_gruppe z?z > z | nimmt der Gruppe einen Gegenstand ab, egal wer ihn trägt. 1 = abgegeben, 0 = zu wenige, dann bleibt alles wie es ist (gegenstand, anzahl)
 platz_von = *platz_von zz > z | Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist (held, gegenstand)
 besitzer = get_first_hero_with_item z > i | erster Held mit dem Gegenstand, -1 = keiner (gegenstand)

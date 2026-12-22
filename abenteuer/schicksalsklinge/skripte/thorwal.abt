@@ -259,7 +259,7 @@ funktion THO_academy()
             i = bezahlstück(ding)
             held = i / 100
             i = i % 100
-            wenn nimm_platz(held, i, 1)
+            wenn leere_platz(held, i, 1)
               eingabe text2(62), 0
               zeile = format(text2(63), name(verfluchter))
               eingabe zeile, 0
@@ -297,7 +297,7 @@ funktion THO_academy()
             i = bezahlstück(ding)
             held = i / 100
             i = i % 100
-            wenn nimm_platz(held, i, 1)
+            wenn leere_platz(held, i, 1)
               academy_analues
             sonst
               eingabe text2(70), 0

@@ -50,6 +50,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `zauberprobe(held, zauber, erschwernis)` | Zahl | würfelt eine Probe auf einen Zauber. 1 = gelungen, 0 = misslungen |
 | `gruppenprobe(talent, erschwernis)` | Held | die Helden der Gruppe versuchen es der Reihe nach. Ergebnis: der erste, dem es gelingt, -1 = keinem |
 | `gruppenprobe_eigenschaft(eigenschaft, erschwernis)` | Held | wie gruppenprobe mit einer Eigenschaft |
+| `war_patzer()` | Zahl | 1 = die letzte Probe war ein Patzer, sonst 0. Gleich nach der Probe fragen, am besten im sonst. Nach einer Gruppenprobe: einem der Helden, die es versucht haben, ist ein Patzer passiert. Patzer: eine 20, bei Talenten und Zaubern mit drei Würfeln zwei Zwanzigen |
 | `zauberkosten(zauber, halb)` | Zahl | Astralpunkte |
 
 ## Helden
@@ -89,7 +90,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `gib(gegenstand [, anzahl])` | Zahl | Gruppe erhält einen Gegenstand, 1 = angenommen |
 | `gib_held(held, gegenstand [, anzahl])` | Zahl | Held erhält einen Gegenstand |
 | `nimm_held(held, gegenstand [, anzahl])` | Zahl | nimmt einem Helden einen Gegenstand ab. 1 = abgegeben, 0 = er hat zu wenige, dann bleibt alles wie es ist |
-| `nimm_platz(held, inventarplatz [, anzahl])` | Zahl | nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: nimm_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held |
+| `leere_platz(held, inventarplatz [, anzahl])` | Zahl | nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: leere_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held |
 | `nimm_gruppe(gegenstand [, anzahl])` | Zahl | nimmt der Gruppe einen Gegenstand ab, egal wer ihn trägt. 1 = abgegeben, 0 = zu wenige, dann bleibt alles wie es ist |
 | `platz_von(held, gegenstand)` | Zahl | Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist |
 | `besitzer(gegenstand)` | Held | erster Held mit dem Gegenstand, -1 = keiner |

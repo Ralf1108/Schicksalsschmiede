@@ -208,13 +208,16 @@ B(begleiter_geht)
 B(gib_held) { return give_new_item_to_hero(get_hero(w[0]), w[1], 1, n > 2 ? w[2] : 1); }
 /* Proben der ganzen Gruppe: der Reihe nach, bis es einem gelingt */
 static int bereit(int i) { struct struct_hero *const h = get_hero(i); return h->typus && h->group_id == gs_active_group_id && check_hero(h); }
-/* ja oder nein. Den Wert des Spiels (-99 = Patzer) zeigt nur das Protokoll, die Schicksalsklinge nimmt talentprobe_wert */
-static int32_t probenwert; static int32_t gelungen(int32_t r) { probenwert = r; return r > 0; }
-B(talentprobe) { (void)n; return gelungen(test_talent(get_hero(w[0]), w[1], (signed char)w[2])); }
-B(eigenschaftsprobe) { (void)n; return gelungen(test_attrib(get_hero(w[0]), w[1], w[2])); }
-B(zauberprobe) { (void)n; return gelungen(test_spell(get_hero(w[0]), w[1], (signed char)w[2])); }
-B(gruppenprobe) { int i; for (i = 0; i <= 6; i++) if (bereit(i) && test_talent(get_hero(i), w[0], (signed char)w[1]) > 0) return i; return -1; }
-B(gruppenprobe_eigenschaft) { int i; for (i = 0; i <= 6; i++) if (bereit(i) && test_attrib(get_hero(i), w[0], w[1]) > 0) return i; return -1; }
+/* ja oder nein. Den Wert des Spiels zeigt nur das Protokoll, die Schicksalsklinge nimmt talentprobe_wert.
+ * Patzer: am Wert nicht zu erkennen (Zauber und Fernkampf liefern -1, zu wenig Astralenergie -99), darum setzt ihn abenteuer_wuerfel() aus den Wuerfen */
+static int32_t probenwert; static int patzer, war_patzer;
+static int32_t gelungen(int32_t r) { probenwert = r; war_patzer = patzer; return r > 0; }
+B(talentprobe) { patzer = 0; return gelungen(test_talent(get_hero(w[0]), w[1], (signed char)w[2])); }
+B(eigenschaftsprobe) { patzer = 0; return gelungen(test_attrib(get_hero(w[0]), w[1], w[2])); }
+B(zauberprobe) { patzer = 0; return gelungen(test_spell(get_hero(w[0]), w[1], (signed char)w[2])); }
+B(gruppenprobe) { int i; patzer = war_patzer = 0; for (i = 0; i <= 6; i++) if (bereit(i) && gelungen(test_talent(get_hero(i), w[0], (signed char)w[1]))) return i; return -1; }
+B(gruppenprobe_eigenschaft) { int i; patzer = war_patzer = 0; for (i = 0; i <= 6; i++) if (bereit(i) && gelungen(test_attrib(get_hero(i), w[0], w[1]))) return i; return -1; }
+B(war_patzer) { return war_patzer; }
 B(bester_held) { int i, b = -1; for (i = 0; i <= 6; i++) if (bereit(i) && (b < 0 || get_hero(i)->talents[w[0]] > get_hero(b)->talents[w[0]])) b = i; return b; }
 static int traegt(int32_t i) { return bf_lebt_in_gruppe(1, &i); }
 static int stueck(int i, int k, int32_t ding) { const struct inventory *const p = &get_hero(i)->inventory[k]; return !ding || p->item_id != ding ? 0 : g_itemsdat[ding].flags.stackable ? p->quantity : 1; }
@@ -238,10 +241,10 @@ B(nimm_held)
 	for (k = 0; k < NR_HERO_INVENTORY_SLOTS && rest > 0; k++) { int m = stueck(w[0], k, w[1]); if (m > rest) m = rest; if (m) { drop_item(get_hero(w[0]), k, m); rest -= m; } }
 	return 1;
 }
-B(nimm_platz)
+B(leere_platz)
 {
 	if (w[1] == -1) return 0;	/* platz_von(): nicht dabei */
-	if (w[1] < 0 || w[1] >= NR_HERO_INVENTORY_SLOTS) { skript_abbruch("nimm_platz: die Plätze eines Helden heißen plätze.kopf bis plätze.rucksack_16, 0 bis 22"); return 0; }
+	if (w[1] < 0 || w[1] >= NR_HERO_INVENTORY_SLOTS) { skript_abbruch("leere_platz: die Plätze eines Helden heißen plätze.kopf bis plätze.rucksack_16, 0 bis 22"); return 0; }
 	{ const struct inventory *const p = &get_hero(w[0])->inventory[w[1]]; return p->item_id ? drop_item(get_hero(w[0]), w[1], n > 2 ? w[2] : g_itemsdat[p->item_id].flags.stackable ? p->quantity : 1) : 0; }
 }
 B(bezahle) { if (w[0] < 0 || get_party_money() < w[0]) return 0; add_party_money(-w[0]); return 1; }
@@ -444,7 +447,7 @@ static const char *wertname(char art, int32_t w)	/* "schloesser" fuer ein Talent
 }
 static const char *const PROTOKOLL_BEFEHLE[] = { "janein", "eingabe", "frage", "frage_pflicht", "frage_n", "dialog", "dialog_pflicht", "dialog_n", "dialog_kurz",
 	"talentprobe", "eigenschaftsprobe", "zauberprobe", "talentprobe_wert", "eigenschaftsprobe_wert", "zauberprobe_wert", "zauberprobe_gruppe", "gruppenprobe", "gruppenprobe_eigenschaft", "kampf", "schaden", "schaden_gruppe",
-	"ap", "ap_jeder", "ap_verteilt", "ap_verlust", "begleiter_kommt", "begleiter_geht", "begleiter_dazu", "gib", "gib_held", "nimm_held", "nimm_platz", "nimm_gruppe", "gib_geld", "bezahle",
+	"ap", "ap_jeder", "ap_verteilt", "ap_verlust", "begleiter_kommt", "begleiter_geht", "begleiter_dazu", "gib", "gib_held", "nimm_held", "leere_platz", "nimm_gruppe", "gib_geld", "bezahle",
 	"versetze", "versetze_stadt", "dungeon_aus", "abenteuer_ende", NULL };
 void skript_protokoll_befehl(int befehl, int n, const int32_t *w, int32_t r, const char *datei, int zeile)
 {
@@ -477,7 +480,7 @@ void skript_protokoll_befehl(int befehl, int n, const int32_t *w, int32_t r, con
 	else if (!strcmp(name, "janein")) snprintf(z + l, sizeof(z) - l, " → %s", r ? "ja" : "nein");
 	else if (!strcmp(name, "eingabe")) { skript_protokoll_text(t, 80, g_text_input_buf); snprintf(z + l, sizeof(z) - l, " → „%s“", t); }
 	else if (!strncmp(name, "gruppenprobe", 12) || !strcmp(name, "zauberprobe_gruppe")) { if (r >= 0 && r <= 6) { skript_protokoll_text(t, 60, get_hero(r)->alias); snprintf(z + l, sizeof(z) - l, " → gelungen: %s", t); } else snprintf(z + l, sizeof(z) - l, " → niemandem gelungen"); }
-	else if (strstr(name, "probe")) snprintf(z + l, sizeof(z) - l, " → %s (%d)", r > 0 ? "gelungen" : "misslungen", (int)(strstr(name, "_wert") ? r : probenwert));
+	else if (strstr(name, "probe")) snprintf(z + l, sizeof(z) - l, " → %s (%d)", r > 0 ? "gelungen" : (strstr(name, "_wert") ? r == -99 : war_patzer) ? "Patzer" : "misslungen", (int)(strstr(name, "_wert") ? r : probenwert));
 	else if (!strcmp(name, "kampf")) snprintf(z + l, sizeof(z) - l, " → %s (%d)", r == 0 ? "gewonnen" : r == 1 ? "verloren" : r == 2 ? "geflohen" : "Ende", (int)r);
 	skript_protokoll(datei, zeile, "%s", z);
 }
@@ -498,6 +501,7 @@ void abenteuer_wuerfel(int art, const char *name, int n, const int *w)
 {
 	static char vorher[160];	/* Talent- oder Zauberprobe: die Wuerfe folgen in der Dreifachprobe */
 	char z[300]; size_t l = 0; int i;
+	if ((art == 1 && n >= 5 && w[4] == -99) || (art == 3 && n >= 11 && w[10] == -99) || (art == 4 && n >= 6 && w[3] == 1 && w[5] == -1)) patzer = 1;
 	if (!skript_protokoll_an()) return;
 	if (art == 4 && n >= 6 && w[3] == 0) { snprintf(vorher, sizeof(vorher), "%s Talentprobe %s (TaW %d, %+d)", pname(name), tname(w[0] >= 0 && w[0] < TA__END ? names_talent[w[0]] : NULL), w[1], w[2]); return; }
 	if (art == 5 && n >= 3) { snprintf(vorher, sizeof(vorher), "%s Zauberprobe %s (ZfW %d, %+d)", pname(name), tname(w[0] >= 0 && w[0] < SP__END ? names_spell[w[0]] : NULL), w[1], w[2]); return; }

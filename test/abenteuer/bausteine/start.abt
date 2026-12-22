@@ -22,6 +22,7 @@ variable notiz
 merker besuche
 merker platz_ok
 merker proben_ok
+merker patzer_ok
 
 bei neues_spiel
   beginn_tag = heute()
@@ -34,15 +35,15 @@ bei neues_spiel
   spruch = losung + " " + (1 + 1)
   notiz = "Tag " + heute()
   notiz = notiz + "!"
-  # nimm_platz: erst zwei Stück, dann ohne Anzahl alles, dann den Kopf
+  # leere_platz: erst zwei Stück, dann ohne Anzahl alles, dann den Kopf
   gib_held 0, gegenstände.pfeil, 5
   p = platz_von(0, gegenstände.pfeil)
   held = 0
   n = held.gepäck_anzahl[p]
-  nimm_platz held, p, 2
+  leere_platz held, p, 2
   platz_ok = held.gepäck_anzahl[p] = n - 2
-  nimm_platz held, p
-  nimm_platz held, plätze.kopf
+  leere_platz held, p
+  leere_platz held, plätze.kopf
   platz_ok = platz_ok und held.gepäck[p] = gegenstände.kein und held.gepäck[plätze.kopf] = gegenstände.kein
   # Proben liefern nur 1 oder 0, auch bei einem Patzer
   proben_ok = wahr
@@ -50,6 +51,22 @@ bei neues_spiel
     n = talentprobe(held, talente.klettern, 5)
     wenn n != 0 und n != 1
       proben_ok = falsch
+  # Patzer: kommt bei jeder Art Probe vor, nie bei einer gelungenen und nie ohne Wurf (Schwerter)
+  a = 0
+  b = 0
+  c = 0
+  falsche = talentprobe(held, talente.schwerter, 0) + war_patzer()
+  für i von 1 bis 2500
+    n = talentprobe(held, talente.klettern, 5)
+    a = a + war_patzer()
+    wenn n und war_patzer()
+      falsche = 1
+  für i von 1 bis 400
+    n = eigenschaftsprobe(held, eigenschaften.mut, 0)
+    b = b + war_patzer()
+    n = talentprobe(held, talente.schusswaffen, 0)
+    c = c + war_patzer()
+  patzer_ok = a > 0 und a < 200 und b > 0 und b < 100 und c > 0 und c < 100 und nicht falsche
 
 # eigener Gegenstand: Bild und Art vom Kristall, Name, Gewicht und Preis eigen
 gegenstand feuerauge namen.feuerauge
