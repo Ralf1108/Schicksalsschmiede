@@ -9,6 +9,9 @@
 void daten_laden(const char *ordner);			/* alle Dateien, die das Skript nennt, dazu kaempfe.json. Fehler: Meldung und Ende */
 const char *daten_laden_versuch(const char *ordner);	/* ebenso, aber ein Fehler ist das Ergebnis, sonst NULL. Zum Neuladen im laufenden Spiel */
 const char *daten_marken(const char *ordner, const char *name, const char *ort);	/* schon vor dem Skript: meldet jede Marke der Karte mit skript_marke(). Ergebnis: Fehler oder NULL, auch wenn die Datei fehlt */
+const char *daten_kampfnamen(const char *ordner, const char *name);	/* schon vor dem Skript: merkt sich die Kaempfe dieser Datei. ordner NULL = von vorn. Ergebnis: Fehler oder NULL */
+void daten_kampfnummern(void);	/* danach: gibt Kaempfen ohne nummer eine und meldet jeden Namen mit skript_kampfname() */
+const char *daten_kampf_name(int nummer, int *selbst);	/* "" = der Kampf hat keinen Namen. selbst = 1: seine Nummer hat das Spiel vergeben, sie kann sich mit der naechsten Version aendern */
 const char *daten_stadtbilder(const char *datei);	/* Unterordner mit den Bildern dieser Stadt, NULL = die des Spiels */
 #define DATEN_AUSSEHEN_MAX 16	/* eigene Aussehen je Stadt, gleich AUSSEHEN_MAX in datseg.h */
 int daten_aussehen_anzahl(const char *datei);	/* eigene Aussehen von Haeusern in dieser Stadt */

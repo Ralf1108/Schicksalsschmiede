@@ -37,13 +37,13 @@
   ],
   "kämpfe": [
     {
-      "nummer": 1,
+      "name": "spinnen",
       "feld": "spinnen",
       "ap": 10,
       "gegner": ["monster.höhlenspinne_stufe_1", "monster.höhlenspinne_stufe_1"]
     },
     {
-      "nummer": 2,
+      "name": "spinnenmutter",
       "feld": "mutter", "flucht": "vor_der_mutter",
       "ap": 15,
       "kampfplatz": "kampfplätze.dungeon_gewölbe",

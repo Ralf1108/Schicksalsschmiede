@@ -66,7 +66,7 @@ ort dorf namen.birkenau, 200, 150
 
 Hat ein Abenteuer `texte_de.json` oder `namen.json`, meldet die Prüfung jeden Text, der noch direkt im Skript oder in einer JSON-Datei steht, als Hinweis mit Datei und Zeile: „Text direkt im Skript“, „Name direkt im Skript“, „Text direkt in der Datei“. So sieht man, was vor einer Übersetzung noch fehlt. Ein Fehler ist es nicht, beides darf gemischt sein.
 
-Nicht gemeldet wird, was das Spiel nicht zeigt: `sprache "en"`, `gleich(…, "de")`, Namen von Dateien und Ordnern (`lade`, `dungeon … "keller"`, `zurück "holz"` im Block `wände`), Texte ohne Buchstaben und der Titel bei `abenteuer`. Abenteuer ohne diese Dateien bekommen keinen Hinweis, wie die ersten Schritte der Anleitung.
+Nicht gemeldet wird, was das Spiel nicht zeigt: `sprache "en"`, Texte rechts von `=` oder `!=` (`sprache_jetzt() = "de"`), Namen von Dateien und Ordnern (`lade`, `dungeon … "keller"`, `zurück "holz"` im Block `wände`), Texte ohne Buchstaben und der Titel bei `abenteuer`. Abenteuer ohne diese Dateien bekommen keinen Hinweis, wie die ersten Schritte der Anleitung.
 
 ## Andere Sprachen
 

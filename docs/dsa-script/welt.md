@@ -16,7 +16,7 @@ ort flomersheim "Flomersheim", 226, 172         # Name, Aufschrift, Lage auf der
     ausgabe "Am Brunnen steht ein Händler."
   stelle 8,5 einmal                     # nur beim ersten Mal
     ausgabe "Flomersheim riecht nach frischem Brot."
-  gebäude "Rehkeule"                    # beim Betreten, Name wie im Stadtplan
+  gebäude "Rehkeule"                    # beim Betreten, Name wie im Stadtplan. Mit einmal dahinter nur beim ersten Mal
     ausgabe "Alle Gespräche verstummen."
 
 kreuzung galgenberg "Galgenberg", 238, 185

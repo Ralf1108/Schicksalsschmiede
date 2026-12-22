@@ -17,10 +17,14 @@ export async function umstellung(lade, laufzeitfehler) {
   A.geh(N, N); gleich('vor dem Keller', A.wo(), [0, 6, 3]); A.geh(O); gleich('Gebäude führt in den Dungeon', A.wo(), [1, 6, 6]);
   A.geh(S); gleich('Ausgang führt zurück vor das Haus', A.wo(), [0, 6, 3]); A.geh(O);
   A.geh(N, N, N, N, N, W, W, W); A.tun(SYMBOL7); if (A.feld(2, 1) === 1) A.tun(SYMBOL7); A.geh(W, W, S, S, S, S); gleich('am Hebel', A.wo(), [1, 1, 5]); gleich('Wand offen, Tür offen', [A.feld(2, 3), A.feld(2, 1)], [0, 2]);
+  // ein Kampf nur mit Namen: in der neuen Version hat er eine andere Nummer, seine Aufstellung aus dem Spielstand kommt mit. Hier zählt ein Byte darin
+  const kampfbyte = (X, nr) => { const p = X.M.FS.cwd() + '/TEMP/FIGHT.LST'; return X.M.FS.analyzePath(p).exists ? X.M.FS.readFile(p)[2 + 216 * nr + 215] : 'keine Datei'; };
+  { const d = new Uint8Array(2 + 216 * 258); d[2 + 216 + 215] = 77; A.M.FS.writeFile(A.M.FS.cwd() + '/TEMP/FIGHT.LST', d); }
   A.speichern(); const alt = A.stand();
 
   const B = await starte('neu'); B.nimm(alt); B.log.length = 0; B.laden();
   gleich('umgestellte Merker', [B.wert('tor_offen'), B.wert('kupfer'), B.wert('besuche')], [70001, 622, 7]);
+  gleich('Text im Merker', B.M.UTF8ToString(B.M._spiel_text(B.M.stringToNewUTF8('losung'))), 'TOR 5!'); gleich('Kampf über den Namen', [kampfbyte(B, 1), kampfbyte(B, 2)], [0, 77]);
   gleich('Feld ist jetzt Wand, also zum Eingang', B.wo(), [2, 6, 6]); gleich('neue Karte mit altem Zustand', [B.feld(2, 3), B.feld(2, 1), B.feld(1, 5), B.feld(10, 4)], [0, 2, 15, 0]);
   B.geh(S); gleich('Rückweg aus dem alten Stand', [B.wo(), B.wert('ort')], [0, 6, 3, 2]); B.geh(S, S); gleich('einmal gilt weiter', [B.wo(), B.wert('besuche')], [0, 6, 5, 7]);
   B.speichern(); const neu = B.stand(); B.laden(); gleich('nicht noch einmal umgestellt', [B.wert('tor_offen'), B.wo()], [70001, 0, 6, 5]);

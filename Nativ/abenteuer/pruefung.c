@@ -53,6 +53,7 @@ static int lies(int datei, uint8_t *z, int platz)
 	n = read_archive_file(h, z, (uint16_t)platz); close(h); return n;
 }
 static int wort(const uint8_t *p) { return p[0] | p[1] << 8; }
+static const char *kampftitel(int nummer) { static char z[4][80]; static int i; const char *const n = daten_kampf_name(nummer, NULL); i = (i + 1) % 4; if (*n) snprintf(z[i], sizeof(z[i]), "%s", n); else snprintf(z[i], sizeof(z[i]), "%d", nummer); return z[i]; }
 static int gerufen(const char *befehl) { const struct skript_aufruf *a; int i; for (i = 0; (a = skript_aufruf(i)); i++) if (!strcmp(a->befehl, befehl)) return 1; return 0; }
 static const int dx[4] = { 0, 1, 0, -1 }, dy[4] = { -1, 0, 1, 0 };
 
@@ -110,6 +111,11 @@ static void ein_dungeon(int d)
 			if (e < g.ebenen && begehbar(e, x, y)) laufe(e, x, y);
 		}
 	}
+	if (skript_titel() && !skript_dungeon_ausgang(d)) {	/* kommt man wieder hinaus? */
+		static const char *const hinaus[] = { "dungeon_verlassen", "dungeon_betreten", "dungeon_aus", "abenteuer_ende", NULL }; const struct skript_aufruf *a; int k, da = 0;
+		for (i = 0; !da && (a = skript_aufruf(i)); i++) if (!a->dungeon || a->dungeon == d) for (k = 0; hinaus[k]; k++) da |= !strcmp(a->befehl, hinaus[k]);
+		if (!da) hinweis(s->q, "aus diesem Dungeon führt nichts hinaus. Ein Feld der Karte bekommt in felder die art ausgang, oder das Skript ruft dungeon_verlassen");
+	}
 	for (i = 0; skript_eintrag(i, &art, &f, &q); i++) if (art == EV_dungeon_stelle && f >> 16 == d) {
 		const int ohne = skript_eintrag_ohne_weg(i);
 		e = f >> 12 & 15; x = f >> 8 & 15; y = f & 15; stellen++;
@@ -135,7 +141,7 @@ static void ein_dungeon(int d)
 	for (i = 0; i + 14 <= wort(g.d); i += 14) {
 		const uint8_t *p = g.d + 4 + i; f = wort(p); if (f == 0xffff) break;
 		e = f >> 12; x = f >> 8 & 15; y = f & 15;
-		if (!g.erreicht[e][y * 16 + x]) hinweis(json(name, daten_kampf_zeile(wort(p + 2), NULL)), "Kampf %d: zum Feld %d,%d,%d führt vom Eingang kein Weg", wort(p + 2), e, x, y);
+		if (!g.erreicht[e][y * 16 + x]) hinweis(json(name, daten_kampf_zeile(wort(p + 2), NULL)), "Kampf %s: zum Feld %d,%d,%d führt vom Eingang kein Weg", kampftitel(wort(p + 2)), e, x, y);
 	}
 	for (i = wort(g.d + 2); i + 8 <= g.dn && (f = wort(g.d + 4 + i)) != 0xffff; i += 4) {
 		const uint8_t *p = g.d + 4 + i; const int z = (f >> 12) + (p[2] & 0x80 ? 1 : -1);
@@ -264,7 +270,7 @@ static int aufstellen(struct fight *f, int nummer, struct skript_quelle q)
 			if (!passt(o[k].heroes[i].x, o[k].heroes[i].y, 0, 0)) gut = 0;
 			for (j = 0; j < i; j++) if (o[k].heroes[j].x == o[k].heroes[i].x && o[k].heroes[j].y == o[k].heroes[i].y) gut = 0;
 		}
-		if (!gut) { fehler(q, "Kampf %d: helden fehlt, und für den Kampfplatz %d kennt das Spiel keine passende Aufstellung. Nimm einen anderen Kampfplatz oder nenne 7 Plätze", nummer, f->scenario_id); return 0; }
+		if (!gut) { fehler(q, "Kampf %s: helden fehlt, und für den Kampfplatz %d kennt das Spiel keine passende Aufstellung. Nimm einen anderen Kampfplatz oder nenne 7 Plätze", kampftitel(nummer), f->scenario_id); return 0; }
 		memcpy(f->heroes, o[k - 1].heroes, sizeof(f->heroes)); for (i = 0; i < 7; i++) f->heroes[i].round_appear = 0;
 	}
 	for (i = 0; i < 7; i++) belege(f->heroes[i].x, f->heroes[i].y, 0, 0);
@@ -274,7 +280,7 @@ static int aufstellen(struct fight *f, int nummer, struct skript_quelle q)
 			const int b = o[k].enemies[j].viewdir & 3; int dx_, dy_;
 			for (dy_ = -weit; dy_ <= weit && e->x < 0; dy_++) for (dx_ = -weit; dx_ <= weit && e->x < 0; dx_++) if (passt(o[k].enemies[j].x + dx_, o[k].enemies[j].y + dy_, b, lang)) { e->x = (int8_t)(o[k].enemies[j].x + dx_); e->y = (int8_t)(o[k].enemies[j].y + dy_); e->viewdir = (int8_t)b; }
 		}
-		if (e->x < 0) { fehler(q, "Kampf %d: für Gegner %d ist auf dem Kampfplatz %d kein Platz bekannt. Nenne x, y und blick", nummer, i + 1, f->scenario_id); return 0; }
+		if (e->x < 0) { fehler(q, "Kampf %s: für Gegner %d ist auf dem Kampfplatz %d kein Platz bekannt. Nenne x, y und blick", kampftitel(nummer), i + 1, f->scenario_id); return 0; }
 		belege(e->x, e->y, e->viewdir & 3, lang);
 	}
 	return 1;
@@ -292,14 +298,14 @@ static void kaempfe(void)
 		if (!aufstellen(daten_kampf_aufstellen(i), nummer, q)) continue;
 		for (j = 0; j < 20; j++) if (f->enemies[j].monster_id) {
 			const int x = f->enemies[j].x, y = f->enemies[j].y, id = f->enemies[j].monster_id;
-			if (!FREI(x, y)) { fehler(q, "Kampf %d: Gegner %d steht auf %d,%d in einem Hindernis. Was frei ist, zeigt python Nativ/tools/kampfplatz.py %d", nummer, j + 1, x, y, f->scenario_id); continue; }
+			if (!FREI(x, y)) { fehler(q, "Kampf %s: Gegner %d steht auf %d,%d in einem Hindernis. Was frei ist, zeigt python Nativ/tools/kampfplatz.py %d", kampftitel(nummer), j + 1, x, y, f->scenario_id); continue; }
 			if (zwei_felder(id)) {
 				const int b = f->enemies[j].viewdir & 3, sx = x + hx[b], sy = y + hy[b]; int l;
-				if (!FREI(sx, sy)) hinweis(q, "Kampf %d: Gegner %d ist zwei Felder lang, sein hinteres Feld %d,%d ist nicht frei", nummer, j + 1, sx, sy);
-				for (l = 0; l < 20; l++) if (l != j && f->enemies[l].monster_id && f->enemies[l].round_appear == f->enemies[j].round_appear && f->enemies[l].x == sx && f->enemies[l].y == sy) hinweis(q, "Kampf %d: Gegner %d ist zwei Felder lang, auf seinem hinteren Feld %d,%d steht Gegner %d", nummer, j + 1, sx, sy, l + 1);
+				if (!FREI(sx, sy)) hinweis(q, "Kampf %s: Gegner %d ist zwei Felder lang, sein hinteres Feld %d,%d ist nicht frei", kampftitel(nummer), j + 1, sx, sy);
+				for (l = 0; l < 20; l++) if (l != j && f->enemies[l].monster_id && f->enemies[l].round_appear == f->enemies[j].round_appear && f->enemies[l].x == sx && f->enemies[l].y == sy) hinweis(q, "Kampf %s: Gegner %d ist zwei Felder lang, auf seinem hinteren Feld %d,%d steht Gegner %d", kampftitel(nummer), j + 1, sx, sy, l + 1);
 			}
 		}
-		for (j = 0; j < 7; j++) if (!FREI(f->heroes[j].x, f->heroes[j].y)) fehler(q, "Kampf %d: Held %d steht auf %d,%d in einem Hindernis. Was frei ist, zeigt python Nativ/tools/kampfplatz.py %d", nummer, j + 1, f->heroes[j].x, f->heroes[j].y, f->scenario_id);
+		for (j = 0; j < 7; j++) if (!FREI(f->heroes[j].x, f->heroes[j].y)) fehler(q, "Kampf %s: Held %d steht auf %d,%d in einem Hindernis. Was frei ist, zeigt python Nativ/tools/kampfplatz.py %d", kampftitel(nummer), j + 1, f->heroes[j].x, f->heroes[j].y, f->scenario_id);
 	}
 }
 
@@ -335,7 +341,7 @@ static void aufrufe(void)
 			if (b[0] == 'v' && f & 4 && !liegt(w[2], 0, 3)) fehler(a->q, "versetze: der Blick ist nord, ost, süd oder west");
 		}
 	}
-	for (i = 0; !offen && (k = daten_kampf(i, &nummer)); i++) if (!daten_kampf_feld(i) && !kaempfe_da[nummer]) { struct skript_quelle q; j = daten_kampf_zeile(nummer, &datei); q.datei = datei; q.zeile = j; hinweis(q, "Kampf %d hat kein feld, und das Skript beginnt ihn nie", nummer); }
+	for (i = 0; !offen && (k = daten_kampf(i, &nummer)); i++) if (!daten_kampf_feld(i) && !kaempfe_da[nummer]) { struct skript_quelle q; j = daten_kampf_zeile(nummer, &datei); q.datei = datei; q.zeile = j; hinweis(q, "Kampf %s hat kein feld, und das Skript beginnt ihn nie", kampftitel(nummer)); }
 	if (skript_titel() && !skript_beginn() && !skript_ereignis_da(EV_neues_spiel)) { struct skript_quelle q = { "start.abt", 0 }; hinweis(q, "wo das Abenteuer beginnt, steht nirgends: es fehlt beginn oder bei neues_spiel"); }
 }
 
@@ -520,7 +526,7 @@ void pruefung(const char *ordner)
 			printf("Aufbau: version %d\n", skript_version()); skript_aufbau();
 			for (i = 1; (o = skript_ort(i)); i++) printf("Aufbau: %s %s\n", o->kreuzung ? "kreuzung" : "ort", o->name);
 			for (i = 1; (n = skript_dungeonname(i)); i++) printf("Aufbau: dungeon %s\n", n);
-			for (i = 0; daten_kampf(i, &nummer); i++) printf("Aufbau: kampf %d\n", nummer);
+			for (i = 0; daten_kampf(i, &nummer); i++) { int selbst; const char *const k = daten_kampf_name(nummer, &selbst); if (selbst) printf("Aufbau: kampf %s\n", k); else printf("Aufbau: kampf %d\n", nummer); }
 			{ const struct skript_gegenstand *g; for (i = SKRIPT_GEGENSTAND_ERSTER; (g = skript_gegenstand(i)); i++) printf("Aufbau: gegenstand %s %d\n", g->name + 13, i); }
 		}
 		for (i = 0; i < hinweis_n; i++) printf("Hinweis: %s\n", hinweise[i].text);

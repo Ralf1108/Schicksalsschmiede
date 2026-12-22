@@ -281,7 +281,7 @@ function zaehler(dok) {
 /* ---------- Umbenennen (F2): texte.x, namen.x, ressourcen.x in allen Dateien des Abenteuers ---------- */
 function umbenennenVorbereiten(dok, pos) {
   if (!imAbenteuer(dok)) return; const w = wortBei(dok, pos);
-  if (!w || !/^(texte|namen|ressourcen)\./i.test(w.wort)) throw new Error('Umbenennen geht bei texte., namen. und ressourcen.');
+  if (!w || !/^(texte|namen|ressourcen|kämpfe|kaempfe)\./i.test(w.wort)) throw new Error('Umbenennen geht bei texte., namen., ressourcen. und kämpfe.');
   const name = w.wort.slice(w.wort.indexOf('.') + 1), r = new vscode.Range(w.bereich.end.line, w.bereich.end.character - name.length, w.bereich.end.line, w.bereich.end.character);
   return { range: r, placeholder: name };
 }

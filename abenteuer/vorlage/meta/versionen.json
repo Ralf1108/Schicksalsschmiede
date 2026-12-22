@@ -8,7 +8,7 @@
       "einmal": ["dorf.704", "keller.807"],
       "ort": ["dorf"],
       "dungeon": ["keller"],
-      "kampf": [1, 2]
+      "kampf": ["spinnen", "spinnenmutter"]
     }
   }
 }

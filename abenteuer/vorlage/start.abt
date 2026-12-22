@@ -104,8 +104,8 @@ dungeon keller "keller"
     sonst
       ausgabe texte.spuren_nichts
 
-  kampftext (kampf)                   # vor jedem Kampf, kampf ist seine Nummer aus keller.json
-    wenn kampf = 2
+  kampftext (kampf)                   # vor jedem Kampf, die Namen der Kämpfe stehen in keller.json
+    wenn kampf = kämpfe.spinnenmutter
       ausgabe texte.spinnenmutter
     sonst
       ausgabe texte.spinnen_greifen_an

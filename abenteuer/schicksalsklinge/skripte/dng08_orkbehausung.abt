@@ -167,7 +167,7 @@ dungeon 8
         gs_dng08_secret_door_status = geheimtüren.discovered
         zeile = format(text(29), name(held))
         zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, 2)) > 0, text(30), text(31)), fürwort(held.geschlecht, fälle.nominativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn wert > 0
           karte[8 * 16 + 4] = 0
           gs_dng08_secret_door_status = geheimtüren.open
@@ -212,7 +212,7 @@ dungeon 8
       wenn nicht gs_dng08_chest2_looted
         wenn talentprobe(erster_held(), talente.sprachen, 2) > 0
           eingabe text(27), 10
-          wenn gleich(eingabe_text(), "TAIRACH")
+          wenn eingabe_text() = "TAIRACH"
             truhe_beute
           sonst wenn truhe_hat_falle()
             truhe_falle

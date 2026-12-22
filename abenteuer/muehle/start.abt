@@ -56,7 +56,7 @@ funktion hauptmann_szene()
           nimm_gruppe gegenstände.schnapsflasche
         jelka_befreien(texte.der_hauptmann_trinkt_gierig)
         zurück 0
-  wenn kampf(2) = kampfausgang.gewonnen
+  wenn kampf(kämpfe.hauptmann) = kampfausgang.gewonnen
     jelka_befreien(texte.der_hauptmann_fällt_ihr)
 
 funktion alte_frau()

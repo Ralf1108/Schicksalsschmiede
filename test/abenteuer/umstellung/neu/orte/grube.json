@@ -22,5 +22,6 @@
   ],
   "felder": {"e": "eingang", "h": "hebel", "t": {"name": "tor", "art": "treppe_hinauf"}},
   "tore": [{"feld": "tor", "bild": "nord"}],
-  "türen": [{"feld": [2, 1], "einschlagen": 0}]
+  "türen": [{"feld": [2, 1], "einschlagen": 0}],
+  "kämpfe": [{"name": "vorher", "gegner": ["monster.höhlenspinne_stufe_1"]}]
 }

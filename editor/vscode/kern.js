@@ -14,7 +14,7 @@ const STICHWORT = {
   wenn: 'Nur wenn die Bedingung stimmt, läuft der eingerückte Teil darunter. Weiter geht es mit `sonst wenn` und `sonst`', sonst: 'läuft, wenn die Bedingung bei `wenn` nicht stimmt', für: 'Schleife: `für jeden held` oder `für i von 0 bis 6`', jeden: 'in `für jeden held`: alle lebenden Helden der Gruppe',
   von: '`für i von 0 bis 6`, im `weg`: `von ort nach ort`', bis: '`für i von 0 bis 6`, `wiederhole` … `bis bedingung`', solange: 'Schleife, prüft vor jedem Durchlauf', wiederhole: 'Schleife bis `bis bedingung`, prüft nach jedem Durchlauf',
   abbruch: 'verlässt die Schleife', weiter: 'nächster Durchlauf der Schleife', zurück: 'beendet Funktion oder Block, mit Ergebnis: `zurück 1`', bleibt_draußen: 'im Block `gebäude`: beendet ihn, die Gruppe bleibt vor dem Haus. Ohne diese Zeile geht sie danach hinein. Bei der Art `sonder` bleibt sie immer draußen', nichts: 'tut nichts, für leere Blöcke', und: 'beides wahr', oder: 'eines wahr', nicht: 'verneint',
-  wahl: '`wahl(bedingung, dann, sonst)`: wählt einen Wert, nur der passende Teil wird berechnet', wahr: 'Ja, als Zahl 1', falsch: 'Nein, als Zahl 0', einmal: 'nach `stelle`: nur beim ersten Betreten',
+  wahl: '`wahl(bedingung, dann, sonst)`: wählt einen Wert, nur der passende Teil wird berechnet', wahr: 'Ja, als Zahl 1', falsch: 'Nein, als Zahl 0', einmal: 'nach `stelle` oder `gebäude "Name"`: nur beim ersten Betreten',
   nenne: 'eigener Name für ein Ding des Spiels: `nenne mein_oger = monster.oger`. Danach steht `mein_oger` überall, wo `monster.oger` stehen kann, mit derselben Hilfe und Prüfung. Für Zahlen gibt es `zahl`',
   merker: 'merkt sich eine Zahl, auch im Spielstand. Ohne Angabe beginnt er mit 0, also „nein“. Für alles, was die Geschichte sich merken muss: `merker auftrag`, `merker preis = 5`, mehrere auf einmal: `merker tür[4] = 1, 2`', variable: 'wird **nicht** gespeichert, beginnt nach Laden wieder mit dem Anfangswert', zahl: 'gibt einer festen Zahl einen Namen: `zahl preis = 20`',
   funktion: 'eigener Befehl: `funktion name(a, b)`, Ergebnis mit `zurück`', ort: 'Ort der eigenen Welt: `ort name "Aufschrift", x, y`', kreuzung: 'Kreuzung der eigenen Welt: `kreuzung name "Aufschrift", x, y`', weg: 'Weg der eigenen Welt: `weg name`, darin `von … nach …`, `länge`',
@@ -124,6 +124,10 @@ function vorschlaege(vor, info, L, leer = false, block = null, wo = null) {   //
     for (const e of tabelle(info, gp[1]).values()) R.push({ label: e.name, art: 'text', detail: e.text.slice(0, 60), doku: e.text });
     return { teil: gp[2] || '', liste: R };
   }
+  if (gp && ascii(gp[1]) === 'kaempfe' && !info.intern) {   // kämpfe.| : Kämpfe mit "name" aus den Karten und kaempfe.json
+    for (const k of kampfNamen(info).values()) R.push({ label: k.name, art: 'name', detail: k.gegner, doku: kampfHilfe(k) });
+    return { teil: gp[2] || '', liste: R };
+  }
   if (gp) {   // gegenstände.| : die Namen der Gruppe
     const g = L.gruppen.get(ascii(gp[1]));
     if (!g) {   // wer.| : die Werte eines Helden, wer ist der Name, der ihn hält
@@ -159,6 +163,7 @@ function vorschlaege(vor, info, L, leer = false, block = null, wo = null) {   //
   for (const g of Object.keys(L.namen)) if (L.namen[g].some(x => !x[2] || info.intern)) R.push({ label: g + '.', art: 'gruppe', detail: `feste Namen, ${L.namen[g].length}`, nochmal: true });
   if (info.texte.size) R.push({ label: 'texte.', art: 'gruppe', detail: `Texte aus texte_de.json, ${info.texte.size}`, nochmal: true });
   if (info.namen.size) R.push({ label: 'namen.', art: 'gruppe', detail: `Namen aus namen.json, ${info.namen.size}`, nochmal: true });
+  if (!info.intern && kampfNamen(info).size) R.push({ label: 'kämpfe.', art: 'gruppe', detail: `Kämpfe des Abenteuers, ${kampfNamen(info).size}`, nochmal: true });
   if (info.ressourcen.size) R.push({ label: 'ressourcen.', art: 'gruppe', detail: `Bilder aus ressourcen.json, ${info.ressourcen.size}`, nochmal: true });
   for (const e of info.eigene) if (!GRUPPE_EIGEN[e.art] && !gesehen.has(ascii(e.name))) {
     gesehen.add(ascii(e.name));
@@ -221,6 +226,7 @@ function hilfe(wort, zeile, info, L, wo) {   // wo = {datei, zeile (ab 0), spalt
     const g = gebaeudearten(info).get(ascii(p[1])); if (!g) return `**${wort}**\n\nsteht nicht in allgemein/gebaeudearten.json`;
     return `**Gebäudeart ${g.name}**\n\nwie \`${g.wie || '?'}\`, ${aussehenText(g.aussehen, info)}\n\nallgemein/gebaeudearten.json, Zeile ${g.zeile}. Im Stadtplan: \`"art": "gebäudearten.${g.name}"\``;
   }
+  if (p.length === 2 && ascii(p[0]) === 'kaempfe' && !info.intern) { const k = kampfNamen(info).get(ascii(p[1])); return k ? kampfHilfe(k) : `**${wort}**\n\nsteht in keiner Karte und nicht in allgemein/kaempfe.json`; }
   if (p.length === 2 && p[0] === 'aussehen' && AUSSEHEN[ascii(p[1])]) return `**${wort}**\n\n${AUSSEHEN[ascii(p[1])]}. Die vier Häuser des Spiels sind gleich groß, sie unterscheiden sich nur im Bild.\n\n[Gebäudearten und Aussehen](${ANLEITUNG}daten.md#gebäudearten-und-aussehen)`;
   const o = wo && originalHilfe(wort, zeile, info, L, wo); if (o) return o;
   if (p.length > 1) {
@@ -688,6 +694,7 @@ function definition(wort, zeile, info, wo) {   // wo: {datei, zeile ab 0} im Skr
   if (mk) { if (!wo.json) return { datei: path.join(info.ordner, mk.karte), zeile: mk.marke.zeile }; const b = markeVerweise(info, mk).find(v => v.block) || (wo.zeile !== mk.marke.zeile - 1 && { datei: mk.karte, zeile: mk.marke.zeile }); return b ? { datei: path.join(info.ordner, b.datei), zeile: b.zeile } : null; }   // ohne Block: von "feld" zur Marke
   const l = /^\s*lade\s+"([^"]+)"/.exec(zeile); if (l) return { datei: path.join(info.ordner, 'skripte', l[1] + '.abt'), zeile: 1 };
   const ga = /^geb(ä|ae)udearten\.(.+)$/.exec(wort); if (ga) { const g = gebaeudearten(info).get(ascii(ga[2])); return g ? { datei: path.join(info.ordner, 'allgemein', 'gebaeudearten.json'), zeile: g.zeile } : null; }
+  const ka = /^k(ä|ae)mpfe\.(.+)$/.exec(wort); if (ka) { const k = kampfNamen(info).get(ascii(ka[2])); return k ? { datei: path.join(info.ordner, k.datei), zeile: k.zeile } : null; }
   const t = /^(texte|namen|ressourcen)\.(.+)$/i.exec(wort); if (t) { const e = tabelle(info, t[1]).get(ascii(t[2])); return e ? { datei: path.join(info.ordner, 'allgemein', TABELLE[ascii(t[1])]), zeile: e.zeile } : null; }
   const e = eigen(info, wort.split('.').pop()); return e ? { datei: path.join(info.ordner, e.datei), zeile: e.zeile } : null;
 }
@@ -699,6 +706,12 @@ const EINTRAG_IN = (art, d) => art === 'namen' ? d === 'allgemein/namen.json' : 
 // Alle Stellen zu texte.x oder namen.x: Skripte, JSON-Dateien, der Eintrag selbst und seine Übersetzungen. {datei, zeile ab 1, spalte ab 0, laenge}
 function verweise(wort, info, wo) {
   const mk = markeVon(wort, info, wo); if (mk) return markeVerweise(info, mk);
+  const ka = /^k(?:ä|ae)mpfe\.(.+)$/.exec(wort); if (ka) {   // im Skript kämpfe.x, dazu der Eintrag in der Karte
+    const k = kampfNamen(info).get(ascii(ka[1])), R = [];
+    if (k) for (const [d, Z] of Object.entries(info.zeilen)) Z.forEach((s, i) => { for (const x of s.replace(/"[^"]*"|#.*$/g, y => ' '.repeat(y.length)).matchAll(new RegExp(`(?<![${BUCHSTABE}.])(kämpfe|kaempfe)\\.(${WORT})`, 'g'))) if (ascii(x[2]) === ascii(k.name)) R.push({ datei: d, zeile: i + 1, spalte: x.index, laenge: x[0].length, vorsatz: x[1].length + 1 }); });
+    if (k) R.push({ datei: k.datei, zeile: k.zeile, spalte: k.spalte, laenge: k.name.length, vorsatz: 0, eintrag: true });
+    return R;
+  }
   const m = /^(texte|namen|ressourcen)\.(.+)$/i.exec(wort); if (!m) return [];
   const art = ascii(m[1]), name = ascii(m[2]), R = [], im = new RegExp(`\\b(texte|namen|ressourcen)\\.(${WORT})`, 'gi');
   for (const [d, Z] of Object.entries(info.zeilen)) Z.forEach((s, i) => { const ohne = s.replace(/"[^"]*"|#.*$/g, x => ' '.repeat(x.length)); for (const x of ohne.matchAll(im)) if (ascii(x[1]) === art && ascii(x[2]) === name) R.push({ datei: d, zeile: i + 1, spalte: x.index, laenge: x[0].length, vorsatz: x[1].length + 1 }); });
@@ -714,7 +727,15 @@ function verweise(wort, info, wo) {
 // Umbenennen (F2): texte.x, namen.x, ressourcen.x überall, dazu der Eintrag selbst und bei texte. jede Übersetzung.
 // -> {fehler} oder {aenderungen: [{datei, zeile ab 1, spalte ab 0, laenge, text}]}
 function umbenennen(wort, neu, info) {
-  const m = /^(texte|namen|ressourcen)\.(.+)$/i.exec(wort); if (!m) return { fehler: 'Umbenennen geht bei texte., namen. und ressourcen.' };
+  const ka = /^k(?:ä|ae)mpfe\.(.+)$/.exec(wort);
+  if (ka) {
+    neu = String(neu).trim().replace(/^k(ä|ae)mpfe\./i, ''); const K = kampfNamen(info);
+    if (!/^[a-z0-9_äöüß]{1,40}$/.test(neu)) return { fehler: 'Nur Kleinbuchstaben, Ziffern und _' };
+    if (!K.has(ascii(ka[1]))) return { fehler: `${wort} steht in keiner Karte und nicht in allgemein/kaempfe.json` };
+    if (ascii(neu) !== ascii(ka[1]) && K.has(ascii(neu))) return { fehler: `kämpfe.${neu} gibt es schon` };
+    return { aenderungen: verweise(wort, info).map(v => ({ datei: v.datei, zeile: v.zeile, spalte: v.spalte + v.vorsatz, laenge: v.laenge - v.vorsatz, text: neu })) };
+  }
+  const m = /^(texte|namen|ressourcen)\.(.+)$/i.exec(wort); if (!m) return { fehler: 'Umbenennen geht bei texte., namen., ressourcen. und kämpfe.' };
   const art = ascii(m[1]); neu = String(neu).trim().replace(new RegExp(`^${m[1]}\\.`, 'i'), '');
   if (!/^[a-z0-9_äöüß]+$/.test(neu)) return { fehler: 'Nur Kleinbuchstaben, Ziffern und _' };
   if (!tabelle(info, art).has(ascii(m[2]))) return { fehler: `${wort} steht nicht in ${TABELLE[art]}` };
@@ -833,6 +854,23 @@ function jsonMarke(datei, zeilen, nr, spalte, info) {
 // Was steht in einer JSON-Datei an der Stelle? Ein Verweis "texte.x" oder in texte_de.json und namen.json der Name eines Eintrags. -> {wort, start, ende} oder null
 /* --- Gebäudearten (allgemein/gebaeudearten.json) und die Häuser des Spiels (aussehen.x) --- */
 const AUSSEHEN = { steinhaus: 'Steinhaus mit Strohdach, Treppe vor der Tür (Haus 1 des Spiels, `a` im Plan)', blockhaus: 'Blockhaus aus Stämmen mit rot-weißen Fensterläden (Haus 2, `b`)', fachwerk: 'Fachwerkhaus (Haus 3, `c`)', ziegeldach: 'Steinhaus mit rotem Ziegeldach und Efeu (Haus 4, `d`)' };
+/* --- Kämpfe mit "name" in orte/*.json und allgemein/kaempfe.json, im Skript kämpfe.x --- */
+function kampfNamen(info) {   // -> Map name -> {name, datei, zeile ab 1, spalte ab 0, gegner, feld}
+  const R = new Map();
+  for (const [datei, Z] of Object.entries(info.json || {})) {
+    if (!/^orte\/|^allgemein\/kaempfe\.json$/.test(datei)) continue;
+    const ab = Z.findIndex(z => /"k(ä|ae)mpfe"\s*:/.test(z)); if (ab < 0) continue;
+    let J; try { J = JSON.parse(Z.join('\n')); } catch { continue; }
+    for (const k of [].concat(J['kämpfe'] || J.kaempfe || [])) {
+      if (!k || typeof k.name !== 'string' || R.has(ascii(k.name))) continue;
+      let zeile = 0, spalte = 0; for (let i = ab; i < Z.length && !zeile; i++) { const x = new RegExp(`"name"\\s*:\\s*"${k.name.replace(/[^\wäöüß]/g, '\\$&')}"`).exec(Z[i]); if (x) { zeile = i + 1; spalte = x.index + x[0].length - k.name.length - 1; } }
+      const zahl = new Map(); for (const g of k.gegner || []) { const n = String(g && g.art || g).replace(/^monster\./, ''); zahl.set(n, (zahl.get(n) || 0) + 1); }
+      R.set(ascii(k.name), { name: k.name, datei, zeile, spalte, feld: k.feld, gegner: [...zahl].map(([n, z]) => `${z}x ${n}`).join(', ') });
+    }
+  }
+  return R;
+}
+function kampfHilfe(k) { return `**Kampf ${k.name}**\n\nGegner: ${k.gegner || '?'}${k.feld ? '\n\nbeginnt von selbst auf dem Feld ' + JSON.stringify(k.feld) : ''}\n\n${k.datei}, Zeile ${k.zeile}. Im Skript: \`wenn kampf(kämpfe.${k.name}) = kampfausgang.gewonnen\``; }
 function gebaeudearten(info) {   // -> Map name -> {name, zeile ab 1, wie, aussehen}
   const R = new Map(), Z = info.json?.['allgemein/gebaeudearten.json'] || [];
   Z.forEach((s, i) => { const m = /^\s*"([^"\\]+)"\s*:\s*\{(.*)$/.exec(s); if (!m || m[1] === 'notiz') return; const w = k => (new RegExp(`"${k}"\\s*:\\s*"([^"\\\\]*)"`).exec(m[2]) || [])[1]; R.set(ascii(m[1]), { name: m[1], zeile: i + 1, wie: w('wie'), aussehen: w('aussehen') }); });

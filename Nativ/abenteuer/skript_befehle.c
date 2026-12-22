@@ -43,7 +43,6 @@ B(text) { return skript_text_neu(get_tx(w[0])); }
 B(text2) { return skript_text_neu(get_tx2(w[0])); }
 B(spieltext) { return skript_text_neu(get_ttx(w[0])); }
 B(name) { return skript_text_neu(get_hero(w[0])->alias); }
-B(gleich) { return !strcmp(TXT(0), TXT(1)); }
 B(eingabe_text) { return skript_text_neu(g_text_input_buf); }
 B(gespraechstitel) { return skript_text_neu(g_dialog_title ? g_dialog_title : ""); }
 B(gespraechstitel_setze) { static char t[80]; snprintf(t, sizeof(t), "%s", TXT(0)); g_dialog_title = t; return 0; }
@@ -74,7 +73,6 @@ B(format)	/* nur %s, %d, %i, %u, %c, %% mit Breite; alles andere bleibt stehen *
 	}
 	puffer[k] = 0; return skript_text_neu(puffer);
 }
-B(verbinde) { int i; puffer[0] = 0; for (i = 0; i < n; i++) strncat(puffer, TXT(i), sizeof(puffer) - strlen(puffer) - 1); return skript_text_neu(puffer); }
 
 /* Fenster: in der Breite des Abenteuers (textbreite), aber breiter, wenn der Text sonst nicht auf den Bildschirm passt. In eigenstaendigen
  * Abenteuern schon dann, wenn er hoeher als zehn Zeilen wuerde oder eine Antwort umbraeche */
@@ -221,6 +219,19 @@ B(nimm_gruppe)
 		if (m) { drop_item(get_hero(i), k, m); rest -= m; }
 	}
 	return 1;
+}
+B(nimm_held)
+{
+	int rest = n > 2 ? w[2] : 1, k;
+	if (w[1] <= 0 || g_itemsdat[w[1]].flags.undroppable || bf_anzahl_held(2, w) < rest) return 0;
+	for (k = 0; k < NR_HERO_INVENTORY_SLOTS && rest > 0; k++) { int m = stueck(w[0], k, w[1]); if (m > rest) m = rest; if (m) { drop_item(get_hero(w[0]), k, m); rest -= m; } }
+	return 1;
+}
+B(nimm_platz)
+{
+	if (w[1] == -1) return 0;	/* platz_von(): nicht dabei */
+	if (w[1] < 0 || w[1] >= NR_HERO_INVENTORY_SLOTS) { skript_abbruch("nimm_platz: das Gepäck hat die Plätze 0 bis 22"); return 0; }
+	return drop_item(get_hero(w[0]), w[1], w[2]);
 }
 B(bezahle) { if (w[0] < 0 || get_party_money() < w[0]) return 0; add_party_money(-w[0]); return 1; }
 B(dukaten) { return w[0] * 100; }
@@ -422,7 +433,7 @@ static const char *wertname(char art, int32_t w)	/* "schloesser" fuer ein Talent
 }
 static const char *const PROTOKOLL_BEFEHLE[] = { "janein", "eingabe", "frage", "frage_pflicht", "frage_n", "dialog", "dialog_pflicht", "dialog_n", "dialog_kurz",
 	"talentprobe", "eigenschaftsprobe", "zauberprobe", "zauberprobe_gruppe", "gruppenprobe", "gruppenprobe_eigenschaft", "kampf", "schaden", "schaden_gruppe",
-	"ap", "ap_jeder", "ap_verteilt", "ap_verlust", "begleiter_kommt", "begleiter_geht", "begleiter_dazu", "gib", "gib_held", "nimm", "nimm_gruppe", "gib_geld", "bezahle",
+	"ap", "ap_jeder", "ap_verteilt", "ap_verlust", "begleiter_kommt", "begleiter_geht", "begleiter_dazu", "gib", "gib_held", "nimm_held", "nimm_platz", "nimm_gruppe", "gib_geld", "bezahle",
 	"versetze", "versetze_stadt", "dungeon_aus", "abenteuer_ende", NULL };
 void skript_protokoll_befehl(int befehl, int n, const int32_t *w, int32_t r, const char *datei, int zeile)
 {

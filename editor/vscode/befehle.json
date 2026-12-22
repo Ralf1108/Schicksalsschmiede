@@ -100,35 +100,6 @@
 "gruppe": "Text und Fragen"
 },
 {
-"name": "verbinde",
-"ab": "0.9",
-"bis": "",
-"intern": false,
-"angaben": [
-"texte ..."
-],
-"pflicht": 1,
-"mehr": true,
-"ergebnis": "Text",
-"text": "hängt Texte aneinander",
-"gruppe": "Text und Fragen"
-},
-{
-"name": "gleich",
-"ab": "0.9",
-"bis": "",
-"intern": false,
-"angaben": [
-"a",
-"b"
-],
-"pflicht": 2,
-"mehr": false,
-"ergebnis": "Zahl",
-"text": "1 = beide Texte sind gleich",
-"gruppe": "Text und Fragen"
-},
-{
 "name": "eingabe_text",
 "ab": "0.9",
 "bis": "",
@@ -1586,7 +1557,23 @@
 "gruppe": "Gegenstände, Geld, Truhen"
 },
 {
-"name": "nimm",
+"name": "nimm_held",
+"ab": "0.9",
+"bis": "",
+"intern": false,
+"angaben": [
+"held",
+"gegenstand",
+"anzahl"
+],
+"pflicht": 2,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "nimmt einem Helden einen Gegenstand ab. 1 = abgegeben, 0 = er hat zu wenige, dann bleibt alles wie es ist",
+"gruppe": "Gegenstände, Geld, Truhen"
+},
+{
+"name": "nimm_platz",
 "ab": "0.9",
 "bis": "",
 "intern": false,
@@ -1598,7 +1585,7 @@
 "pflicht": 3,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "entfernt einen Gegenstand aus dem Gepäck",
+"text": "räumt einen Platz im Gepäck leer, egal was dort liegt: 0 bis 22 oder platz_von(). Meist einfacher: nimm_held",
 "gruppe": "Gegenstände, Geld, Truhen"
 },
 {
@@ -2663,7 +2650,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "",
-"text": "lässt Zeit vergehen, siehe stunden()",
+"text": "lässt Zeit vergehen, zum Beispiel zeit stunden(2). Siehe auch minuten() und tage()",
 "gruppe": "Zeit und Reise"
 },
 {
@@ -2713,7 +2700,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "",
-"text": "bis zu dieser Tageszeit",
+"text": "lässt Zeit vergehen bis zu dieser Tageszeit, zum Beispiel zeit_bis stunden(8) für 8 Uhr",
 "gruppe": "Zeit und Reise"
 },
 {
@@ -2890,7 +2877,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "Dauer in Zeitschritten",
+"text": "Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90",
 "gruppe": "Rechnen"
 },
 {
@@ -2904,7 +2891,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "Dauer in Zeitschritten",
+"text": "Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90",
 "gruppe": "Rechnen"
 },
 {
@@ -2918,7 +2905,7 @@
 "pflicht": 1,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "Dauer in Zeitschritten",
+"text": "Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90",
 "gruppe": "Rechnen"
 },
 {
@@ -15773,10 +15760,8 @@ false
 "befehl": {
 "ausgabe": "ausgabe \"Am Brunnen steht ein Händler.\"",
 "format": "ausgabe format(\"%s findet %d Dukaten.\", name(held), 5)",
-"verbinde": "ausgabe verbinde(\"Vor euch steht \", name(held), \".\")",
-"gleich": "wenn gleich(eingabe_text(), \"SESAM\")\n  ausgabe \"Die Tür öffnet sich.\"",
-"eingabe": "wenn eingabe(\"Wie lautet das Losungswort?\", 10) >= 0\n  wenn gleich(eingabe_text(), \"SESAM\")\n    ausgabe \"Die Tür öffnet sich.\"",
-"eingabe_text": "wenn eingabe(\"Wie lautet das Losungswort?\", 10) >= 0\n  ausgabe format(\"Ihr ruft: %s!\", eingabe_text())",
+"eingabe": "wenn eingabe(\"Wie lautet das Losungswort?\", 10) >= 0\n  wenn eingabe_text() = \"SESAM\"\n    ausgabe \"Die Tür öffnet sich.\"",
+"eingabe_text": "wenn eingabe(\"Wie lautet das Losungswort?\", 10) >= 0\n  ausgabe \"Ihr ruft: \" + eingabe_text() + \"!\"",
 "janein": "wenn janein(\"In den Keller hinabsteigen?\")\n  dungeon_betreten keller",
 "frage": "antwort = frage(\"Was tut ihr?\", \"Anklopfen\", \"Weitergehen\")\nwenn antwort = 1\n  ausgabe \"Niemand öffnet.\"",
 "frage_pflicht": "antwort = frage_pflicht(\"Welchen Gang nehmt ihr?\", \"Links\", \"Rechts\")\nwenn antwort = 1\n  ausgabe \"Der linke Gang wird enger.\"",
@@ -15822,7 +15807,8 @@ false
 "gib": "gib gegenstände.seil\ngib gegenstände.heiltrank, 2",
 "gib_held": "gib_held held, gegenstände.schwert, 1",
 "nimm_gruppe": "wenn nimm_gruppe(gegenstände.seil)\n  ausgabe \"Ihr gebt das Seil her.\"\nsonst\n  ausgabe \"Keiner von euch hat ein Seil.\"",
-"nimm": "platz = platz_von(held, gegenstände.seil)\nwenn platz >= 0\n  nimm held, platz, 1",
+"nimm_held": "wenn nimm_held(held, gegenstände.seil)\n  ausgabe name(held) + \" gibt das Seil her.\"",
+"nimm_platz": "platz = platz_von(held, gegenstände.seil)\nwenn platz >= 0\n  nimm_platz held, platz, 1",
 "platz_von": "wenn platz_von(held, gegenstände.seil) >= 0\n  ausgabe format(\"%s hat ein Seil dabei.\", name(held))",
 "besitzer": "held = besitzer(gegenstände.seil)\nwenn held >= 0\n  ausgabe format(\"%s holt das Seil hervor.\", name(held))",
 "anzahl_gruppe": "wenn anzahl_gruppe(gegenstände.seil) >= 2\n  ausgabe \"Die Seile reichen bis zum Grund.\"",
@@ -15869,6 +15855,8 @@ false
 "oder": "wenn stunde() >= 20 oder stunde() < 6\n  ausgabe \"Es ist Nacht.\"",
 "nicht": "wenn nicht auftrag\n  ausgabe \"Euch kennt hier niemand.\"",
 "wahl": "ausgabe wahl(auftrag, \"„Da seid ihr ja!“\", \"„Wer seid ihr?“\")",
+"wahr": "offen = wahr\nwenn offen\n  ausgabe \"Die Tür steht offen.\"",
+"falsch": "offen = falsch\nwenn nicht offen\n  ausgabe \"Die Tür ist zu.\"",
 "merker": "merker ring_gefunden\n\nbei neues_spiel\n  ring_gefunden = 1\n  wenn ring_gefunden\n    ausgabe \"Ihr habt den Ring.\"",
 "zahl": "zahl preis = 20",
 "variable": "variable besuche = 0",
@@ -15884,7 +15872,7 @@ false
 "kreuzung": "kreuzung alter_baum \"Alter Baum\", 230, 180\n  ankunft\n    ausgabe \"Hier gabelt sich der Weg.\"",
 "weg": "weg waldweg\n  von dorf nach galgenberg\n  länge 20\n  gelände wald\n  stelle 12\n    ausgabe \"Ein Wagen liegt im Graben.\"",
 "dungeon": "dungeon grab \"grab\"\n  eingang 0,7,14, nord\n  wände stein\n  ausgang 0,7,15\n  stelle 0,7,9 einmal\n    ausgabe \"Es riecht nach Harz.\"",
-"truhe": "truhe 0,6,1\n  schloss 3\n  öffnen dietrich\n  falle gift\n  geld 500\n  inhalt kiste_inhalt",
+"truhe": "truhe 0,6,1\n  schloss 3\n  öffnen dietrich\n  falle gift\n  geld dukaten(1W6) + silber(5)\n  inhalt kiste_inhalt",
 "oeffnen": "truhe 0,6,1\n  schloss 3\n  öffnen dietrich\n  geld 500",
 "falle": "truhe 0,6,1\n  öffnen dietrich\n  falle bolzen\n  geld 500",
 "beute": "truhe 0,6,1\n  beute\n    ausgabe \"In der Truhe liegt der Ring!\"\n    auftrag = 2",

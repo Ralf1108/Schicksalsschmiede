@@ -97,6 +97,8 @@ const struct skript_landweg *skript_landweg(int nr);
 const struct skript_stelle *skript_stelle(int nr);
 const char *skript_dungeondatei(int dungeon);
 const char *skript_dungeonname(int d);					/* so heisst er im Skript */
+int skript_dungeon_ausgang(int dungeon);					/* 1 = der Dungeon hat ein Feld, das hinausfuehrt (ausgang) */
+void skript_kampfname(const char *name, int nummer, const char *datei, int zeile);	/* daten.c: ein Kampf mit "name", heisst im Skript kaempfe.name */
 int skript_dungeon_stellen(int dungeon);					/* 1 = der Dungeon hat Stellen */
 const struct skript_dungeon *skript_dungeon(int dungeon);		/* NULL = kein Eingang angegeben */
 const char *skript_meldung(void);					/* letzter Fehler "Datei, Zeile n: ..." oder "" */
@@ -116,7 +118,7 @@ int skript_fester_name(const char *name, int32_t *wert);		/* zum Beispiel "monst
 int skript_schrift(const char *utf8, char *ziel, int platz);		/* Text im Zeichensatz des Spiels: Laenge, -1 = unbekanntes Zeichen, -2 = zu lang */
 
 /* ---------- fuer pruefung.c: das zuletzt geladene Abenteuer ---------- */
-struct skript_aufruf { const char *befehl; int fest, n; int32_t wert[4]; struct skript_quelle q; };	/* fest = Bit je Angabe, die im Skript als feste Zahl steht */
+struct skript_aufruf { const char *befehl; int fest, n, dungeon; int32_t wert[4]; struct skript_quelle q; };	/* fest = Bit je Angabe, die im Skript als feste Zahl steht. dungeon = in dessen Block, 0 = anderswo */
 const struct skript_aufruf *skript_aufruf(int nr);			/* alle Aufrufe von Befehlen, NULL = Ende */
 int skript_eintrag(int nr, int *ereignis, int *schluessel, struct skript_quelle *q);	/* alle Ereignisse, 0 = Ende */
 struct skript_quelle skript_beginn_quelle(void);
@@ -135,7 +137,7 @@ int32_t skript_merker_wert(int32_t wert, int i);			/* Angabe der Art m: Wert i P
 void skript_merker_setze(int32_t wert, int i, int32_t neu);
 uint8_t *skript_merker_zeiger(int32_t wert);				/* Angabe der Art m */
 
-struct skript_befehl { const char *name, *muster; int32_t (*f)(int anzahl, const int32_t *w); signed char intern; short ab, bis; const char *arten; };	/* Muster und Arten: siehe befehle.txt */
+struct skript_befehl { const char *name, *muster; int32_t (*f)(int anzahl, const int32_t *w); signed char intern; short ab, bis; const char *arten; char ergebnis; };	/* Muster und Arten: siehe befehle.txt */
 extern const struct skript_befehl skript_befehle[];			/* Ende: name == NULL */
 
 struct skript_angabeart { char art; const char *vorsatz; int von, bis; };	/* Nummern mit Namen: gegenstand, talent ... */
@@ -152,8 +154,10 @@ extern const struct skript_ereignisart skript_ereignisarten[EV_ZAHL];
 
 struct skript_truhenteil { const char *name; void (*f)(void); };
 extern const struct skript_truhenteil skript_truhenteile[];		/* Ende: name == NULL */
+#define SKRIPT_WUERFE 6
 struct skript_truhe {
 	int dungeon, feld, schloss, ap, geld, proviant, inhalt;		/* inhalt = Merker oder -1 */
+	int wurf_n; struct { int n, seiten, mal; } wurf[SKRIPT_WUERFE];	/* gewuerfelter Teil von geld: n Wuerfel mal mal Heller */
 	void (*oeffnen)(void), (*falle)(void);
 	char oeffnen_skript, falle_skript, beute_skript, ohne_weg;	/* ohne_weg: der Weg entsteht erst im Spiel, die Pruefung schweigt */
 	struct skript_quelle q;

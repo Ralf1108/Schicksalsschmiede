@@ -145,7 +145,7 @@ dungeon 9
         gs_dng09_secretdoor1 = 1
         zeile = format(text(51), name(held))
         zeile2 = format(wahl((l3 := talentprobe(held, talente.schlösser, 4)) > 0, text(52), text(54)), fürwort(held.geschlecht, fälle.dativ), fürwort(held.geschlecht, fälle.akkusativ), fürwort(held.geschlecht, fälle.akkusativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn l3 > 0
           kartenfeld_setze 3, 2, kartenarten.gang
           gs_dng09_secretdoor1 = 2
@@ -158,7 +158,7 @@ dungeon 9
         gs_dng09_secretdoor2 = 1
         zeile = format(text(51), name(held))
         zeile2 = format(wahl((l3 := talentprobe(held, talente.schlösser, 6)) > 0, text(52), text(53)), fürwort(held.geschlecht, fälle.dativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn l3 > 0
           kartenfeld_setze 6, 11, kartenarten.gang
           gs_dng09_secretdoor2 = 2

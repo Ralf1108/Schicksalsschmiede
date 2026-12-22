@@ -74,7 +74,7 @@ dungeon 11
         zeile = format(text(26), name(held))
         test_result = 0
         zeile2 = format(wahl((gs_dng11_lever_flag = 2 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talente.schlösser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht, fälle.dativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn test_result > 0
           kartenfeld_setze 8, 11, kartenarten.gang
           gs_dng11_secretdoor1_flag = 2
@@ -86,7 +86,7 @@ dungeon 11
         zeile = format(text(26), name(held))
         test_result = 0
         zeile2 = format(wahl((gs_dng11_lever_flag = 1 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talente.schlösser, 3)) > 0, text(27), text(28)), fürwort(held.geschlecht, fälle.dativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn test_result > 0
           kartenfeld_setze 5, 7, kartenarten.gang
           gs_dng11_secretdoor2_flag = 2
@@ -98,7 +98,7 @@ dungeon 11
         zeile = format(text(26), name(held))
         test_result = 0
         zeile2 = format(wahl((gs_dng11_lever_flag = 5 oder gs_dng11_lever_flag = 3) und (test_result := talentprobe(held, talente.schlösser, 5)) > 0, text(27), text(28)), fürwort(held.geschlecht, fälle.dativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn test_result > 0
           kartenfeld_setze 10, 8, kartenarten.gang
           gs_dng11_secretdoor3_flag = 2

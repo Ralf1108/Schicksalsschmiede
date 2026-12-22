@@ -1,5 +1,20 @@
 # Neues in DSA Script für VS Code
 
+## Noch nicht veröffentlicht
+
+Die Sprache ist auf naheliegende Schreibfehler durchgesehen: Was früher still das Falsche tat, meldet jetzt die Prüfung und nennt die richtige Schreibweise.
+
+- **Texte mit `=` und `+`:** `wenn eingabe_text() = "Rabe"`, `ausgabe "Hallo " + name(held)`, auch mit Zahlen. **Bruch:** `gleich()` und `verbinde()` entfallen.
+- **Texte im `merker`:** `merker losung = "Rabe"`, sie stehen im Spielstand. `tests.json` prüft sie: `"prüfe": {"losung": "Rabe"}`.
+- **Kämpfe mit Namen:** `"name": "räuber"` in der Karte, im Skript `kampf(kämpfe.räuber)`. Die `nummer` darf dann fehlen. Mit Vorschlägen, Hilfe, F12 und Umbenennen.
+- `gebäude "Name" einmal`: der Block läuft nur beim ersten Betreten.
+- Truhe: `geld dukaten(1) + silber(5)`, auch gewürfelt: `geld dukaten(1W6)`.
+- **Bruch: `nimm` ist aufgeteilt** in `nimm_held(held, gegenstände.seil)` und `nimm_platz(held, platz, anzahl)`.
+- **Bruch: Fehler, wo ein Vergleich fehlt:** `wenn talentprobe(...)` galt auch bei misslungener Probe, `wenn besitzer(...)` übersah den ersten Helden. Jetzt `> 0` und `>= 0`. Ebenso `zeit 5` und `zeit_bis 8` ohne `stunden()` oder `minuten()` und `dialog` ohne `mit_gesicht` oder `ohne_gesicht`.
+- Meldungen für Anfänger: `==`, `&&`, `else`, `if`, `ja`, ein Doppelpunkt am Zeilenende, falsche Anführungszeichen, vergessene Gruppe (`seil` statt `gegenstände.seil`) und vieles mehr nennen, wie es richtig heißt. Nach einem Fehler folgt keine zweite, falsche Meldung mehr.
+- Hinweis bei einem Dungeon, aus dem nichts hinausführt.
+- Die Prüfung nimmt nur noch `dsa_script 0.9` an, wie das Spiel selbst.
+
 ## 0.8.2 (21.12.2026)
 
 - Die mitgelieferten Beispiele enthalten jetzt auch ihre JPG-Bilder, etwa `vorne.jpg` und `seite.jpg` des Stellmachers in der Mühle. So lassen sich die Hausbilder auch dort neu rechnen.

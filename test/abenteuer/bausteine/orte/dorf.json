@@ -5,7 +5,7 @@
     ",,,,,,,,,,,,,,,,",
     ",,,,,,,,,,W,,,,,",
     ",,,.....p....,,,",
-    ",,,,,,,,,,,,,,,,",
+    ",,,,,,A,,,,,,,,,",
     ",,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,",
@@ -18,7 +18,7 @@
     ",,,,,,,,,,,,,,,,"
   ],
   "felder": {"p": "platz"},
-  "gebäude": {"W": {"art": "wegweiser", "nummer": 1}},
+  "gebäude": {"W": {"art": "wegweiser", "nummer": 1}, "A": {"art": "sonder", "nummer": 1, "name": "Alter Türm 1"}},
   "haustür": ["texte.haustür_da", "texte.haustür_niemand"],
   "gerüchte": ["texte.nichts_neues"]
 }

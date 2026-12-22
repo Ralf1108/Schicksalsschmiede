@@ -9,6 +9,7 @@ merker tor_offen                      # hieß bis Version 1 schlüssel
 merker kupfer                         # bis Version 2 gold
 merker liste[4] = 1, 2, 3, 4
 merker besuche = 7
+merker losung
 
 umstellung 2
   tor_offen = alter_wert("schlüssel")
@@ -16,6 +17,7 @@ umstellung 2
 umstellung 3
   kupfer = alter_wert("gold") * 100 + alter_wert("liste", 1) + alter_wert("gibt_es_nicht")
   tor_offen = tor_offen + 1
+  losung = alter_wert("wort") + "!"
 
 ort neuort "Neuort", 120, 100        # davor eingefügt: alle Nummern verschieben sich
   plan "neuort"

@@ -134,10 +134,10 @@ bei reiseereignis 29
         schaden held, 2
         i = platz_von(held, gegenstände.proviantpaket)
         wenn i != -1
-          nimm held, i, held.gepäck_anzahl[i]
+          nimm_platz held, i, held.gepäck_anzahl[i]
         i = stapel_held(held, gegenstände.wasserschlauch)
         wenn i
-          nimm held, platz_von(held, gegenstände.wasserschlauch), i - 1
+          nimm_platz held, platz_von(held, gegenstände.wasserschlauch), i - 1
     zeit stunden(5)
     dialog_kurz gesichter.ritter, text2(77)
 

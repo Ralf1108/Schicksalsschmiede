@@ -13,7 +13,7 @@ dungeon 2
         flucht_nach feld(0, 2, 6, nord)
         kampf kämpfe.f046_01
     sonst wenn hier = feld(0, 3, 6) und hier != feld_davor und blick = süd
-      ausgabe verbinde(text(4), wahl(zauberprobe_gruppe(zauber.odem_arcanum, 0) = 0, text(5), text(6)))
+      ausgabe text(4) + wahl(zauberprobe_gruppe(zauber.odem_arcanum, 0) = 0, text(5), text(6))
     sonst wenn hier = feld(0, 4, 10) und hier != feld_davor und blick = süd
       ausgabe text(7)
     sonst wenn (hier = feld(0, 7, 13) oder hier = feld(1, 6, 5) oder hier = feld(1, 4, 14)) und hier != feld_davor
@@ -155,7 +155,7 @@ dungeon 2
         gs_dng02_secret_door_status_1 = geheimtüren.discovered
         zeile = format(text(37), name(held))
         zeile2 = format(wahl((i := talentprobe(held, talente.schlösser, 4)) > 0, text(39), text(38)), fürwort(held.geschlecht, fälle.nominativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn i > 0
           kartenfeld_setze 1, 9, kartenarten.gang
           gs_dng02_secret_door_status_1 = geheimtüren.open
@@ -167,7 +167,7 @@ dungeon 2
         gs_dng02_secret_door_status_2 = geheimtüren.discovered
         zeile = format(text(37), name(held))
         zeile2 = format(wahl((i := talentprobe(held, talente.schlösser, 2)) > 0, text(39), text(38)), fürwort(held.geschlecht, fälle.nominativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn i > 0
           kartenfeld_setze 4, 9, kartenarten.gang, 0
           gs_dng02_secret_door_status_2 = geheimtüren.open
@@ -179,14 +179,14 @@ dungeon 2
         gs_dng02_secret_door_status_3 = geheimtüren.discovered
         zeile = format(text(37), name(held))
         zeile2 = format(wahl((i := talentprobe(held, talente.schlösser, 4)) > 0, text(39), text(38)), fürwort(held.geschlecht, fälle.nominativ))
-        zeile = verbinde(zeile, zeile2)
+        zeile = zeile + zeile2
         wenn i > 0
           kartenfeld_setze 5, 9, kartenarten.gang, 0
           gs_dng02_secret_door_status_3 = geheimtüren.open
           position_neu
         i = zufall(6) + 4
         zeile2 = format(text(40), name(held), i)
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         schaden held, i
         blick_davor = blick
     sonst wenn hier = feld(0, 1, 0) und hier != feld_davor

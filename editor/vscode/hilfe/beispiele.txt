@@ -9,21 +9,14 @@ ausgabe "Am Brunnen steht ein Händler."
 == befehl format
 ausgabe format("%s findet %d Dukaten.", name(held), 5)
 
-== befehl verbinde
-ausgabe verbinde("Vor euch steht ", name(held), ".")
-
-== befehl gleich
-wenn gleich(eingabe_text(), "SESAM")
-  ausgabe "Die Tür öffnet sich."
-
 == befehl eingabe
 wenn eingabe("Wie lautet das Losungswort?", 10) >= 0
-  wenn gleich(eingabe_text(), "SESAM")
+  wenn eingabe_text() = "SESAM"
     ausgabe "Die Tür öffnet sich."
 
 == befehl eingabe_text
 wenn eingabe("Wie lautet das Losungswort?", 10) >= 0
-  ausgabe format("Ihr ruft: %s!", eingabe_text())
+  ausgabe "Ihr ruft: " + eingabe_text() + "!"
 
 == befehl janein
 wenn janein("In den Keller hinabsteigen?")
@@ -213,10 +206,14 @@ wenn nimm_gruppe(gegenstände.seil)
 sonst
   ausgabe "Keiner von euch hat ein Seil."
 
-== befehl nimm
+== befehl nimm_held
+wenn nimm_held(held, gegenstände.seil)
+  ausgabe name(held) + " gibt das Seil her."
+
+== befehl nimm_platz
 platz = platz_von(held, gegenstände.seil)
 wenn platz >= 0
-  nimm held, platz, 1
+  nimm_platz held, platz, 1
 
 == befehl platz_von
 wenn platz_von(held, gegenstände.seil) >= 0
@@ -388,6 +385,16 @@ wenn nicht auftrag
 == stichwort wahl
 ausgabe wahl(auftrag, "„Da seid ihr ja!“", "„Wer seid ihr?“")
 
+== stichwort wahr
+offen = wahr
+wenn offen
+  ausgabe "Die Tür steht offen."
+
+== stichwort falsch
+offen = falsch
+wenn nicht offen
+  ausgabe "Die Tür ist zu."
+
 == stichwort merker
 merker ring_gefunden
 
@@ -476,7 +483,7 @@ truhe 0,6,1
   schloss 3
   öffnen dietrich
   falle gift
-  geld 500
+  geld dukaten(1W6) + silber(5)
   inhalt kiste_inhalt
 
 == stichwort öffnen

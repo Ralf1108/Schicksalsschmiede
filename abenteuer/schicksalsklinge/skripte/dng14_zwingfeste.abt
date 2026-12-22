@@ -110,7 +110,7 @@ dungeon 14
         gs_dng14_secretdoor1 = 1
         zeile = format(text(7), name(held))
         zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, -6)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn wert > 0
           kartenfeld_setze 5, 11, kartenarten.gang
           gs_dng14_secretdoor1 = 2
@@ -121,7 +121,7 @@ dungeon 14
         gs_dng14_secretdoor2 = 1
         zeile = format(text(7), name(held))
         zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, 6)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn wert > 0
           kartenfeld_setze 12, 7, kartenarten.gang
           gs_dng14_secretdoor2 = 2
@@ -184,7 +184,7 @@ dungeon 14
         gs_dng14_secretdoor3 = 1
         zeile = format(text(7), name(held))
         zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, -6)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn wert > 0
           kartenfeld_setze 1, 10, kartenarten.gang
           gs_dng14_secretdoor3 = 2
@@ -195,7 +195,7 @@ dungeon 14
         gs_dng14_secretdoor4 = 1
         zeile = format(text(7), name(held))
         zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, 7)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
-        ausgabe verbinde(zeile, zeile2)
+        ausgabe zeile + zeile2
         wenn wert > 0
           kartenfeld_setze 6, 10, kartenarten.gang
           gs_dng14_secretdoor4 = 2
@@ -268,7 +268,7 @@ dungeon 14
       gs_dng14_secretdoor5 = 1
       zeile = format(text(7), name(held))
       zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, 4)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
-      ausgabe verbinde(zeile, zeile2)
+      ausgabe zeile + zeile2
       wenn wert > 0
         kartenfeld_setze 14, 4, kartenarten.gang
         gs_dng14_secretdoor5 = 2

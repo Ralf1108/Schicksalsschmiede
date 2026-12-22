@@ -338,7 +338,7 @@ void abenteuer_sichern(void)
 	if ((f = fopen(KAMPFDATEI, "rb"))) {
 		static uint8_t k1[sizeof(struct fight)];
 		for (i = 0; (b = daten_kampf(i, &nummer)); i++)
-			if (!fseek(f, (long)sizeof(struct fight) * nummer + 2, SEEK_SET) && fread(k1, sizeof(struct fight), 1, f) == 1 && memcmp(k1, b, sizeof(struct fight))) { stand_mehr(n, 20); z = stand_z; n += (size_t)sprintf(z + n, "*kampf %d\n", nummer); }
+			if (!fseek(f, (long)sizeof(struct fight) * nummer + 2, SEEK_SET) && fread(k1, sizeof(struct fight), 1, f) == 1 && memcmp(k1, b, sizeof(struct fight))) { int selbst; const char *const name = daten_kampf_name(nummer, &selbst); stand_mehr(n, 100); z = stand_z; n += (size_t)(selbst ? sprintf(z + n, "*kampf %d %s\n", nummer, name) : sprintf(z + n, "*kampf %d\n", nummer)); }
 		fclose(f);
 	}
 	for (d = 0; d < 2; d++) for (i = 1; (name = gebiet(d, i, p, &b, &l)); i++) {
@@ -395,10 +395,16 @@ static void karten_erneuern(void)
 	if (skript_dungeonname(1) && gs_dungeon_id > 0 && gs_dungeon_id < 60) gs_dungeon_id = neu[1][gs_dungeon_id];
 	if (!access(KAMPFDATEI, 0)) {
 		chmod(KAMPFDATEI, 0666); if (!(f = fopen(KAMPFDATEI, "r+b"))) return;
+		/* Kaempfe ohne feste Nummer finden sich ueber ihren Namen, die Nummer kann in der neuen Version eine andere sein. Darum erst alle lesen, dann schreiben */
+		struct fight *const neue = calloc(258, sizeof(struct fight)); if (!neue) abort();
 		for (i = 0; (b = daten_kampf(i, &nummer)); i++) {
-			snprintf(kopf, sizeof(kopf), "*kampf %d\n", nummer); if (zeile_mit(stand_text, kopf)) continue;
-			fseek(f, (long)sizeof(struct fight) * nummer + 2, SEEK_SET); fwrite(b, sizeof(struct fight), 1, f);
+			int selbst, alt = 0; const char *const kn = daten_kampf_name(nummer, &selbst); memcpy(&neue[i], b, sizeof(struct fight));
+			if (!selbst) { snprintf(kopf, sizeof(kopf), "*kampf %d\n", nummer); if (zeile_mit(stand_text, kopf)) alt = nummer; }
+			else for (t = stand_text; t && *t; t = strchr(t, '\n'), t = t ? t + 1 : NULL) if (sscanf(t, "*kampf %d %99[^\n]", &alt_nr, name) == 2 && !strcmp(name, kn)) alt = alt_nr;
+			if (alt > 0 && alt <= 257) { fseek(f, (long)sizeof(struct fight) * alt + 2, SEEK_SET); if (fread(&neue[i], sizeof(struct fight), 1, f) != 1) memcpy(&neue[i], b, sizeof(struct fight)); }
 		}
+		for (i = 0; daten_kampf(i, &nummer); i++) { fseek(f, (long)sizeof(struct fight) * nummer + 2, SEEK_SET); fwrite(&neue[i], sizeof(struct fight), 1, f); }
+		free(neue);
 		fclose(f);
 	}
 }

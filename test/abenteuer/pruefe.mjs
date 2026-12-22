@@ -56,7 +56,7 @@ async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript'), SKRIPTE_
   const SKRIPTE = SKRIPTE_;
   const { default: Fabrik } = await import(pathToFileURL(`${HIER}/build/${ziel}/spiel.mjs`));
   let zeilen = [], bereit = false, kaputt; const gesehen = new Set(), latin = new TextDecoder('latin1');
-  const M = await Fabrik({ preRun: [m => { if (process.env.DSA_PROTOKOLL && m.ENV) m.ENV.DSA_PROTOKOLL = process.env.DSA_PROTOKOLL; }], print: s => hat('laut') && console.log(s), printErr: s => { if (s.startsWith('Skript:') && !bereit) kaputt ??= s; else if (s.startsWith('Skript:')) laufzeitfehler.add(s); if (hat('laut')) console.error(s); },
+  const M = await Fabrik({ preRun: [m => { if (process.env.DSA_PROTOKOLL && m.ENV) m.ENV.DSA_PROTOKOLL = process.env.DSA_PROTOKOLL; if (hat('sprache') && m.ENV) m.ENV.DSA_TESTFASSUNGEN = '1'; }], print: s => hat('laut') && console.log(s), printErr: s => { if (s.startsWith('Skript:') && !bereit) kaputt ??= s; else if (s.startsWith('Skript:')) laufzeitfehler.add(s); if (hat('laut')) console.error(s); },
     zeile: p => { let e = p; while (M.HEAPU8[e]) e++; zeilen.push(latin.decode(M.HEAPU8.subarray(p, e))); },
     antwort: (k, l) => M.spieler(Buffer.from(M.HEAPU8.subarray(k, M.HEAPU8.indexOf(0, k))).toString('latin1'), l ? Buffer.from(M.HEAPU8.subarray(l, M.HEAPU8.indexOf(0, l))).toString('latin1').split('\n').slice(0, -1) : []),
     eingabe: (k, z) => { const l = p => Buffer.from(M.HEAPU8.subarray(p, M.HEAPU8.indexOf(0, p))).toString('latin1'), t = Buffer.from(M.eintippen?.(l(k)) ?? 'TEST', 'latin1'); M.HEAPU8.set(t, z); M.HEAPU8[z + t.length] = 0; },

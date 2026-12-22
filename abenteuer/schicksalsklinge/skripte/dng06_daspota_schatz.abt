@@ -48,7 +48,7 @@ funktion DNG09_pitfall()
         zeile = ""
         wenn i
           zeile = format(spieltext(768), name(i - 1))
-        ausgabe verbinde(zeile, wahl(gs_dng09_pit_flag = 2, text(36), text(37)))
+        ausgabe zeile + wahl(gs_dng09_pit_flag = 2, text(36), text(37))
         für i von 0 bis 5
           wenn gs_groups_dungeon_id[i] = dungeons.kultstätte_des_namenlosen und gs_groups_dng_level[i] = 2
             gs_groups_dng_level[i] = 1
@@ -80,7 +80,7 @@ dungeon 6
           i = 3W20
           gib_geld 100 * i
           zeile2 = format(text(4), name(held), i)
-          zeile = verbinde(zeile, zeile2)
+          zeile = zeile + zeile2
         ausgabe zeile
     sonst wenn hier = feld(0, 5, 3) und hier != feld_davor und nicht gs_dng06_proviant_flag
       wenn janein(text(5))
@@ -90,7 +90,7 @@ dungeon 6
       hero_first = erster_held()
       hero_second = zweiter_held()
       l3 = wahl(hero_second != -1, 2, 1)
-      ausgabe verbinde(format(wahl(l3 = 1, "%s WAR ", "%s UND %s WAREN "), name(hero_first), name(hero_second)), text(6))
+      ausgabe format(wahl(l3 = 1, "%s WAR ", "%s UND %s WAREN "), name(hero_first), name(hero_second)) + text(6)
       schaden hero_first, zufall(6)
       wenn l3 > 1
         schaden hero_second, zufall(6)
@@ -235,6 +235,6 @@ dungeon 6
       zeile = text(33)
       für held von 0 bis 6
         wenn lebt_in_gruppe(held) und talentprobe(held, talente.lesen, 0) > 0
-          zeile = verbinde(zeile, text(34))
+          zeile = zeile + text(34)
           abbruch
       ausgabe zeile

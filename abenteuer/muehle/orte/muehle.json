@@ -46,14 +46,14 @@
   "türen": [{"feld": [0, 4, 13], "einschlagen": 20, "schloss": 2, "foramen": 2}],
   "kämpfe": [
     {
-      "nummer": 1,
+      "name": "räuber", "nummer": 1,
       "feld": [0, 4, 5], "flucht": [0, 4, 7], "fluchtblick": "süd",
       "ap": 15,
       "kampfplatz": 203,
       "gegner": ["monster.räuber_stufe_3", "monster.räuber_stufe_3"]
     },
     {
-      "nummer": 2,
+      "name": "hauptmann", "nummer": 2,
       "kampfplatz": 203,
       "gegner": ["monster.räuber_stufe_8"]
     }

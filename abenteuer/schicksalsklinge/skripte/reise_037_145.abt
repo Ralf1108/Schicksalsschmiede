@@ -38,11 +38,11 @@ bei reiseereignis 37
           ap_jeder 20
           ausgabe text2(46)
           eingabe text2(47), 10
-          wenn nicht gleich(eingabe_text(), "RAD")
+          wenn eingabe_text() != "RAD"
             eingabe text2(48), 10
-            wenn nicht gleich(eingabe_text(), "RAD")
+            wenn eingabe_text() != "RAD"
               eingabe text2(49), 10
-              wenn nicht gleich(eingabe_text(), "RAD")
+              wenn eingabe_text() != "RAD"
                 ausgabe format(text2(50), name(held), artikel(held.geschlecht, fälle.nominativ), name(held), fürwort(held.geschlecht, fälle.akkusativ))
                 verschwinden held, antwort, -1
                 fertig = 1

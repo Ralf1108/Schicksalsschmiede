@@ -259,14 +259,14 @@ Höchstens 44 Türen, 44 Kämpfe und 19 Treppen je Dungeon.
 
 ## Kämpfe
 
-Im Dungeon steht die Liste `kämpfe` in dessen Datei. Kämpfe, die nur das Skript mit `kampf nummer` beginnt, können auch in `allgemein/kaempfe.json` stehen:
+Im Dungeon steht die Liste `kämpfe` in dessen Datei. Kämpfe, die nur das Skript mit `kampf(kämpfe.name)` beginnt, können auch in `allgemein/kaempfe.json` stehen:
 
 ```json
 {
   "kämpfe": [
     {
       "notiz": "zwei Skelette auf einer Wiese",
-      "nummer": 24,
+      "name": "skelette",
       "kampfplatz": "kampfplätze.land",
       "gegner": [
         {"art": "monster.skelett_stufe_1", "x": 9, "y": 12, "blick": "süd"},
@@ -290,28 +290,29 @@ Im Dungeon steht die Liste `kämpfe` in dessen Datei. Kämpfe, die nur das Skrip
 
 | Schlüssel | Bedeutung |
 |---|---|
-| `nummer` | **Pflicht.** 1 bis 257, im Abenteuer nur einmal. Das Skript nennt sie bei `kampf` und `kampftext` |
+| `name` | Name des Kampfs aus kleinen Buchstaben, Ziffern und `_`, im Abenteuer nur einmal. Im Skript heißt er `kämpfe.name`: `wenn kampf(kämpfe.skelette) = kampfausgang.gewonnen` |
+| `nummer` | nur nötig ohne `name`: 1 bis 257, im Abenteuer nur einmal, im Skript `kampf(24)`. Hat der Kampf einen Namen, sucht das Spiel selbst eine freie Nummer. Alte Spielstände finden ihn dann über den Namen |
 | `kampfplatz` | Gelände des Spiels: ein Name wie `kampfplätze.dungeon_gewölbe` ([namen.md](namen.md#kampfplätze)) oder eine Nummer von 1 bis 251, siehe [Aufstellung](#aufstellung). Fehlt es, gilt im Dungeon `kampfplätze.dungeon_raum` (203), sonst `kampfplätze.land` (209) |
 | `gegner` | **Pflicht.** 1 bis 20. Der Name wie im Skript, `monster.oger`, aus [namen.md](namen.md) oder ein eigenes Monster, oder ein Objekt: `art`, dazu freiwillig der Platz `x`, `y`, `blick` und `runde` (kommt erst in dieser Runde) |
 | `helden` | freiwillig: genau 7 Plätze, sechs Helden und ein Begleiter |
 | `beute` | bis zu 30 Namen wie im Skript, `gegenstände.heiltrank` |
 | `geld` | `dukaten`, `silber`, `heller` |
 
-Nur im Dungeon, alle vier zusammen. Fehlt `feld`, beginnt den Kampf nur das Skript:
+Nur im Dungeon. Fehlt `feld`, beginnt den Kampf nur das Skript:
 
 | Schlüssel | Bedeutung |
 |---|---|
 | `feld` | **Pflicht.** beim Betreten beginnt der Kampf |
 | `flucht` | dort steht die Gruppe nach einer Flucht. Ohne Angabe: das Feld, von dem sie kam |
 | `fluchtblick` | wohin sie dann schaut. Ohne Angabe: weg vom Kampf. Nötig nur, wenn `flucht` kein Nachbarfeld des Kampfs ist |
-| `ap` | **Pflicht.** Abenteuerpunkte für den Sieg |
+| `ap` | freiwillig: Abenteuerpunkte für den Sieg. Ohne Angabe 0 |
 
 ### Aufstellung
 
 Am einfachsten ohne Plätze:
 
 ```
-{"nummer": 24, "gegner": ["monster.skelett_stufe_1", "monster.skelett_stufe_1", "monster.zombie"]}
+{"name": "skelette", "gegner": ["monster.skelett_stufe_1", "monster.skelett_stufe_1", "monster.zombie"]}
 ```
 
 Dann stehen Helden und Gegner wie in einem Kampf des Originals auf demselben Kampfplatz. Sind es mehr Gegner als dort, kommen sie auf freie Felder daneben. Das geht bei 196 der 251 Kampfplätze, zum Beispiel:

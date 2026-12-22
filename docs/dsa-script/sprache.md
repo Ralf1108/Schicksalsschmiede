@@ -23,11 +23,12 @@ dungeon grab "grab"                   # Karte in orte/grab.json
 ## Regeln
 
 - Blöcke entstehen durch Einrücken mit Leerzeichen, wie in Python. `#` beginnt einen Kommentar.
-- Werte sind ganze Zahlen oder Texte. Ein Held ist eine Zahl: sein Platz 0 bis 6, -1 = keiner. Wahr ist alles außer 0.
+- Werte sind ganze Zahlen oder Texte. Ein Held ist eine Zahl: sein Platz 0 bis 6, -1 = keiner. Als Bedingung gilt alles außer 0 als wahr. `wahr` ist 1, `falsch` ist 0: `tür_offen = wahr`.
 - Namen schreibt man mit Umlauten: `gegenstände.knüppel`, `rätsel_gelöst`. Das Spiel liest `ae`, `oe`, `ue`, `ss` als dasselbe, `gegenstaende.knueppel` meint also denselben Namen. Diese Anleitung, der Editor und die Meldungen der Prüfung schreiben Umlaute.
 - Texte stehen in `"..."`, `\n` trennt Zeilen. Wörtliche Rede steht in `„...“`. Die Schrift kennt nur Großbuchstaben, das Spiel wandelt beim Laden um. Höchstens 420 Zeichen. Möglich sind Zeichen, die das Spiel kennt, also auch Umlaute.
-- Werte kommen nur mit `format` in einen Text: `ausgabe format("%s hat %d Dukaten.", name(held), 5)`. `%s` nimmt einen Text, `%d` eine Zahl.
-- In Namen sind `ä` und `ae`, `ö` und `oe`, `ü` und `ue`, `ß` und `ss` gleich: `würfle` = `wuerfle`.
+- Texte verbindet `+`, auch mit Zahlen: `ausgabe "Hallo " + name(held) + ", ihr habt noch " + tage + " Tage."`. Gerechnet wird von links nach rechts, Rechnungen darum in Klammern: `"Summe: " + (a + b)`.
+- Texte vergleichen `=` und `!=`: `wenn eingabe_text() = "Rabe"`. Groß und klein ist gleich. `<` und Rechnen gehen mit Texten nicht.
+- `format` setzt Werte in einen fertigen Satz: `ausgabe format("%s hat %d Dukaten.", name(held), 5)`. `%s` nimmt einen Text, `%d` eine Zahl. Das ist besser, wenn das Abenteuer übersetzt werden soll, denn der ganze Satz steht dann in `texte_de.json`.
 - `2W6` würfelt. `=` vergleicht in Bedingungen, am Zeilenanfang setzt es.
 - Befehle stehen ohne Klammern am Zeilenanfang (`schaden held, 2`) oder mit Klammern in Ausdrücken (`gib(gegenstände.seil)`).
 - Eine Zahl beginnt nicht mit 0, also `7` statt `07`.
@@ -45,7 +46,7 @@ dungeon grab "grab"                   # Karte in orte/grab.json
 | `lade "thorwal"` | lädt `skripte/thorwal.abt`, nur in `start.abt` |
 | `beginn ort, x, y, blick` | Anfang eines neuen Spiels auf einer Straße. Statt `x, y` geht auch ein [Feld mit Namen](#felder-mit-namen) |
 | `beginn ort, x, y, blick, stunde, wochentag, tag, monat, jahr` | dazu die Zeit. Ohne sie 8 Uhr am ersten Tag des Originals |
-| `merker harun`, `merker preis = 5`, `merker tür[4] = 1, 2` | eigener Merker: eine Zahl, steht im Spielstand und ist nach dem Laden wieder da. Alles, was die Geschichte sich merken muss. Umbenennen braucht eine [Umstellung](spielstaende.md) |
+| `merker harun`, `merker preis = 5`, `merker tür[4] = 1, 2` | eigener Merker: eine Zahl oder ein Text (`merker losung = "Rabe"`), steht im Spielstand und ist nach dem Laden wieder da. Alles, was die Geschichte sich merken muss. Umbenennen braucht eine [Umstellung](spielstaende.md) |
 | `variable tür = 0`, `variable liste[4] = 1, 2` | wird **nicht** gespeichert: Nach dem Laden eines Spielstands oder einem Neustart beginnt sie wieder mit ihrem Anfangswert. Für Tabellen und Zwischenstände einer Sitzung. Darf auch Text sein |
 | `zahl preis = 20` | feste Zahl. Für Dinge des Spiels gibt es `nenne` |
 | `nenne mein_oger = monster.oger` | eigener Name für ein Ding des Spiels: Monster, Zauber, Talent, Gegenstand, Bild … Steht überall, wo der Name des Spiels stehen kann, mit derselben Hilfe und Prüfung |
@@ -73,13 +74,13 @@ Die Reihenfolge ist egal, auch über Dateien hinweg.
 | `stelle ebene,x,y einmal` | Block: nur beim ersten Mal |
 | `ausgang ebene,x,y` | wer das Feld betritt, verlässt den Dungeon und steht wieder dort, wo er ihn betrat. Nicht nötig, wenn das Feld in der Karte schon `"art": "ausgang"` hat ([daten.md](daten.md#felder-mit-namen)) |
 | `truhe ebene,x,y` | Block, siehe [Truhen](#truhen) |
-| `kampftext (kampf)` | Block: vor jedem Kampf in diesem Dungeon, `kampf` ist seine Nummer |
+| `kampftext (kampf)` | Block: vor jedem Kampf in diesem Dungeon. Welcher es ist: `wenn kampf = kämpfe.spinnenmutter` ([Namen der Kämpfe](daten.md#kämpfe)) |
 | `schritt` | Block: nach jedem Schritt, auf jedem Feld. Meist reicht `stelle` |
 | `wände holz`, `marmor`, `stein` | Aussehen der Wände. Mit Ordner eigener PNG: `wände marmor ressourcen.wand`, siehe [Wandbilder](bilder-technik.md#wandbilder-der-dungeons) |
 | `wände` als Block | welcher der drei Sätze gerade gilt, `zurück "marmor"`. Ohne `zurück` gilt die Zeile `wände`, sonst Stein. Das Spiel fragt bei jedem Schritt, ein Wechsel wirkt sofort |
 | `abblenden` | Bild beim Betreten langsam aufblenden |
 
-Treppen und Gruben verbinden benachbarte Ebenen. `springe feld(ebene, x, y), blick` stellt die Gruppe auf jedes Feld, auch auf eine ganz andere Ebene. So kann jeder Raum eine eigene Ebene haben, und das Skript entscheidet, wohin eine Tür führt. Mit dem Block `bilder` sieht dann jede Ebene anders aus:
+Treppen und Gruben verbinden benachbarte Ebenen. `springe feld(ebene, x, y), blick` stellt die Gruppe auf jedes Feld, auch auf eine ganz andere Ebene. So kann jeder Raum eine eigene Ebene haben, und das Skript entscheidet, wohin eine Tür führt. Mit dem Block `wände` sieht dann jede Ebene anders aus:
 
 ```
 dungeon schloss "schloss"
@@ -126,6 +127,8 @@ Dasselbe Ereignis darf mehrere Blöcke haben, zum Beispiel `bei zeit_tag` in zwe
 | `bleibt_draußen` | nur im Block `gebäude`: beendet ihn, und die Gruppe geht nicht hinein, siehe [welt.md](welt.md) |
 | `nichts` | tut nichts, für leere Blöcke |
 
+Manche Befehle liefern kein Ja oder Nein, obwohl es so aussieht: eine Probe ist über 0 gelungen, `besitzer()` nennt den ersten Helden mit 0 und keinen mit -1. Dort gehört der Vergleich dazu, `wenn talentprobe(held, talente.klettern, 0) > 0`, `wenn besitzer(gegenstände.seil) >= 0`. Fehlt er, sagt es die Prüfung.
+
 Rechnen: `+ - * / %`, Vergleiche `= != < > <= >=`, Verknüpfung `und oder nicht`. `(name := wert)` setzt mitten in einer Bedingung. `wahl(bedingung, dann, sonst)` wählt einen Wert, nur der passende Teil wird berechnet.
 
 Vertippt man sich links vom `=`, entsteht ein neuer Wert, den niemand liest. Das Prüfwerkzeug meldet das als Hinweis. Einige Merker des Spiels lassen sich nur lesen, zum Beispiel `x`. Zum Ändern gibt es Befehle, die Meldung nennt sie.
@@ -138,13 +141,13 @@ Hier verrechnet man sich leicht, und keine Prüfung merkt es. Deshalb diese Befe
 |---|---|
 | 15 Dukaten geben | `gib_geld dukaten(15)`. 1 Dukat = 10 Silber = 100 Heller, ohne `dukaten()` oder `silber()` zählt das Spiel in Hellern |
 | 5 Silber verlangen | `wenn bezahle(silber(5))` … `sonst` zu wenig Geld |
-| Gegenstand abgeben | `wenn nimm_gruppe(gegenstände.weinflasche)` … `sonst` niemand hat einen |
+| Gegenstand abgeben | `wenn nimm_gruppe(gegenstände.weinflasche)` … `sonst` niemand hat einen. Von einem bestimmten Helden: `nimm_held(held, gegenstände.weinflasche)` |
 | Irgendein Held schafft es | `held = gruppenprobe(talente.sinnesschärfe, 0)`, dann `wenn held >= 0` |
 | Jeder Held muss es schaffen | `für jeden held` und darin `wenn talentprobe(held, talente.klettern, 2) <= 0` |
 | Der Beste versucht es | `talentprobe(bester_held(talente.feilschen), talente.feilschen, 0)` |
 | Nachts | `wenn stunde() >= 20 oder stunde() < 6` |
 | Frist von 7 Tagen | beim Auftrag `auftrag_tag = heute()`, dann `bei zeit_tag` prüfen: `wenn auftrag_tag und heute() - auftrag_tag > 7` |
-| Zeit vergeht | `zeit stunden(2)` |
+| Zeit vergeht | `zeit stunden(2)`, `zeit minuten(30)`, `zeit_bis stunden(8)`. Eine nackte Zahl meldet die Prüfung |
 | Unterwegs umkehren | `umkehren` in der `stelle` eines Wegs |
 
 ## Truhen
@@ -168,7 +171,7 @@ dungeon keller "keller"
     geld 500
 ```
 
-Alle Angaben sind freiwillig: `schloss` (Erschwernis -100 bis 100 oder `schlüssel.*`), `ap`, `geld` in Hellern oder lesbarer `geld dukaten(2)` und `geld silber(25)`, `proviant`, `inhalt`. `öffnen` und `falle` nehmen ein fertiges Teil (Liste am Ende von [befehle.md](befehle.md)) oder einen eigenen Block. `beute` ist ein eigener Block statt `inhalt`.
+Alle Angaben sind freiwillig: `schloss` (Erschwernis -100 bis 100 oder `schlüssel.*`), `ap`, `geld` in Hellern oder lesbarer `geld dukaten(2) + silber(5)`, auch gewürfelt (`geld dukaten(1W6) + 2W6`, bis zu 6 Würfe, gewürfelt wird beim Öffnen), `proviant`, `inhalt`. `öffnen` und `falle` nehmen ein fertiges Teil (Liste am Ende von [befehle.md](befehle.md)) oder einen eigenen Block. `beute` ist ein eigener Block statt `inhalt`.
 
 ### ohne_weg: kein Weg ist Absicht
 

@@ -229,7 +229,7 @@ static void ablegen(const char *name, const char *endung, struct puffer z)
 	if (fertig_n == (int)(sizeof(fertig) / sizeof(fertig[0]))) fehler(0, "zu viele Bilder und Pläne, höchstens 64 eigene Aussehen von Häusern");
 	strcpy(fertig[fertig_n].name, n); fertig[fertig_n++].z = z;
 }
-static struct { int nummer, zeile, feld; char datei[64]; struct fight k; } kaempfe[257];
+static struct { int nummer, zeile, feld, selbst; char datei[64], name[64]; struct fight k; } kaempfe[257];	/* selbst: die Nummer hat das Spiel vergeben, der Name zaehlt */
 static int kampf_n;
 
 /* Ein Plan aus 16 Texten mit 16 Zeichen */
@@ -264,9 +264,30 @@ static int kampfplatz(const struct wert *q, int dungeon)
 	if (strncmp(z, "kampfplaetze.", 13) || !skript_fester_name(z, &w)) fehler(k->zeile, "kampfplatz \"%.60s\" gibt es nicht. Möglich: eine Nummer von 1 bis 251 oder ein Name mit kampfplätze. davor, alle stehen in namen.md", k->text);
 	return (int)w;
 }
+/* Kaempfe mit "name": im Skript kaempfe.name. Die Nummer darf dann fehlen, das Spiel nimmt die kleinste freie.
+   Gelesen schon vor dem Skript, denn dort stehen die Namen */
+static struct { char name[64], datei[64]; int nummer, selbst, zeile; } kampfnamen[257]; static int kampfname_n;
+static void kampfname(const struct wert *q, char *z)	/* z[64], "" = der Kampf hat keinen Namen */
+{
+	const struct wert *const k = feld(q, "name", TEXT); z[0] = 0; if (!k) return;
+	if (!*k->text || strlen(k->text) > 40 || strspn(k->text, "abcdefghijklmnopqrstuvwxyz0123456789_\xc3\xa4\xb6\xbc\x9f") != strlen(k->text)) fehler(k->zeile, "name: der Name eines Kampfs besteht aus kleinen Buchstaben, Ziffern und _, nicht \"%.60s\"", k->text);
+	snprintf(z, 64, "%s", k->text); skript_ohne_umlaute(z);
+}
+static int kampfnummer(const struct wert *q, const char *name, int *selbst)
+{
+	int i, n; *selbst = 0;
+	if (gibt(q, "nummer")) return zahl(q, "nummer", 1, 257, 0);
+	if (!*name) fehler(q->zeile, "ein Kampf braucht einen \"name\", im Skript heißt er dann kämpfe.name, oder eine \"nummer\" von 1 bis 257");
+	*selbst = 1;
+	for (i = 0; i < kampfname_n; i++) if (!strcmp(kampfnamen[i].name, name)) return kampfnamen[i].nummer;
+	for (n = 1; n < 257; n++) { for (i = 0; i < kampf_n && kaempfe[i].nummer != n; i++) { } if (i == kampf_n) break; }	/* nur in Tests ohne Skript */
+	return n;
+}
 static void ein_kampf(const struct wert *q, int dungeon)
 {
-	struct fight f; const struct wert *l, *k; const int nummer = zahl(q, "nummer", 1, 257, 0); int i, j;
+	struct fight f; const struct wert *l, *k; char name[64]; int i, j, selbst, nummer;
+
+	kampfname(q, name); nummer = kampfnummer(q, name, &selbst);
 
 	memset(&f, 0, sizeof(f)); snprintf(f.name, sizeof(f.name), "KAMPF%d", nummer);
 	for (i = 0; i < kampf_n; i++) if (kaempfe[i].nummer == nummer) fehler(q->zeile, "Kampf %d gibt es schon in %s, Zeile %d", nummer, kaempfe[i].datei, kaempfe[i].zeile);
@@ -297,9 +318,9 @@ static void ein_kampf(const struct wert *q, int dungeon)
 	if ((l = feld(q, "geld", OBJEKT))) {
 		schluessel(l, "dukaten silber heller"); f.ducats = (int16_t)zahl(l, "dukaten", 0, 3000, 0); f.silver = (int16_t)zahl(l, "silber", 0, 30000, 0); f.heller = (int16_t)zahl(l, "heller", 0, 30000, 0);
 	}
-	kaempfe[kampf_n].nummer = nummer; kaempfe[kampf_n].zeile = q->zeile; kaempfe[kampf_n].feld = 0; strcpy(kaempfe[kampf_n].datei, datei); kaempfe[kampf_n++].k = f;
+	kaempfe[kampf_n].nummer = nummer; kaempfe[kampf_n].zeile = q->zeile; kaempfe[kampf_n].feld = 0; kaempfe[kampf_n].selbst = selbst; strcpy(kaempfe[kampf_n].name, name); strcpy(kaempfe[kampf_n].datei, datei); kaempfe[kampf_n++].k = f;
 }
-#define KAMPF_SCHLUESSEL "nummer kampfplatz gegner helden beute geld"
+#define KAMPF_SCHLUESSEL "name nummer kampfplatz gegner helden beute geld"
 static void nur_kaempfe(const struct wert *d)
 {
 	const struct wert *k;
@@ -734,6 +755,39 @@ const char *daten_marken(const char *ordner, const char *name, const char *ort)
 	for (i = 0; i < marken_n; i++) skript_marke(ort, marken[i].name, marken[i].feld, datei, marken[i].zeile, marken[i].wirkt ? marken[i].wirkt : genannt(w, marken[i].name));
 	weg(w); free(t); return NULL;
 }
+const char *daten_kampfnamen(const char *ordner, const char *name)
+{
+	char *volatile t = NULL; struct wert *volatile w = NULL; const struct wert *l, *k; int i;
+
+	if (!ordner) { kampfname_n = 0; return NULL; }
+	if (setjmp(sprung)) return meldung;
+	if (!(t = inhalt(ordner, name))) return NULL;	/* fehlt eine Karte, meldet das daten_marken() */
+	w = lies_json(t);
+	if ((l = feld(w, "kaempfe", LISTE))) for (k = l->kind; k; k = k->weiter) {
+		char z[64]; int nr, da = 0; if (k->art != OBJEKT) continue;	/* den Fehler meldet daten_laden() */
+		kampfname(k, z); nr = gibt(k, "nummer") ? zahl(k, "nummer", 1, 257, 0) : 0;
+		if (!*z && !nr) continue;
+		for (i = 0; *z && i < kampfname_n; i++) if (!strcmp(kampfnamen[i].name, z)) { fehler(k->zeile, "den Kampf %s gibt es schon in %s, Zeile %d", z, kampfnamen[i].datei, kampfnamen[i].zeile); da = 1; }
+		if (da || kampfname_n == 257) continue;
+		strcpy(kampfnamen[kampfname_n].name, z); snprintf(kampfnamen[kampfname_n].datei, 64, "%s", datei);
+		kampfnamen[kampfname_n].nummer = nr; kampfnamen[kampfname_n].selbst = !nr; kampfnamen[kampfname_n++].zeile = k->zeile;
+	}
+	weg(w); free(t); return NULL;
+}
+void daten_kampfnummern(void)
+{
+	int i, k, n = 1;
+	for (i = 0; i < kampfname_n; i++) {
+		if (!kampfnamen[i].nummer) { for (;; n++) { for (k = 0; k < kampfname_n && kampfnamen[k].nummer != n; k++) { } if (k == kampfname_n) break; } kampfnamen[i].nummer = n; }
+		if (kampfnamen[i].name[0]) skript_kampfname(kampfnamen[i].name, kampfnamen[i].nummer, kampfnamen[i].datei, kampfnamen[i].zeile);
+	}
+}
+const char *daten_kampf_name(int nummer, int *selbst)
+{
+	int i; if (selbst) *selbst = 0;
+	for (i = 0; i < kampf_n; i++) if (kaempfe[i].nummer == nummer) { if (selbst) *selbst = kaempfe[i].selbst; return kaempfe[i].name; }
+	return "";
+}
 /* eigene Gegenstandsbilder: erst nach dem Skript, denn erst dann sind die Gegenstaende bekannt */
 static struct { char name[60], pfad[4400], datei[200]; int zeile; } gbild[SKRIPT_EIGENE_GEGENSTAENDE]; static int gbild_n;
 const char *daten_gegenstandsbild_datei(int i) { return i < gbild_n ? gbild[i].datei : NULL; }
@@ -930,7 +984,7 @@ const char *daten_probe(const char *was, const char *json)
 /* fuer das Neuladen im laufenden Spiel, siehe neuladen.c */
 const struct abenteuer_zustand *daten_zustand(void)
 {
-	static const struct abenteuer_zustand z[] = { ZUSTAND(fertig), ZUSTAND(fertig_n), ZUSTAND(kaempfe), ZUSTAND(kampf_n), ZUSTAND(stadtbilder), ZUSTAND(stadtbild_n),
+	static const struct abenteuer_zustand z[] = { ZUSTAND(fertig), ZUSTAND(fertig_n), ZUSTAND(kaempfe), ZUSTAND(kampf_n), ZUSTAND(kampfnamen), ZUSTAND(kampfname_n), ZUSTAND(stadtbilder), ZUSTAND(stadtbild_n),
 		ZUSTAND(gbild), ZUSTAND(gbild_n), ZUSTAND(dhinweise), ZUSTAND(dhinweis_n), ZUSTAND(marken), ZUSTAND(marken_n), ZUSTAND(garten), ZUSTAND(garten_n), ZUSTAND(saussehen), ZUSTAND(saussehen_n), ZUSTAND_ENDE };
 	return z;
 }

@@ -216,9 +216,9 @@ def main():
         else:
             f = f'b{k}'; arg = [{'z': 'w[%d]', 'h': 'get_hero(w[%d])', 'H': 'H(w[%d])', 't': 'skript_text(w[%d])', 'T': 'T(w[%d])', 'm': 'skript_merker_zeiger(w[%d])'}[x] % i for i, x in enumerate(b.muster)]
             ruf = f'{b.f}({", ".join(arg)})'; Z.append(f'static int32_t {f}(int n, const int32_t *w) {{ ' + {'-': f'{ruf}; return 0;', 'z': f'return {ruf};', 'i': f'return {ruf};', 'h': f'return HP({ruf});', 't': f'return skript_text_neu((char *){ruf});'}[b.erg] + ' }')
-        P.append(f'\t{{ "{ascii_(b.name)}", "{b.muster}", {f}, {b.c()}, "{b.arten}" }},')
+        P.append(f'\t{{ "{ascii_(b.name)}", "{b.muster}", {f}, {b.c()}, "{b.arten}", \'{b.erg}\' }},')
     PROBE = ['#ifdef SKRIPT_PRUEFUNG\t/* nur Tests: ein Befehl, den es erst ab 1.1 gibt, und einer, der in 2.0 etwas anderes tut */', 'static int32_t p1(int n, const int32_t *w) { return 1; } static int32_t p2(int n, const int32_t *w) { return 2; }', '#endif']
-    Z += ['', *PROBE, '', 'const struct skript_befehl skript_befehle[] = {', *P, '#ifdef SKRIPT_PRUEFUNG', '\t{ "probe_neu", "", p1, 0, 100, 0, "" }, { "probe_alt", "", p1, 0, 9, 100, "" }, { "probe_alt", "", p2, 0, 200, 0, "" },', '#endif', '\t{ NULL }', '};', '']
+    Z += ['', *PROBE, '', 'const struct skript_befehl skript_befehle[] = {', *P, '#ifdef SKRIPT_PRUEFUNG', '\t{ "probe_neu", "", p1, 0, 100, 0, "", \'z\' }, { "probe_alt", "", p1, 0, 9, 100, "", \'z\' }, { "probe_alt", "", p2, 0, 200, 0, "", \'z\' },', '#endif', '\t{ NULL }', '};', '']
     Z += ['/* Nummer ja/nein, Zahl der Angaben, intern, ab, bis, erwartet ein Ergebnis, Ergebnis ohne zurueck */', 'const struct skript_ereignisart skript_ereignisarten[EV_ZAHL] = {', *[f'\t[EV_{ascii_(e.name)}] = {{ {int(bool(e.nummer))}, {len(e.angaben)}, {e.c()}, {int(bool(e.sonst))}, {e.sonst or 0} }},' for e in E], '};', '']
     (N / 'abenteuer/skript_tabellen.c').write_text('\n'.join(Z), encoding='utf-8', newline='\n')
     beschreibung(R, A, GS, T)

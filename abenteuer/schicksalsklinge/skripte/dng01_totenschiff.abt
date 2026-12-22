@@ -130,7 +130,7 @@ dungeon 1
     öffnen
       wenn nicht gs_dng01_key_taken
         eingabe text(2), 10
-        wenn gleich(eingabe_text(), "MARBO")
+        wenn eingabe_text() = "MARBO"
           truhe_beute
           extra_beute = 1
         sonst wenn truhe_hat_falle()

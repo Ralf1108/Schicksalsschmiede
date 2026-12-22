@@ -97,7 +97,17 @@ static const struct dungeon_daten *a_dungeon(int d)
 	}
 	return &w;
 }
-static struct struct_chest *a_truhen(int d) { return d > 0 && d < DUNGEONS && truhen[d] ? truhen[d] : basis.truhen(d); }
+/* Geld mit Wuerfeln (geld dukaten(1W6)): das Spiel zahlt es nur beim ersten Oeffnen aus, vorher darf jeder Blick neu wuerfeln */
+static void geld_wuerfeln(int d)
+{
+	int i, k, j; for (i = 0; truhen[d][i].pos != -1; i++) {
+		const struct skript_truhe *const v = truhen_skript[d][i]; int32_t s = v->geld;
+		if (!v->wurf_n) continue;
+		for (k = 0; k < v->wurf_n; k++) for (j = 0; j < v->wurf[k].n; j++) s += random_schick(v->wurf[k].seiten) * v->wurf[k].mal;
+		truhen[d][i].money = s > 0 ? s : 0;
+	}
+}
+static struct struct_chest *a_truhen(int d) { if (d > 0 && d < DUNGEONS && truhen[d]) geld_wuerfeln(d); return d > 0 && d < DUNGEONS && truhen[d] ? truhen[d] : basis.truhen(d); }
 /* erst der Block schritt, dann die Stelle; eine Stelle gilt nur beim Betreten des Felds.
  * In eigenstaendigen Abenteuern ist feld_davor immer gepflegt und beim Betreten des Dungeons -1 */
 static void a_dungeon_schritt(void)

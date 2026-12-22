@@ -22,7 +22,7 @@ dungeon 3
       ebene_tiefer
     sonst wenn hier = feld(0, 3, 4) und hier != feld_davor und blick = nord
       eingabe text(2), 15
-      wenn gleich(eingabe_text(), "SPINNENNETZ")
+      wenn eingabe_text() = "SPINNENNETZ"
         ausgabe text(4)
         x = 9
         y = 8
@@ -57,7 +57,7 @@ dungeon 3
           schaden held, 1W6 + 3
     sonst wenn hier = feld(0, 5, 14) und blick != blick_davor und blick = süd
       eingabe text(7), 15
-      wenn gleich(eingabe_text(), "MACTANS")
+      wenn eingabe_text() = "MACTANS"
         ausgabe text(4)
         versetze 3, 4, süd
         für held von 0 bis 6
@@ -132,7 +132,7 @@ dungeon 3
         i = besitzer(gegenstände.kristall)
         wiederhole
           held = i
-          nimm held, platz_von(held, gegenstände.kristall), 1
+          nimm_platz held, platz_von(held, gegenstände.kristall), 1
           i = besitzer(gegenstände.kristall)
         bis i = -1
         kampf kämpfe.f051_14c

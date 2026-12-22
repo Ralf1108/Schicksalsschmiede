@@ -121,7 +121,7 @@ Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine o
 | `"übernimm": "../anderes"` | erst ein anderes Abenteuer bis `abenteuer_ende` spielen, nach seiner `loesung.json`, dann hier mit HELDEN ÜBERNEHMEN beginnen. Mit einem Test von dort: `["../anderes", "Name des Tests"]`. Steht als erster Schritt |
 | `"antworte": {"Teil der Frage": "Teil der Antwort"}` | gilt für diesen Schritt, alles in Großbuchstaben. Kommt dieselbe Frage mehrmals: `["erste", "zweite"]`. Gilt auch für „Wer feilscht?“ und Eingaben. Ja-Nein-Fragen ohne Angabe bekommen Ja, Heldenwahlen den ersten Helden |
 | `"erwarte": "TEXT"` | nur in `tests.json`: dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon |
-| `"prüfe": {"merker": 1}` | nur in `tests.json`: danach muss der Merker diesen Wert haben. Auch `ort`, `x`, `y`, `dungeon_nr` |
+| `"prüfe": {"merker": 1}` | nur in `tests.json`: danach muss der Merker diesen Wert haben, auch ein Text: `{"losung": "Rabe"}`. Auch `ort`, `x`, `y`, `dungeon_nr` |
 
 Versetzt eine `stelle` die Gruppe auf derselben Ebene, endet `geh` dort. Auf dem Zielfeld gilt das immer, auch für das Zurückschieben auf das Feld davor („Die Tür ist verschlossen“). Unterwegs gilt es, wenn die Gruppe woanders steht als vorher. Ein Weg, den nur das Skript kennt, etwa eine Rutsche, ist also ein `geh` auf das Feld, das sie auslöst.
 
@@ -152,4 +152,4 @@ Nach jedem Schritt speichert und lädt das Werkzeug von selbst. Danach müssen O
 
 `--test "Name"` spielt nur einen Test, die Lösung heißt `Lösung`. `--mit` zeigt jeden Text und jede Antwort.
 
-Kämpfe finden dabei nicht statt, sie enden wie unter `kampf` angegeben. Ob sie zu schwer sind, zeigt nur das echte Spiel. `kampftext` läuft deshalb nicht.
+Kämpfe enden dabei sofort, wie unter `kampf` angegeben, `kampftext` läuft dann nicht. Nur mit `"kampf": "ausspielen"` finden sie statt, als Computerkampf. Ob sie einem Spieler zu schwer sind, zeigt erst das echte Spiel.

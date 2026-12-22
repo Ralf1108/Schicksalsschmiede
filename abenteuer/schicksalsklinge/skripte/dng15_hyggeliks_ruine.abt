@@ -133,7 +133,7 @@ dungeon 15
       für i von (wert := 0) bis 5
         wenn gs_groups_x[i] = 8 und gs_groups_y[i] = 5 und gruppe != i
           wert = 1
-      ausgabe verbinde(zeile, wahl(wert = 0, text(24), text(25)))
+      ausgabe zeile + wahl(wert = 0, text(24), text(25))
       blick_davor = viewdir
     sonst wenn hier = feld(1, 8, 5) und (hier != feld_davor oder blick_davor != viewdir) und (nicht gs_dng15_lever_south oder nicht gs_dng15_lever_north)
       wert = viewdir
@@ -141,7 +141,7 @@ dungeon 15
       für i von (wert := 0) bis 5
         wenn gs_groups_x[i] = 8 und gs_groups_y[i] = 1 und gruppe != i
           wert = 1
-      ausgabe verbinde(zeile, wahl(wert = 0, text(24), text(25)))
+      ausgabe zeile + wahl(wert = 0, text(24), text(25))
       blick_davor = viewdir
     sonst wenn hier = feld(1, 8, 2) und hier != feld_davor
       für i von (wert := 0) bis 5

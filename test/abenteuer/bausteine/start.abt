@@ -16,6 +16,10 @@ merker begleiter_mu
 merker begleiter_stufe
 merker lager_stunde
 merker gesprungen
+merker losung = "Räbe"
+merker spruch
+variable notiz
+merker besuche
 
 bei neues_spiel
   beginn_tag = heute()
@@ -25,6 +29,9 @@ bei neues_spiel
   gib gegenstände.zelt
   gib gegenstände.heimkehr
   gib gegenstände.wörterbuch
+  spruch = losung + " " + (1 + 1)
+  notiz = "Tag " + heute()
+  notiz = notiz + "!"
 
 # eigener Gegenstand: Bild und Art vom Kristall, Name, Gewicht und Preis eigen
 gegenstand feuerauge namen.feuerauge
@@ -94,7 +101,7 @@ gegenstand wörterbuch namen.wörterbuch
   benutzbar
 
 bei gegenstand_benutzt gegenstände.wörterbuch
-  wenn gleich(sprache_jetzt(), "de")
+  wenn sprache_jetzt() = "de"
     sprache "en"
   sonst
     sprache "de"
@@ -102,6 +109,9 @@ bei gegenstand_benutzt gegenstände.wörterbuch
 
 ort dorf namen.hausen, 226, 172
   plan "dorf"
+  gebäude "Alter Türm 1" einmal
+    besuche = besuche + 1
+    bleibt_draußen
   stelle 4,4
     dungeon_betreten turm
   stelle 12,4

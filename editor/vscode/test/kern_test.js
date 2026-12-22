@@ -291,6 +291,12 @@ t = K.vorschlaege('      wenn held.a', vorlage, L); pruef('wer.: Werte eines Hel
 ht = K.hilfe('held.ae', '      wenn held.ae < 3', vorlage, L); pruef('Hilfe zu wer.ae', /Wert eines Helden: `held\.ae`/.test(ht) && /Astralpunkte/.test(ht), ht);
 ht = K.hilfe('wer.talent', '  wenn wer.talent[talente.klettern] > 3', vorlage, L); pruef('Hilfe zu wer.talent nennt die Klammer', /`wer\.talent\[\.\.\.\]`/.test(ht), ht);
 
+// Kämpfe mit Namen: aus der Karte der Vorlage
+t = K.vorschlaege('    wenn kampf = kämpfe.', vorlage, L); pruef('Vorschläge kämpfe.', labels(t).join() === 'spinnen,spinnenmutter', labels(t));
+ht = K.hilfe('kämpfe.spinnenmutter', '', vorlage, L); pruef('Hilfe zum Kampf', /1x spinnenmutter/.test(ht) && /keller\.json, Zeile/.test(ht), ht);
+{ const d = K.definition('kämpfe.spinnenmutter', '', vorlage, {}), kz = fs.readFileSync(path.join(REPO, 'abenteuer/vorlage/orte/keller.json'), 'utf8').split(/\r?\n/); pruef('F12 zum Kampf', d && /keller\.json$/.test(d.datei) && kz[d.zeile - 1].includes('"name": "spinnenmutter"'), d);
+  const u = K.umbenennen('kämpfe.spinnenmutter', 'mutter', vorlage).aenderungen; pruef('Kampf umbenennen: Skript und Karte', u && u.length === 2 && u.every(x => x.laenge === 13 && x.text === 'mutter'), u); }
+
 // Gebäudearten (allgemein/gebaeudearten.json) und Aussehen: die Mühle
 {
   const mu = K.abenteuer(path.join(REPO, 'abenteuer/muehle')), dz = fs.readFileSync(path.join(REPO, 'abenteuer/muehle/orte/dorf.json'), 'utf8').split(/\r?\n/), nr = dz.findIndex(z => /"M":/.test(z));

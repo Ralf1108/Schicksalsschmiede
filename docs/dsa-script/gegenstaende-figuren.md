@@ -33,7 +33,7 @@ bei gegenstand_benutzt gegenstände.feuerauge
   ausgabe "Das Feuerauge glüht in der Hand."
 ```
 
-Im Skript heißt er dann `gegenstände.feuerauge`, wie die des Spiels: `gib`, `nimm`, `besitzer`, `bei gegenstand_benutzt` und alle anderen Befehle mit Gegenständen.
+Im Skript heißt er dann `gegenstände.feuerauge`, wie die des Spiels: `gib`, `nimm_held`, `besitzer`, `bei gegenstand_benutzt` und alle anderen Befehle mit Gegenständen.
 
 - **Vom Vorbild** kommen Bild, Art und Werte: Wie eine Waffe trifft, wie eine Rüstung schützt, ob er sich stapeln lässt. Ein Schwert als Vorbild gibt eine Waffe mit eigenem Namen.
 - **Benutzen:** Ohne `benutzbar` sagt das Spiel „… kann nicht benutzt werden“, auch wenn das Vorbild eine Wirkung hat. Mit `benutzbar` läuft der Block `bei gegenstand_benutzt`. Kräuter und Tränke als Vorbild wirken wie dieses.

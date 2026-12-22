@@ -18,8 +18,6 @@
 entfällt = *entfaellt t > - | nur in umstellung: diesen Namen aus der alten Version braucht das Abenteuer nicht mehr, die Prüfung meldet seinen Verlust nicht (name)
 alter_wert = *alter_wert t?z > z | nur in umstellung: Wert eines Merkers im alten Spielstand, auch wenn es ihn nicht mehr gibt, sonst 0 (name, platz)
 format = *format t* > t | setzt Werte der Reihe nach in %s und %d ein (vorlage, werte ...)
-verbinde = *verbinde t* > t | hängt Texte aneinander (texte ...)
-gleich = *gleich tt > z | 1 = beide Texte sind gleich (a, b)
 eingabe_text = *eingabe_text > t | der zuletzt eingetippte Text
 ausgabe = *ausgabe T > - | zeigt einen Text im Fenster und wartet auf eine Taste (text)
 !meldung_held = print_msg_with_first_hero t > - | Textfenster, setzt den ersten handlungsfähigen Helden für %s ein (vorlage)
@@ -133,7 +131,8 @@ begleiter_da = *begleiter_da z > z | 1 = dieser eigene Begleiter ist in der Grup
 ## Gegenstände, Geld, Truhen
 gib = *gib z?z > z | Gruppe erhält einen Gegenstand, 1 = angenommen (gegenstand, anzahl)
 gib_held = *gib_held hz?z > z | Held erhält einen Gegenstand (held, gegenstand, anzahl)
-nimm = drop_item hzz > z | entfernt einen Gegenstand aus dem Gepäck (held, platz, anzahl)
+nimm_held = *nimm_held hz?z > z | nimmt einem Helden einen Gegenstand ab. 1 = abgegeben, 0 = er hat zu wenige, dann bleibt alles wie es ist (held, gegenstand, anzahl)
+nimm_platz = *nimm_platz hzz > z | räumt einen Platz im Gepäck leer, egal was dort liegt: 0 bis 22 oder platz_von(). Meist einfacher: nimm_held (held, platz, anzahl)
 nimm_gruppe = *nimm_gruppe z?z > z | nimmt der Gruppe einen Gegenstand ab, egal wer ihn trägt. 1 = abgegeben, 0 = zu wenige, dann bleibt alles wie es ist (gegenstand, anzahl)
 platz_von = *platz_von zz > z | Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist (held, gegenstand)
 besitzer = get_first_hero_with_item z > i | erster Held mit dem Gegenstand, -1 = keiner (gegenstand)
@@ -219,11 +218,11 @@ kartenfeld_setze = *kartenfeld_setze zz?zz > - | ändert ein Feld der Karte der 
 !stadtfeld = get_town_tile_type z > z | Art eines Stadtfelds (wert)
 
 ## Zeit und Reise
-zeit = timewarp z > - | lässt Zeit vergehen, siehe stunden() (dauer)
+zeit = timewarp z > - | lässt Zeit vergehen, zum Beispiel zeit stunden(2). Siehe auch minuten() und tage() (dauer)
 stunde = *stunde > z | jetzige Stunde, 0 bis 23
 heute = *heute > z | fortlaufende Nummer des Tages. Für Fristen: beim Auftrag in einem Merker festhalten und später abziehen
 umkehren = *umkehren > - | auf einem Weg: die Gruppe geht zurück, woher sie kam
-zeit_bis = timewarp_until_time_of_day z > - | bis zu dieser Tageszeit (uhrzeit)
+zeit_bis = timewarp_until_time_of_day z > - | lässt Zeit vergehen bis zu dieser Tageszeit, zum Beispiel zeit_bis stunden(8) für 8 Uhr (uhrzeit)
 !zeit_bis_mitternacht = timewarp_until_midnight > - |
 !tagesuhr = mod_day_timer z > z | 1 = Tageszeit ist durch die Dauer teilbar (dauer)
 jahreszeit = get_current_season > z | jahreszeiten.*
@@ -240,9 +239,9 @@ abenteuer_ende = *abenteuer_ende ?T > - | das Abenteuer ist zu Ende: zeigt den T
 
 ## Rechnen
 betrag = *betrag z > z | ohne Vorzeichen (zahl)
-stunden = *stunden z > z | Dauer in Zeitschritten (zahl)
-minuten = *minuten z > z | Dauer in Zeitschritten (zahl)
-tage = *tage z > z | Dauer in Zeitschritten (zahl)
+stunden = *stunden z > z | Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90 (zahl)
+minuten = *minuten z > z | Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90 (zahl)
+tage = *tage z > z | Dauer für zeit und zeit_bis. Das Spiel zählt in Schritten, eine Minute hat davon 90 (zahl)
 dukaten = *dukaten z > z | Geld in Hellern: 1 Dukat = 10 Silber = 100 Heller (zahl)
 silber = *silber z > z | Geld in Hellern: 1 Silber = 10 Heller (zahl)
 feld = *feld zzz?z > z | Feldnummer im Dungeon (ebene, x, y, blick)

@@ -80,4 +80,4 @@ Diese Bereiche sind gewollt und bleiben, sie gehören zum Regelwerk, nicht zur T
 | Kampf | `gegner` 1 bis 20 |
 | Weg | `länge` 1 bis 255 Meilen, `tempo` -50 bis 100 %, `begegnungen` 0 bis 100 %, `überfälle` 0 bis 85 % am Tag |
 | Gegenstand | `gewicht` 0 bis 32767 Unzen, `preis` 0 bis 3276700 Heller |
-| Stadt | `geruechte` 1 bis 10 |
+| Stadt | `gerüchte` 1 bis 10 |

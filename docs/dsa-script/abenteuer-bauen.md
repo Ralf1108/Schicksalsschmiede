@@ -39,7 +39,7 @@ In dieser Reihenfolge:
 
 ## Vorlage
 
-Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Dazu ein Ostflügel im Keller mit verschlossener Tür, Zauber, Rätsel, zweitem Kampf und Schatz, für die Lösung nicht nötig. Die Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt. Dort liegen außerdem `andere/loesung.json` und `andere/tests.json` als Beispiel zum Anpassen und `meta/versionen.json`, die beim Kopieren wegbleibt: Sie gehört zur Vorlage, siehe [Version festhalten](spielstaende.md#version-festhalten). Dazu kommt `hilfe_ansehen.abt`: nur Kommentare mit Namen von Monstern, Zaubern, Talenten und anderem, über die man im Editor die Maus hält. Das Spiel liest sie nicht, beim Kopieren kann sie weg.
+Ein vollständiges kleines Abenteuer: Dorf, Auftrag, Keller, Kampf, Ende. Dazu ein Ostflügel im Keller mit verschlossener Tür, Zauber, Rätsel, zweitem Kampf und Schatz, für die Lösung nicht nötig. Die Dateien in einen neuen Ordner unter `abenteuer/` kopieren und umbauen. Es liegt auch in [abenteuer/vorlage/](../../abenteuer/vorlage/) und wird bei jedem Testlauf geprüft und durchgespielt. Dort liegen außerdem `andere/loesung.json` und `andere/tests.json` als Beispiel zum Anpassen und `meta/versionen.json`, die beim Kopieren wegbleibt: Sie gehört zur Vorlage, siehe [Version festhalten](spielstaende.md#version-festhalten). Dazu kommt `skripte/spielressourcen.abt`: Namen von Monstern, Zaubern, Talenten und anderem zum Nachschlagen, im Editor mit der Maus darüber. Wer sie nicht braucht, löscht die Datei und die Zeile `lade "spielressourcen"`.
 
 `start.abt`, dazu gehören `orte/dorf.json` und `orte/keller.json`. Sie zeigt auch einen eigenen Begleiter (Jorgen) und ein eigenes Monster (die Spinnenmutter), siehe [Gegenstände und Figuren](gegenstaende-figuren.md). Die Texte stehen in `texte_de.json`, im Skript heißen sie `texte.name`, die Namen in `namen.json`, siehe [Texte und Sprachen](texte.md):
 
@@ -150,8 +150,8 @@ dungeon keller "keller"
     sonst
       ausgabe texte.spuren_nichts
 
-  kampftext (kampf)                   # vor jedem Kampf, kampf ist seine Nummer aus keller.json
-    wenn kampf = 2
+  kampftext (kampf)                   # vor jedem Kampf, die Namen der Kämpfe stehen in keller.json
+    wenn kampf = kämpfe.spinnenmutter
       ausgabe texte.spinnenmutter
     sonst
       ausgabe texte.spinnen_greifen_an
@@ -330,7 +330,7 @@ Einzelne Teile der Schicksalsklinge lassen sich auch ändern, statt ein neues Ab
 
 - Ein Text passt bis 420 Zeichen in ein Fenster, mehr meldet das Spiel beim Laden als Fehler.
 - Die Schrift hat nur Großbuchstaben. Klein geschriebene Texte wandelt das Spiel selbst um, „ und “ werden zu seinen Anführungszeichen.
-- Eigene Merker, `inhalt` und `einmal` haben keine feste Obergrenze, der Spielstand wächst mit (siehe [grenzen.md](grenzen.md#der-spielstand-keine-grenze-mehr-bei-64-kb)). Ein Merker ist eine ganze Zahl, kein Text.
+- Eigene Merker, `inhalt` und `einmal` haben keine feste Obergrenze, der Spielstand wächst mit (siehe [grenzen.md](grenzen.md#der-spielstand-keine-grenze-mehr-bei-64-kb)). Ein Merker hält eine ganze Zahl oder einen Text.
 - Höchstens 15 Dungeons und 52 Orte, siehe [grenzen.md](grenzen.md).
 - Wandbilder als PNG: 58 Stück (bei `stein` 61) genau in den Maßen des gewählten Satzes, zusammen höchstens 63 Farben.
 - Die Startgruppe hat schon Ausrüstung dabei, zum Beispiel volle Wasserschläuche.

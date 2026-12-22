@@ -7,6 +7,7 @@ beginn dorf, platz, nord
 merker schlüssel
 merker gold = 5
 merker weggefallen
+merker wort
 merker liste[3] = 1, 2, 3
 
 ort dorf "Dorf", 100, 100
@@ -18,6 +19,7 @@ ort dorf "Dorf", 100, 100
     liste[1] = 22
     gold = gold + weggefallen + liste[0]
     weggefallen = 9
+    wort = "Tor " + 5
 
 dungeon keller "keller"
   eingang eingang, nord

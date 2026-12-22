@@ -397,7 +397,7 @@ const Editor = (() => {
     for (const sprache of ['dsa', 'json']) monaco.languages.registerRenameProvider(sprache, {
       resolveRenameLocation(model, pos) {
         const w = wortBei(model, pos);
-        if (!w || !/^(texte|namen|ressourcen)\./i.test(w.wort)) return { rejectReason: 'Umbenennen geht bei texte., namen. und ressourcen.', range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: pos.column, endColumn: pos.column }, text: '' };
+        if (!w || !/^(texte|namen|ressourcen|kämpfe|kaempfe)\./i.test(w.wort)) return { rejectReason: 'Umbenennen geht bei texte., namen., ressourcen. und kämpfe.', range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: pos.column, endColumn: pos.column }, text: '' };
         const name = w.wort.slice(w.wort.indexOf('.') + 1);
         return { range: { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: w.ende - name.length, endColumn: w.ende }, text: name };
       },

@@ -11,7 +11,7 @@ function stand(zeilen) {
     const [art, name, n] = z.split(' ');
     if (art === 'version') S.version = +name;
     else if (art === 'merker' || art === 'inhalt' || art === 'gegenstand') (S[art] ??= {})[name] = +n;
-    else if (art in ARTEN) (S[art] ??= []).push(art === 'kampf' ? +name : name);
+    else if (art in ARTEN) (S[art] ??= []).push(art === 'kampf' && /^\d+$/.test(name) ? +name : name);
   }
   return S;
 }

@@ -29,7 +29,7 @@ dungeon 10
       zeile = format(text(9), name(held))
       wenn held.le > antwort
         zeile2 = format(text(10), fürwort(held.geschlecht, fälle.nominativ))
-        zeile = verbinde(zeile, zeile2)
+        zeile = zeile + zeile2
       ausgabe zeile
       schaden held, antwort
     sonst wenn hier = feld(0, 3, 10) und (hier != feld_davor oder blick != blick_davor) und blick = west
@@ -154,7 +154,7 @@ dungeon 10
         wenn (antwort := besitzer(gegenstände.platinschlüssel)) != -1
           held = antwort
           probe = platz_von(held, gegenstände.platinschlüssel)
-          nimm held, probe, 1
+          nimm_platz held, probe, 1
           dialog mit_gesicht, text(28), text(36)
           dialog mit_gesicht, text(28), text(37)
           gib gegenstände.heiltrank, 2

@@ -38,6 +38,14 @@ Mit der Erweiterung 0.7.0 (18.12.2026), umzustellen: in `tests.json` heißt `"pr
 
 Mit der Erweiterung 0.8.0 (20.12.2026), umzustellen: `"haus": 1` bis `4` am Gebäude heißt `"aussehen": "aussehen.steinhaus"` (`blockhaus`, `fachwerk`, `ziegeldach`). Neu dazu: eigene Gebäudearten in `allgemein/gebaeudearten.json` mit eigenen Bildern in `bilder/gebaeude/` ([daten.md](daten.md#gebäudearten-und-aussehen)).
 
+Umzustellen seit 22.12.2026, noch nicht herausgegeben:
+
+- `gleich(a, b)` heißt `a = b`, `verbinde(a, b)` heißt `a + b`.
+- `nimm` ist aufgeteilt: `nimm_held(held, gegenstände.seil)` nimmt einen Gegenstand, `nimm_platz(held, platz, anzahl)` räumt einen Platz im Gepäck.
+- Fehler statt stillem Falschlauf: Proben, Suchen und Fragen ohne Vergleich als Bedingung (`wenn talentprobe(...)` statt `> 0`), `zeit 5` und `zeit_bis 8` ohne `stunden()` oder `minuten()`, `dialog` ohne `mit_gesicht` oder `ohne_gesicht`, Text statt Zahl und umgekehrt.
+
+Neu dazu: Texte im `merker`, Kämpfe mit `"name"` (`kämpfe.name`), `gebäude "Name" einmal`, in der Truhe `geld dukaten(1W6) + silber(5)`.
+
 Was es heute gibt, steht in [befehle.md](befehle.md), [namen.md](namen.md), [ereignisse.md](ereignisse.md) und [sprache.md](sprache.md).
 
 ## Ab 1.0: was dann zugesagt ist
