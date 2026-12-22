@@ -43,7 +43,7 @@ funktion hauptmann_szene()
     ausgabe texte.in_der_kammer_schnarcht
     wenn janein(texte.euch_an_dem_schlafenden)
       h = erster_held()
-      wenn talentprobe(h, talente.schleichen, 0) > 0
+      wenn talentprobe(h, talente.schleichen, 0)
         jelka_befreien(texte.lautlos_löst_ihr_jelkas)
         zurück 0
       ausgabe texte.eine_diele_knarrt_der
@@ -112,7 +112,7 @@ ort dorf namen.schwarzbach, 226, 172
       bleibt_draußen
     wenn a = 2
       h = wähle_held_pflicht(texte.wer_feilscht)
-      wenn talentprobe(h, talente.feilschen, 0) > 0
+      wenn talentprobe(h, talente.feilschen, 0)
         preis = 15
         ausgabe texte.der_müller_seufzt_na
       sonst
@@ -147,7 +147,7 @@ dungeon mühle "muehle"
 
   stelle 0,4,9 einmal
     h = erster_held()
-    wenn eigenschaftsprobe(h, eigenschaften.gewandtheit, 0) > 0
+    wenn eigenschaftsprobe(h, eigenschaften.gewandtheit, 0)
       ausgabe texte.ihr_springt_über_eine
     sonst
       ausgabe format(texte.stürzt_durch_eine_falltür, name(h))

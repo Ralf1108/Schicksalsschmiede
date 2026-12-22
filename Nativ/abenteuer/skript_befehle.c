@@ -29,6 +29,7 @@
 #include "seg095.h"
 #include "seg096.h"
 #include "seg097.h"
+#include "seg098.h"
 #include "seg103.h"
 #include "seg104.h"
 #include "seg105.h"
@@ -207,6 +208,11 @@ B(begleiter_geht)
 B(gib_held) { return give_new_item_to_hero(get_hero(w[0]), w[1], 1, n > 2 ? w[2] : 1); }
 /* Proben der ganzen Gruppe: der Reihe nach, bis es einem gelingt */
 static int bereit(int i) { struct struct_hero *const h = get_hero(i); return h->typus && h->group_id == gs_active_group_id && check_hero(h); }
+/* ja oder nein. Den Wert des Spiels (-99 = Patzer) zeigt nur das Protokoll, die Schicksalsklinge nimmt talentprobe_wert */
+static int32_t probenwert; static int32_t gelungen(int32_t r) { probenwert = r; return r > 0; }
+B(talentprobe) { (void)n; return gelungen(test_talent(get_hero(w[0]), w[1], (signed char)w[2])); }
+B(eigenschaftsprobe) { (void)n; return gelungen(test_attrib(get_hero(w[0]), w[1], w[2])); }
+B(zauberprobe) { (void)n; return gelungen(test_spell(get_hero(w[0]), w[1], (signed char)w[2])); }
 B(gruppenprobe) { int i; for (i = 0; i <= 6; i++) if (bereit(i) && test_talent(get_hero(i), w[0], (signed char)w[1]) > 0) return i; return -1; }
 B(gruppenprobe_eigenschaft) { int i; for (i = 0; i <= 6; i++) if (bereit(i) && test_attrib(get_hero(i), w[0], w[1]) > 0) return i; return -1; }
 B(bester_held) { int i, b = -1; for (i = 0; i <= 6; i++) if (bereit(i) && (b < 0 || get_hero(i)->talents[w[0]] > get_hero(b)->talents[w[0]])) b = i; return b; }
@@ -235,8 +241,8 @@ B(nimm_held)
 B(nimm_platz)
 {
 	if (w[1] == -1) return 0;	/* platz_von(): nicht dabei */
-	if (w[1] < 0 || w[1] >= NR_HERO_INVENTORY_SLOTS) { skript_abbruch("nimm_platz: das Gepäck hat die Plätze 0 bis 22"); return 0; }
-	return drop_item(get_hero(w[0]), w[1], w[2]);
+	if (w[1] < 0 || w[1] >= NR_HERO_INVENTORY_SLOTS) { skript_abbruch("nimm_platz: die Plätze eines Helden heißen plätze.kopf bis plätze.rucksack_16, 0 bis 22"); return 0; }
+	{ const struct inventory *const p = &get_hero(w[0])->inventory[w[1]]; return p->item_id ? drop_item(get_hero(w[0]), w[1], n > 2 ? w[2] : g_itemsdat[p->item_id].flags.stackable ? p->quantity : 1) : 0; }
 }
 B(bezahle) { if (w[0] < 0 || get_party_money() < w[0]) return 0; add_party_money(-w[0]); return 1; }
 B(dukaten) { return w[0] * 100; }
@@ -437,7 +443,7 @@ static const char *wertname(char art, int32_t w)	/* "schloesser" fuer ein Talent
 	return NULL;
 }
 static const char *const PROTOKOLL_BEFEHLE[] = { "janein", "eingabe", "frage", "frage_pflicht", "frage_n", "dialog", "dialog_pflicht", "dialog_n", "dialog_kurz",
-	"talentprobe", "eigenschaftsprobe", "zauberprobe", "zauberprobe_gruppe", "gruppenprobe", "gruppenprobe_eigenschaft", "kampf", "schaden", "schaden_gruppe",
+	"talentprobe", "eigenschaftsprobe", "zauberprobe", "talentprobe_wert", "eigenschaftsprobe_wert", "zauberprobe_wert", "zauberprobe_gruppe", "gruppenprobe", "gruppenprobe_eigenschaft", "kampf", "schaden", "schaden_gruppe",
 	"ap", "ap_jeder", "ap_verteilt", "ap_verlust", "begleiter_kommt", "begleiter_geht", "begleiter_dazu", "gib", "gib_held", "nimm_held", "nimm_platz", "nimm_gruppe", "gib_geld", "bezahle",
 	"versetze", "versetze_stadt", "dungeon_aus", "abenteuer_ende", NULL };
 void skript_protokoll_befehl(int befehl, int n, const int32_t *w, int32_t r, const char *datei, int zeile)
@@ -471,7 +477,7 @@ void skript_protokoll_befehl(int befehl, int n, const int32_t *w, int32_t r, con
 	else if (!strcmp(name, "janein")) snprintf(z + l, sizeof(z) - l, " → %s", r ? "ja" : "nein");
 	else if (!strcmp(name, "eingabe")) { skript_protokoll_text(t, 80, g_text_input_buf); snprintf(z + l, sizeof(z) - l, " → „%s“", t); }
 	else if (!strncmp(name, "gruppenprobe", 12) || !strcmp(name, "zauberprobe_gruppe")) { if (r >= 0 && r <= 6) { skript_protokoll_text(t, 60, get_hero(r)->alias); snprintf(z + l, sizeof(z) - l, " → gelungen: %s", t); } else snprintf(z + l, sizeof(z) - l, " → niemandem gelungen"); }
-	else if (strstr(name, "probe")) snprintf(z + l, sizeof(z) - l, " → %s (%d)", r > 0 ? "gelungen" : "misslungen", (int)r);
+	else if (strstr(name, "probe")) snprintf(z + l, sizeof(z) - l, " → %s (%d)", r > 0 ? "gelungen" : "misslungen", (int)(strstr(name, "_wert") ? r : probenwert));
 	else if (!strcmp(name, "kampf")) snprintf(z + l, sizeof(z) - l, " → %s (%d)", r == 0 ? "gewonnen" : r == 1 ? "verloren" : r == 2 ? "geflohen" : "Ende", (int)r);
 	skript_protokoll(datei, zeile, "%s", z);
 }

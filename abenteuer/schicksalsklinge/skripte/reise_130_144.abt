@@ -18,13 +18,13 @@ bei reiseereignis 130
       wenn antwort = 1 oder antwort = 2
         dialog_kurz gesichter.ritter, wahl(antwort = 1, text2(26), text2(27))
       sonst
-        dialog_kurz gesichter.ritter, wahl(eigenschaftsprobe(erster_held(), eigenschaften.charisma, 0) > 0, text2(27), text2(26))
+        dialog_kurz gesichter.ritter, wahl(eigenschaftsprobe_wert(erster_held(), eigenschaften.charisma, 0) > 0, text2(27), text2(26))
     ortsart = ortsarten.wildnislager
     ort_besuchen
     ortsart = ortsarten.kein
 
 bei reiseereignis 131
-  wenn talentprobe(erster_held(), talente.sinnesschärfe, 8) > 0 und nicht gs_tevent131_flag
+  wenn talentprobe_wert(erster_held(), talente.sinnesschärfe, 8) > 0 und nicht gs_tevent131_flag
     gs_tevent131_flag = 1
     ausgabe text2(28)
     antwort = frage_pflicht(text2(29), text2(30), text2(31))
@@ -36,9 +36,9 @@ bei reiseereignis 131
       gs_travel_detour = dungeons.piratenhöhle
 
 bei reiseereignis 132
-  wenn talentprobe(erster_held(), talente.wildnisleben, 1) > 0 und nicht gs_tevent132_flag oder gs_tevent132_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 1) > 0 und nicht gs_tevent132_flag oder gs_tevent132_flag
     gs_tevent132_flag = 1
-    wenn talentprobe(erster_held(), talente.pflanzenkunde, 1) > 0 und nicht gs_tevent132_herb_flag oder gs_tevent132_herb_flag
+    wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 1) > 0 und nicht gs_tevent132_herb_flag oder gs_tevent132_herb_flag
       gs_tevent132_herb_flag = 1
       kräuter_besonders = gegenstände.wirselkraut
       TRV_found_camp_place 2
@@ -55,7 +55,7 @@ bei reiseereignis 133
     für held von 0 bis 6
       wenn lebt_in_gruppe(held)
         zeit stunden(1)
-        wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 4) <= 0
+        wenn eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 4) <= 0
           zeit stunden(1)
           ausgabe format(text2(39), name(held), fürwort(held.geschlecht, fälle.dativ), fürwort(held.geschlecht, fälle.akkusativ))
           schaden held, zufall(8)
@@ -65,7 +65,7 @@ bei reiseereignis 133
     ausgabe text2(40)
 
 bei reiseereignis 134
-  wenn talentprobe(erster_held(), talente.pflanzenkunde, 6) > 0 und nicht gs_tevent134_flag oder gs_tevent134_flag
+  wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 6) > 0 und nicht gs_tevent134_flag oder gs_tevent134_flag
     kräuter_besonders = gegenstände.kairanhalm
     TRV_found_herb_place 0
     kräuter_besonders = -1
@@ -80,19 +80,19 @@ bei reiseereignis 135
       fertig = 0
       held = wähle_held_pflicht(text2(45))
       wert = 1
-      wenn talentprobe(held, talente.klettern, -1) > 0
+      wenn talentprobe_wert(held, talente.klettern, -1) > 0
         wert = 2
         ausgabe text2(46)
-        wenn talentprobe(held, talente.klettern, 1) > 0
+        wenn talentprobe_wert(held, talente.klettern, 1) > 0
           wert = 3
           ausgabe text2(47)
-          wenn talentprobe(held, talente.klettern, 0) > 0
+          wenn talentprobe_wert(held, talente.klettern, 0) > 0
             wert = 4
             ausgabe text2(48)
-            wenn talentprobe(held, talente.klettern, 2) > 0
+            wenn talentprobe_wert(held, talente.klettern, 2) > 0
               wert = 5
               ausgabe text2(49)
-              wenn talentprobe(held, talente.klettern, 1) > 0
+              wenn talentprobe_wert(held, talente.klettern, 1) > 0
                 ausgabe text2(50)
                 ausgabe format(text2(54), name(held), fürwort(held.geschlecht, fälle.dativ))
                 gesicht gesichter.perle
@@ -132,7 +132,7 @@ bei reiseereignis 135
   bild_ende
 
 bei reiseereignis 137
-  wenn talentprobe(erster_held(), talente.wildnisleben, 5) > 0 und nicht gs_tevent137_flag oder gs_tevent137_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 5) > 0 und nicht gs_tevent137_flag oder gs_tevent137_flag
     gs_tevent137_flag = 1
     antwort = frage_pflicht(text2(60), text2(61), text2(62))
     wenn antwort = 1
@@ -147,7 +147,7 @@ bei reiseereignis 137
           heilung held, 2
 
 bei reiseereignis 138
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent138_flag oder gs_tevent138_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent138_flag oder gs_tevent138_flag
     gs_tevent138_flag = 1
     TRV_found_camp_place 1
 
@@ -158,12 +158,12 @@ bei reiseereignis 139
       wenn lebt_in_gruppe(held)
         schaden held, zufall(2)
     zeit stunden(6)
-    ausgabe wahl((i := talentprobe(erster_held(), talente.orientierung, 3)) > 0, text2(66), text2(68))
+    ausgabe wahl((i := talentprobe_wert(erster_held(), talente.orientierung, 3)) > 0, text2(66), text2(68))
   sonst
     zeit stunden(2)
-    ausgabe wahl((i := talentprobe(erster_held(), talente.orientierung, 5)) > 0, text2(67), text2(69))
+    ausgabe wahl((i := talentprobe_wert(erster_held(), talente.orientierung, 5)) > 0, text2(67), text2(69))
   wenn i <= 0
-    wenn talentprobe(erster_held(), talente.orientierung, 3) > 0
+    wenn talentprobe_wert(erster_held(), talente.orientierung, 3) > 0
       zeit stunden(2)
       ausgabe text2(70)
     sonst
@@ -174,9 +174,9 @@ bei reiseereignis 139
       ortsart = ortsarten.kein
 
 bei reiseereignis 140
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent140_flag oder gs_tevent140_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent140_flag oder gs_tevent140_flag
     gs_tevent140_flag = 1
-    wenn talentprobe(erster_held(), talente.pflanzenkunde, 4) > 0 und nicht gs_tevent140_herb_flag oder gs_tevent140_herb_flag
+    wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 4) > 0 und nicht gs_tevent140_herb_flag oder gs_tevent140_herb_flag
       gs_tevent140_herb_flag = 1
       kräuter_besonders = gegenstände.jorugawurzel
       TRV_found_camp_place 2
@@ -185,13 +185,13 @@ bei reiseereignis 140
       TRV_found_camp_place 0
 
 bei reiseereignis 141
-  wenn talentprobe(erster_held(), talente.fährtensuchen, 0) > 0 und nicht gs_tevent141_flag oder gs_tevent141_flag
+  wenn talentprobe_wert(erster_held(), talente.fährtensuchen, 0) > 0 und nicht gs_tevent141_flag oder gs_tevent141_flag
     gs_tevent141_flag = 1
     wenn nicht TRV_follow_trail_question()
       TRV_hunt_generic 21, 73, -1, 5, 10, 15, 5, 5, 10, 50, 0
 
 bei reiseereignis 142
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent142_flag oder gs_tevent142_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent142_flag oder gs_tevent142_flag
     gs_tevent142_flag = 1
     TRV_found_camp_place 1
 
@@ -202,12 +202,12 @@ bei reiseereignis 143
       wenn gehört_zur_gruppe(held, gruppe)
         schaden held, zufall(2) + 1
     zeit stunden(4)
-    ausgabe wahl((i := talentprobe(erster_held(), talente.orientierung, 2)) > 0, text2(3), text2(5))
+    ausgabe wahl((i := talentprobe_wert(erster_held(), talente.orientierung, 2)) > 0, text2(3), text2(5))
   sonst
     zeit stunden(1)
-    ausgabe wahl((i := talentprobe(erster_held(), talente.orientierung, 4)) > 0, text2(4), text2(6))
+    ausgabe wahl((i := talentprobe_wert(erster_held(), talente.orientierung, 4)) > 0, text2(4), text2(6))
   wenn i <= 0
-    wenn talentprobe(erster_held(), talente.orientierung, 3) > 0
+    wenn talentprobe_wert(erster_held(), talente.orientierung, 3) > 0
       zeit stunden(1)
       ausgabe text2(7)
     sonst
@@ -276,7 +276,7 @@ funktion TLK_old_woman(zustand)
   wenn zustand = 3
     held = 0
     für held_nr von (zähler := 0) bis 6
-      wenn lebt_in_gruppe(held) und talentprobe(held, talente.verstecken, -5) > 0
+      wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.verstecken, -5) > 0
         zähler = zähler + 1
       held = held + 1
     gesprächsschritt = wahl(helden_zahl() = zähler, 4, 5)
@@ -287,7 +287,7 @@ funktion TLK_old_woman(zustand)
   sonst wenn zustand = 23
     held = 0
     für held_nr von (zähler := 0) bis 6
-      wenn lebt_in_gruppe(held) und talentprobe(held, talente.verstecken, -5) > 0
+      wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.verstecken, -5) > 0
         zähler = zähler + 1
       held = held + 1
     gesprächs_held = zufallsheld()

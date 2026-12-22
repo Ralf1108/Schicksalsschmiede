@@ -8,8 +8,8 @@ from pathlib import Path
 N = Path(__file__).resolve().parents[1]; SRC = N / 'src'; DOCS = N.parent / 'docs/dsa-script'
 
 def ascii_(s): return s.translate(str.maketrans({'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss'}))   # so vergleicht auch das Spiel
-ARTEN = {'gegenstand': 'g', 'talent': 't', 'eigenschaft': 'e', 'zauber': 'z', 'krankheit': 'k', 'blick': 'b', 'kartenart': 'K', 'klang': 's', 'gesicht': 'h', 'bild': 'a', 'fall': 'f', 'musikstück': 'u', 'rastplatz': 'r'}   # Name der Angabe -> Art, siehe skript_angabearten
-VORSATZ = {'gegenstand': 'gegenstände', 'talent': 'talente', 'eigenschaft': 'eigenschaften', 'krankheit': 'krankheiten', 'kartenart': 'kartenarten', 'klang': 'klänge', 'gesicht': 'gesichter', 'bild': 'bilder', 'fall': 'fälle', 'musikstück': 'musikstücke', 'rastplatz': 'rastplätze'}   # Angabe -> Vorsatz ihrer Namen, Gruppen stehen in der Mehrzahl
+ARTEN = {'gegenstand': 'g', 'talent': 't', 'eigenschaft': 'e', 'zauber': 'z', 'krankheit': 'k', 'blick': 'b', 'kartenart': 'K', 'klang': 's', 'gesicht': 'h', 'bild': 'a', 'fall': 'f', 'musikstück': 'u', 'rastplatz': 'r', 'inventarplatz': 'p'}   # Name der Angabe -> Art, siehe skript_angabearten
+VORSATZ = {'gegenstand': 'gegenstände', 'talent': 'talente', 'eigenschaft': 'eigenschaften', 'krankheit': 'krankheiten', 'kartenart': 'kartenarten', 'klang': 'klänge', 'gesicht': 'gesichter', 'bild': 'bilder', 'fall': 'fälle', 'musikstück': 'musikstücke', 'rastplatz': 'rastplätze', 'inventarplatz': 'plätze'}   # Angabe -> Vorsatz ihrer Namen, Gruppen stehen in der Mehrzahl
 def fassung(s): h, n = s.split('.'); return int(h) * 100 + int(n)
 # Feste Namen zeigen wir mit Umlauten, auch wenn der C-Code ae, oe, ue schreibt (ITEM_KNUEPPEL -> knüppel). Das Spiel vergleicht ohne Umlaute, beide Schreibweisen gelten.
 # ue bleibt nach a, e, q (feuer, mauer, blaue), dazu die Ausnahmen.

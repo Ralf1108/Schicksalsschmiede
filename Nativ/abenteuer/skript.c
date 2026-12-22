@@ -494,7 +494,7 @@ static void unbekannt(const char *n)
 		{ "return", "Schreib zurück" }, { "break", "Schreib abbruch" }, { "continue", "Schreib weiter" }, { "not", "Schreib nicht" }, { "and", "Schreib und" }, { "or", "Schreib oder" }, { "true", "Schreib wahr" }, { "ja", "Schreib wahr" }, { "false", "Schreib falsch" }, { "nein", "Schreib falsch" }, { "print", "Schreib ausgabe" },
 		{ "endif", "Ein Block endet, wo die Einrückung endet" }, { "end", "Ein Block endet, wo die Einrückung endet" }, { "ende", "Ein Block endet, wo die Einrückung endet" }, { "let", "Eigene Werte entstehen ohne Wort davor: x = 5" }, { "var", "Eigene Werte entstehen ohne Wort davor: x = 5" },
 		{ "gleich", "Texte vergleicht man mit =, zum Beispiel wenn eingabe_text() = \"Rabe\". Soll auch groß und klein stimmen: exakt_gleich(a, b)" }, { "verbinde", "Texte verbindet man mit +, zum Beispiel \"Hallo \" + name(held)" },
-		{ "nimm", "Einen Gegenstand nimmt nimm_held(held, gegenstände.seil), der ganzen Gruppe nimm_gruppe(gegenstände.seil). Einen Platz im Gepäck räumt nimm_platz(held, platz, anzahl)" }, { NULL } };
+		{ "nimm", "Einen Gegenstand nimmt nimm_held(held, gegenstände.seil), der ganzen Gruppe nimm_gruppe(gegenstände.seil). Was auf einem Platz liegt, nimmt nimm_platz(held, plätze.kopf)" }, { NULL } };
 	int i; const char *a;
 	for (i = 0; statt[i][0]; i++) if (!strcmp(n, statt[i][0])) fehler("%s gibt es nicht. %s", n, statt[i][1]);
 	if ((i = streu_suche(n, 0, 1)) >= 0) nicht_sichtbar(n, skript_merker_liste[i].intern, skript_merker_liste[i].ab, skript_merker_liste[i].bis);
@@ -676,7 +676,7 @@ static void ausdruck(void);
 /* Was fuer ein Wert kam zuletzt heraus? 't' Text, 'z' Zahl, '-' gar keiner, 0 = steht erst beim Spielen fest */
 static char typ;
 static void kein_text(char t) { if (t == 't') fehler("mit Texten kann man nicht rechnen, nur verbinden (+) und vergleichen (= und !=)"); }
-/* Befehle, deren Ergebnis kein ja oder nein ist, obwohl es so aussieht: kampf() liefert bei gewonnen 0, eine misslungene Probe oft -1,
+/* Befehle, deren Ergebnis kein ja oder nein ist, obwohl es so aussieht: kampf() liefert bei gewonnen 0,
    eine Suche -1 fuer keinen und 0 fuer den ersten Helden, eine Frage -1 fuer abgebrochen. Als Bedingung allein waere das eine Falle */
 static struct { int ende; const char *befehl; char art; int antworten; } nackt;	/* ende = code_n gleich nach dem Aufruf. art: k kampf, p Probe, h Held, l Platz, f Frage, i immer eine Antwort */
 #define KAMPF_HINWEIS "kampf() liefert kampfausgang.gewonnen, kampfausgang.verloren oder kampfausgang.geflohen. Schreib den Vergleich aus, zum Beispiel wenn kampf(2) = kampfausgang.gewonnen"
@@ -696,7 +696,6 @@ static void kein_nackter_wert(void)
 	if (!nackt.ende || nackt.ende != code_n) return;
 	switch (nackt.art) {
 		case 'k': fehler(KAMPF_HINWEIS);
-		case 'p': fehler("%s() liefert eine Zahl, erst über 0 ist die Probe gelungen. Schreib %s(...) > 0", b, b);
 		case 'h': fehler("%s() liefert einen Helden, 0 ist der erste und -1 heißt keiner. Schreib %s(...) >= 0", b, b);
 		case 'l': fehler("%s() liefert einen Platz im Gepäck, 0 ist der erste und -1 heißt nicht dabei. Schreib %s(...) >= 0", b, b);
 		case 'f': fehler("%s() liefert die Nummer der Antwort, -1 heißt abgebrochen. Schreib %s(...) = 1, oder nimm janein()", b, b);
@@ -855,13 +854,13 @@ static int parameter(const char *muster, const char *arten, int klammer, const c
 					if (ar == 'a' || ar == 'h') fehler("%s: hier gehört ein Name hin, kein Text. Eigene Bilder bekommen ihn in ressourcen.json, hier steht dann ressourcen.name, die des Spiels heißen %s.name", name, v->vorsatz);
 					if (v->art) fehler("%s: hier gehört ein Name wie %s.name hin, kein Text", name, v->vorsatz);
 				}
+				if (muster && !strcmp(name, "nimm_platz") && n == 1 && name_gelesen && !strncmp(name_gelesen, "gegenstaende.", 13)) fehler("nimm_platz: hier gehört ein Platz hin, etwa plätze.kopf. Einen Gegenstand nimmt nimm_held");
 				if (muster && !intern_frei && n < (int)strlen(arten) && !art_passt(name, arten[n], w, name_gelesen, z, sizeof(z))) fehler("%s", z);
 				if (muster && w >= SKRIPT_TEXT && (n || strcmp(name, "format")) && (strstr(texte[w - SKRIPT_TEXT], "%s") || strstr(texte[w - SKRIPT_TEXT], "%d"))) pruefung_hinweis(hier(), "%s: %%s und %%d füllt nur format(...) aus, hier erscheinen sie so im Text", name);
 				if (muster && n < (int)strlen(arten) && zahl_gelesen && !name_gelesen && arten[n] != 'b') {	/* Nummern mit Namen nur als Name, sonst fehlen sie in pruefen.mjs --nutzung und sind unlesbar */
 					const struct skript_angabeart *v; for (v = skript_angabearten; v->art && v->art != arten[n]; v++) { }
 					if (v->art) fehler("%s: hier geht keine Zahl, nur ein Name wie %s.name. Alle Namen stehen in namen.md", name, v->vorsatz);
 				}
-				if (muster && !strcmp(name, "nimm_platz") && n == 1 && name_gelesen && !strncmp(name_gelesen, "gegenstaende.", 13)) fehler("nimm_platz: hier gehört ein Platz im Gepäck hin, 0 bis 22. Einen Gegenstand nimmt nimm_held");
 				if (n < 4) { a.fest |= 1 << n; a.wert[n] = w; }
 				if (mu) angabe_pruefen(name, mu, w);
 			} else if ((mu == 't' || mu == 'T') && typ == 'z') fehler("%s: hier wird ein Text gebraucht, keine Zahl. Mit einem Text davor wird aus der Zahl einer: \"\" + ...", name);
@@ -885,7 +884,7 @@ static void angaben_pruefen(const struct skript_aufruf *a)
 		if (a->wert[0] != mit && a->wert[0] != ohne) fehler("%s: zuerst steht mit_gesicht oder ohne_gesicht. Welches Porträt, sagt davor die Zeile gesicht", b);
 	}
 	{	/* test_talent() wuerfelt nur ab Schusswaffen, darunter gilt jede Probe als misslungen */
-		const int t = !strcmp(b, "talentprobe") ? 1 : !strcmp(b, "gruppenprobe") ? 0 : -1;
+		const int t = !strncmp(b, "talentprobe", 11) ? 1 : !strcmp(b, "gruppenprobe") ? 0 : -1;
 		if (t >= 0 && a->fest >> t & 1 && a->wert[t] < 7) pruefung_hinweis(a->q, "%s: auf ein Talent mit Nahkampfwaffen würfelt das Spiel nicht, die Probe misslingt immer", b);
 	}
 }
@@ -992,7 +991,7 @@ static void vergleich(void)
 		im_vergleich = 1; lies(); zahl = tok == T_ZAHL; strich(); im_vergleich = vor; fest = konstante(ab, &w); if (i > 1) kein_text(typ);
 		if (was == 'k' && zahl && code_n == ab + 2) fehler(KAMPF_HINWEIS);
 		if ((links == 't' && typ == 'z' && !(fest && !w)) || (links == 'z' && typ == 't')) fehler("hier wird ein Text mit einer Zahl verglichen, das ist nie gleich");
-		if (fest && was == 'p' && i == 0 && w == 1) fehler("%s() liefert über 0, wenn die Probe gelingt, nicht immer genau 1. Schreib %s(...) > 0", befehl, befehl);
+		if (fest && was == 'p' && (w < 0 || (!w && (i == 2 || i == 5)))) fehler("%s() liefert 1 oder 0, dieser Vergleich trifft immer oder nie zu. Schreib wenn %s(...) oder wenn nicht %s(...)", befehl, befehl, befehl);
 		if (fest && was == 'h' && i == 3 && !w) fehler("%s() liefert einen Helden, und 0 ist der erste. Schreib %s(...) >= 0", befehl, befehl);
 		if (fest && (was == 'f' || was == 'i') && i == 0 && antworten > 0 && w > antworten) fehler("%s() hat hier nur %d Antworten, %d kommt nie heraus", befehl, antworten, (int)w);
 		schreib(OP_GLEICH + i); typ = 'z'; return;

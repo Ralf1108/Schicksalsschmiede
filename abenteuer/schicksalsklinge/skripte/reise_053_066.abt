@@ -1,7 +1,7 @@
 # Reiseereignisse 53 bis 66. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
 
 bei reiseereignis 53
-  wenn talentprobe(erster_held(), talente.wildnisleben, 1) > 0 und nicht gs_tevent053_flag oder gs_tevent053_flag != 0
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 1) > 0 und nicht gs_tevent053_flag oder gs_tevent053_flag != 0
     TRV_found_camp_place 0
     gs_tevent053_flag = 1
 
@@ -47,7 +47,7 @@ variable tevent_057_plog_w[9]
 bei reiseereignis 57
   antwort = frage_pflicht(text2(1), text2(2), text2(3))
   wenn antwort = 2
-    wenn talentprobe(erster_held(), talente.orientierung, 2) > 0
+    wenn talentprobe_wert(erster_held(), talente.orientierung, 2) > 0
       zeit stunden(2)
       ausgabe text2(4)
     sonst
@@ -60,7 +60,7 @@ bei reiseereignis 57
           fix_plog_erdrutsch 0, held, 3, 3, tevent_057_plog_w[5], 0, 0
   sonst
     für held von 0 bis 6
-      wenn lebt_in_gruppe(held) und (tevent_057_plog_w[8] := talentprobe(held, talente.klettern, 3)) <= 0
+      wenn lebt_in_gruppe(held) und (tevent_057_plog_w[8] := talentprobe_wert(held, talente.klettern, 3)) <= 0
         wenn fix_erster_lebend_mit(gegenstände.seil) = -1 und fix_erster_lebend_mit(gegenstände.strickleiter) = -1
           ausgabe format(text2(8), name(held), fürwort(held.geschlecht, fälle.nominativ))
           tevent_057_plog_w[5] = zufall(9)
@@ -74,7 +74,7 @@ bei reiseereignis 57
     ausgabe text2(6)
 
 bei reiseereignis 58
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent058_flag oder gs_tevent058_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent058_flag oder gs_tevent058_flag
     TRV_found_replenish_place 0
     gs_tevent058_flag = 1
 
@@ -95,7 +95,7 @@ bei reiseereignis 59
           dialog_kurz gesichter.ritter, text2(16)
         sonst wenn antwort = 2
           dialog_kurz gesichter.ritter, text2(17)
-        sonst wenn eigenschaftsprobe(erster_held(), eigenschaften.charisma, 0) > 0
+        sonst wenn eigenschaftsprobe_wert(erster_held(), eigenschaften.charisma, 0) > 0
           dialog_kurz gesichter.ritter, text2(17)
         sonst
           dialog_kurz gesichter.ritter, text2(16)
@@ -112,7 +112,7 @@ bei reiseereignis 60
   wiederhole
     antwort = dialog_pflicht(mit_gesicht, 0, text2(19), text2(20), text2(21))
     wenn antwort = 1
-      wenn talentprobe(erster_held(), talente.orientierung, 4) > 0
+      wenn talentprobe_wert(erster_held(), talente.orientierung, 4) > 0
         schaden_gruppe 1
         zeit stunden(3)
         dialog mit_gesicht, 0, text2(22)
@@ -124,13 +124,13 @@ bei reiseereignis 60
         wenn antwort = 1
           zeit stunden(1)
           für held von 0 bis 6
-            wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 0) <= 0
+            wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.klettern, 0) <= 0
               schaden held, zufall(10)
           dialog mit_gesicht, 0, text2(29)
           fertig = 1
         sonst
           zeit stunden(2)
-    sonst wenn talentprobe(erster_held(), talente.orientierung, 2) > 0
+    sonst wenn talentprobe_wert(erster_held(), talente.orientierung, 2) > 0
       zeit stunden(3)
       dialog mit_gesicht, 0, text2(23)
       fertig = 1
@@ -172,7 +172,7 @@ bei reiseereignis 60
 
 bei reiseereignis 61
   antwort = 0
-  wenn talentprobe(erster_held(), talente.sinnesschärfe, 6) > 0 und talentprobe(erster_held(), talente.fährtensuchen, 3) > 0 und nicht gs_tevent061_flag
+  wenn talentprobe_wert(erster_held(), talente.sinnesschärfe, 6) > 0 und talentprobe_wert(erster_held(), talente.fährtensuchen, 3) > 0 und nicht gs_tevent061_flag
     gs_tevent061_flag = 1
     wenn nicht TRV_follow_trail_question()
       ausgabe text2(34)
@@ -197,7 +197,7 @@ bei reiseereignis 63
   für i von 0 bis 6
     held = i
     wenn lebt_in_gruppe(held)
-      wenn (proof := eigenschaftsprobe(held, eigenschaften.mut, 0)) < max
+      wenn (proof := eigenschaftsprobe_wert(held, eigenschaften.mut, 0)) < max
         max = proof
         vomiter = i
   held = vomiter
@@ -216,7 +216,7 @@ bei reiseereignis 64
         held = wähle_held_pflicht(spieltext(317))
         wenn nicht kann_zaubern(held)
           ausgabe spieltext(330)
-        sonst wenn zauberprobe(held, zauber.silentium_silentille, 0) > 0
+        sonst wenn zauberprobe_wert(held, zauber.silentium_silentille, 0) > 0
           approach_flag = 1
           astral_verlust held, 2
           gs_tevent064_ambush_flag = 1
@@ -229,7 +229,7 @@ bei reiseereignis 64
         ausgabe text2(54)
         held = 0
         für i von (probe := 0) bis 6
-          wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, 0) <= 0
+          wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.schleichen, 0) <= 0
             probe = probe + 1
           held = held + 1
         wenn probe > 1
@@ -290,16 +290,16 @@ bei reiseereignis 65
       auskunft_bekannt personen.umbrik
 
 bei reiseereignis 66
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent066_flag oder gs_tevent066_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent066_flag oder gs_tevent066_flag
     TRV_found_replenish_place 0
     gs_tevent066_flag = 1
-    wenn talentprobe(erster_held(), talente.fährtensuchen, 4) > 0 und nicht gs_tevent066_track_flag
+    wenn talentprobe_wert(erster_held(), talente.fährtensuchen, 4) > 0 und nicht gs_tevent066_track_flag
       antwort = frage_pflicht(text2(81), text2(82), text2(83))
       wenn antwort = 1
         ausgabe text2(84)
         held = 0
         für i von (anzahl := 0) bis 6
-          wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, -2) <= 0
+          wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.schleichen, -2) <= 0
             anzahl = anzahl + 1
           held = held + 1
         wenn anzahl != 0

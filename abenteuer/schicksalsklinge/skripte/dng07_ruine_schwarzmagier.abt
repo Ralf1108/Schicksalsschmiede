@@ -43,7 +43,7 @@ dungeon 7
         wenn i = 1
           wenn (dietrich := dietrich_platz(held)) != -1
             wenn dietrich != -2
-              talentwurf = talentprobe(held, talente.schlösser, 7)
+              talentwurf = talentprobe_wert(held, talente.schlösser, 7)
               wenn talentwurf = -99
                 meldung_held spieltext(533)
                 held.gepäck_zerbrochen[dietrich] = 1
@@ -66,7 +66,7 @@ dungeon 7
           wenn nicht kann_zaubern(held)
             ausgabe spieltext(330)
           sonst
-            zauberwurf = zauberprobe(held, zauber.foramen_foraminor, 5)
+            zauberwurf = zauberprobe_wert(held, zauber.foramen_foraminor, 5)
             wenn zauberwurf > 0
               astral_verlust held, zauberkosten(zauber.foramen_foraminor, 0)
               karte[32 + 13] = und_bits(karte[32 + 13], 15)

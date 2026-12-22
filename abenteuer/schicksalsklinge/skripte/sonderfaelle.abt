@@ -390,7 +390,7 @@ funktion schuldbuch_lesen()
   ausgabe spieltext(642)
 
 funktion orkdokument_lesen()
-  wenn talentprobe(nutzer, talente.sprachen, 4) > 0 oder gs_orcdocument_read_flag
+  wenn talentprobe_wert(nutzer, talente.sprachen, 4) > 0 oder gs_orcdocument_read_flag
     wenn nicht gs_orcdocument_read_flag
       ap_verteilt 20
       gs_orcdocument_read_flag = 1

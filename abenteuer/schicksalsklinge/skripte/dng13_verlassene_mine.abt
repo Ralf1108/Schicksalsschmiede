@@ -22,7 +22,7 @@ funktion DNG13_collapsing_ceiling()
   für i von (fails := (tested := 0)) bis 6
     wenn lebt_in_gruppe(held)
       tested = tested + 1
-      wenn talentprobe(held, talente.schleichen, -4) <= 0
+      wenn talentprobe_wert(held, talente.schleichen, -4) <= 0
         fails = fails + 1
     held = held + 1
   wenn fails > 1 oder fails = 1 und tested = 1
@@ -41,7 +41,7 @@ funktion DNG13_collapsing_ceiling_hard()
   für i von (fails := (tested := 0)) bis 6
     wenn lebt_in_gruppe(held)
       tested = tested + 1
-      wenn talentprobe(held, talente.schleichen, -1) <= 0
+      wenn talentprobe_wert(held, talente.schleichen, -1) <= 0
         fails = fails + 1
     held = held + 1
   wenn fails > 1 oder fails = 1 und tested = 1

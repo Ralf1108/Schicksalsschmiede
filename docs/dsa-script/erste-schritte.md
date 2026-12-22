@@ -97,7 +97,7 @@ Und im Block `ort dorf` das Gespräch:
     antwort = frage("Der Müller mustert euch. „Was wollt ihr?“", "Um Essen bitten", "Wieder gehen")
     wenn antwort = 1
       held = bester_held(talente.feilschen)
-      wenn talentprobe(held, talente.feilschen, 0) > 0
+      wenn talentprobe(held, talente.feilschen, 0)
         mehl_bekommen = 1
         gib gegenstände.proviantpaket
         ausgabe format("%s findet die richtigen Worte. Der Müller gibt euch ein Proviantpaket.", name(held))
@@ -107,7 +107,7 @@ Und im Block `ort dorf` das Gespräch:
 
 - Ein `merker` merkt sich eine Zahl, auch im Spielstand. Er beginnt mit 0, also „nein“.
 - `frage` zeigt Antworten und liefert die Nummer der gewählten.
-- `talentprobe` würfelt. Größer als 0 heißt gelungen.
+- `talentprobe` würfelt: ja, wenn die Probe gelingt.
 - `zurück` beendet den Besuch vorzeitig. Am Ende des Blocks steht die Gruppe wieder vor dem Haus.
 
 ## 5. Prüfen

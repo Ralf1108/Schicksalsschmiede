@@ -45,9 +45,9 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `zufall(hoch)` | Zahl | 1 bis hoch |
 | `zufall_von(niedrig, hoch)` | Zahl | niedrig bis hoch |
 | `würfle(anzahl, seiten)` | Zahl | Summe mehrerer Würfel, kurz 2W6 |
-| `talentprobe(held, talent, erschwernis)` | Zahl | würfelt eine Probe auf ein Talent. Über 0 = gelungen, -99 = Patzer. Erschwernis 0 = normal, darüber schwerer, darunter leichter |
-| `eigenschaftsprobe(held, eigenschaft, erschwernis)` | Zahl | würfelt eine Probe auf eine Eigenschaft. Über 0 = gelungen, -99 = Patzer |
-| `zauberprobe(held, zauber, erschwernis)` | Zahl | würfelt eine Probe auf einen Zauber. Über 0 = gelungen, -99 = Patzer |
+| `talentprobe(held, talent, erschwernis)` | Zahl | würfelt eine Probe auf ein Talent. 1 = gelungen, 0 = misslungen, als Bedingung reicht sie allein: wenn talentprobe(...). Erschwernis 0 = normal, darüber schwerer, darunter leichter |
+| `eigenschaftsprobe(held, eigenschaft, erschwernis)` | Zahl | würfelt eine Probe auf eine Eigenschaft. 1 = gelungen, 0 = misslungen |
+| `zauberprobe(held, zauber, erschwernis)` | Zahl | würfelt eine Probe auf einen Zauber. 1 = gelungen, 0 = misslungen |
 | `gruppenprobe(talent, erschwernis)` | Held | die Helden der Gruppe versuchen es der Reihe nach. Ergebnis: der erste, dem es gelingt, -1 = keinem |
 | `gruppenprobe_eigenschaft(eigenschaft, erschwernis)` | Held | wie gruppenprobe mit einer Eigenschaft |
 | `zauberkosten(zauber, halb)` | Zahl | Astralpunkte |
@@ -89,7 +89,7 @@ Alles hier gehört zur öffentlichen Schnittstelle, siehe [versionen.md](version
 | `gib(gegenstand [, anzahl])` | Zahl | Gruppe erhält einen Gegenstand, 1 = angenommen |
 | `gib_held(held, gegenstand [, anzahl])` | Zahl | Held erhält einen Gegenstand |
 | `nimm_held(held, gegenstand [, anzahl])` | Zahl | nimmt einem Helden einen Gegenstand ab. 1 = abgegeben, 0 = er hat zu wenige, dann bleibt alles wie es ist |
-| `nimm_platz(held, platz, anzahl)` | Zahl | räumt einen Platz im Gepäck leer, egal was dort liegt: 0 bis 22 oder platz_von(). Meist einfacher: nimm_held |
+| `nimm_platz(held, inventarplatz [, anzahl])` | Zahl | nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: nimm_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held |
 | `nimm_gruppe(gegenstand [, anzahl])` | Zahl | nimmt der Gruppe einen Gegenstand ab, egal wer ihn trägt. 1 = abgegeben, 0 = zu wenige, dann bleibt alles wie es ist |
 | `platz_von(held, gegenstand)` | Zahl | Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist |
 | `besitzer(gegenstand)` | Held | erster Held mit dem Gegenstand, -1 = keiner |

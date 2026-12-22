@@ -10,8 +10,9 @@ Die Sprache ist auf naheliegende Schreibfehler durchgesehen: Was früher still d
 - **Kämpfe mit Namen:** `"name": "räuber"` in der Karte, im Skript `kampf(kämpfe.räuber)`. Die `nummer` darf dann fehlen. Mit Vorschlägen, Hilfe, F12 und Umbenennen.
 - `gebäude "Name" einmal`: der Block läuft nur beim ersten Betreten.
 - Truhe: `geld dukaten(1) + silber(5)`, auch gewürfelt: `geld dukaten(1W6)`.
-- **Bruch: `nimm` ist aufgeteilt** in `nimm_held(held, gegenstände.seil)` und `nimm_platz(held, platz, anzahl)`.
-- **Bruch: Fehler, wo ein Vergleich fehlt:** `wenn talentprobe(...)` galt auch bei misslungener Probe, `wenn besitzer(...)` übersah den ersten Helden. Jetzt `> 0` und `>= 0`. Ebenso `zeit 5` und `zeit_bis 8` ohne `stunden()` oder `minuten()` und `dialog` ohne `mit_gesicht` oder `ohne_gesicht`.
+- **Bruch: `nimm` ist aufgeteilt** in `nimm_held(held, gegenstände.seil)` und `nimm_platz(held, plätze.kopf)`, das wegnimmt, was dort liegt. Die Plätze haben Namen, der Editor schlägt sie vor.
+- **Proben sind ja oder nein:** `wenn talentprobe(held, talente.klettern, 0)` heißt „wenn sie gelingt“, ebenso `eigenschaftsprobe` und `zauberprobe`. Vorher galt das auch bei misslungener Probe. `> 0` geht weiter. **Bruch:** einen Patzer (-99) liefern sie nicht mehr.
+- **Bruch: Fehler, wo ein Vergleich fehlt:** `wenn besitzer(...)` übersah den ersten Helden, jetzt `>= 0`. Ebenso `zeit 5` und `zeit_bis 8` ohne `stunden()` oder `minuten()` und `dialog` ohne `mit_gesicht` oder `ohne_gesicht`.
 - Meldungen für Anfänger: `==`, `&&`, `else`, `if`, `ja`, ein Doppelpunkt am Zeilenende, falsche Anführungszeichen, vergessene Gruppe (`seil` statt `gegenstände.seil`) und vieles mehr nennen, wie es richtig heißt. Nach einem Fehler folgt keine zweite, falsche Meldung mehr.
 - Hinweis bei einem Dungeon, aus dem nichts hinausführt.
 - Die Prüfung nimmt nur noch `dsa_script 0.9` an, wie das Spiel selbst.

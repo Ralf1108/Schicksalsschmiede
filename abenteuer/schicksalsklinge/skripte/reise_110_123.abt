@@ -4,7 +4,7 @@ bei reiseereignis 110
   antwort = frage_pflicht(text2(79), text2(80), text2(81))
   wenn antwort = 1
     für held von 0 bis 6
-      wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 0) <= 0
+      wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.klettern, 0) <= 0
         wenn besitzer(gegenstände.seil) != -1
           zeile = format(text2(85), name(held))
           schaden held, zufall(10)
@@ -13,7 +13,7 @@ bei reiseereignis 110
           schaden held, zufall(16) + 4
         ausgabe zeile
     ausgabe text2(84)
-  sonst wenn talentprobe(erster_held(), talente.orientierung, 0) > 0
+  sonst wenn talentprobe_wert(erster_held(), talente.orientierung, 0) > 0
     zeit stunden(4)
     ausgabe text2(82)
   sonst
@@ -21,14 +21,14 @@ bei reiseereignis 110
     ausgabe text2(83)
 
 bei reiseereignis 111
-  wenn talentprobe(erster_held(), talente.fährtensuchen, 1) > 0 und nicht gs_tevent111_flag oder gs_tevent111_flag = 1
+  wenn talentprobe_wert(erster_held(), talente.fährtensuchen, 1) > 0 und nicht gs_tevent111_flag oder gs_tevent111_flag = 1
     gs_tevent111_flag = 1
     ereignisbild = 1
     bild bilder.nashorn
     ausgabe text2(0)
     held = 0
     für i von (zähler := 0) bis 6
-      wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, -5) <= 0
+      wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.schleichen, -5) <= 0
         zähler = zähler + 1
       held = held + 1
     wenn zähler
@@ -41,7 +41,7 @@ bei reiseereignis 111
         ap_jeder 5
     sonst
       held = wähle_held_pflicht(text2(2))
-      wenn talentprobe(held, talente.schleichen, 0) <= 0
+      wenn talentprobe_wert(held, talente.schleichen, 0) <= 0
         antwort = frage_pflicht(text2(1), text2(7), text2(8))
         wenn antwort = 1
           ausgabe text2(9)
@@ -52,11 +52,11 @@ bei reiseereignis 111
       sonst
         zeile = format(text2(3), name(held))
         eingabe zeile, (zähler := (lucky_tests := 0))
-        wenn (i := talentprobe(held, talente.schusswaffen, 12)) > 0
+        wenn (i := talentprobe_wert(held, talente.schusswaffen, 12)) > 0
           zähler = zähler + 1
-        wenn (ret_talent_test2 := talentprobe(held, talente.schusswaffen, 12)) > 0
+        wenn (ret_talent_test2 := talentprobe_wert(held, talente.schusswaffen, 12)) > 0
           zähler = zähler + 1
-        wenn (ret_talent_test3 := talentprobe(held, talente.schusswaffen, 12)) > 0
+        wenn (ret_talent_test3 := talentprobe_wert(held, talente.schusswaffen, 12)) > 0
           zähler = zähler + 1
         wenn i = 99
           lucky_tests = lucky_tests + 1
@@ -83,7 +83,7 @@ bei reiseereignis 111
             ap held, 5
             zeit stunden(4)
             für held von 0 bis 6
-              wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 2) <= 0
+              wenn lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 2) <= 0
                 schaden held, zufall(10)
             gib gegenstände.proviantpaket, 180
             gs_tevent111_flag = 2
@@ -100,9 +100,9 @@ bei reiseereignis 111
   ereignisbild = 0
 
 bei reiseereignis 112
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent112_flag oder gs_tevent112_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent112_flag oder gs_tevent112_flag
     gs_tevent112_flag = 1
-    wenn talentprobe(erster_held(), talente.pflanzenkunde, 2) > 0 und nicht gs_tevent112_herb_flag oder gs_tevent112_herb_flag
+    wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 2) > 0 und nicht gs_tevent112_herb_flag oder gs_tevent112_herb_flag
       gs_tevent112_herb_flag = 1
       kräuter_besonders = gegenstände.thonnysblüte
       TRV_found_camp_place 2
@@ -146,7 +146,7 @@ bei reiseereignis 114
     wenn fertig = 0
       für j von 0 bis 1
         für held von 0 bis 6
-          wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 4) <= 0
+          wenn lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 4) <= 0
             zeit minuten(30)
             ausgabe format(text2(23), name(held), fürwort(held.geschlecht, fälle.akkusativ))
             schaden held, zufall(8)
@@ -180,7 +180,7 @@ bei reiseereignis 114
   bis fertig != 0
 
 bei reiseereignis 116
-  wenn talentprobe(erster_held(), talente.wildnisleben, 6) > 0 und nicht gs_tevent116_flag oder gs_tevent116_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 6) > 0 und nicht gs_tevent116_flag oder gs_tevent116_flag
     gs_tevent116_flag = 1
     TRV_found_camp_place 1
 
@@ -188,7 +188,7 @@ bei reiseereignis 117
   ausgabe text2(31)
   ausgabe text2(32)
   für held von 0 bis 6
-    wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) <= 0
+    wenn lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 0) <= 0
       schaden held, zufall(11) + 1
       verlieren held, 15, spieltext(506)
       verlieren held, 15, spieltext(506)
@@ -196,14 +196,14 @@ bei reiseereignis 117
   ausgabe text2(33)
 
 bei reiseereignis 118
-  wenn talentprobe(erster_held(), talente.pflanzenkunde, 3) > 0 und nicht gs_tevent118_flag oder gs_tevent118_flag
+  wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 3) > 0 und nicht gs_tevent118_flag oder gs_tevent118_flag
     kräuter_besonders = gegenstände.einbeere
     TRV_found_herb_place 0
     kräuter_besonders = -1
     gs_tevent118_flag = 1
 
 bei reiseereignis 119
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent119_flag oder gs_tevent119_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent119_flag oder gs_tevent119_flag
     gs_tevent119_flag = 1
     TRV_found_camp_place 0
 
@@ -228,7 +228,7 @@ bei reiseereignis 123
     wenn antwort = 1
       held = 0
       für i von (zähler := 0) bis 6
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.höhenangst, 0) > 0
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.höhenangst, 0) > 0
           zähler = zähler + 1
           ansage = format(text2(42), name(held))
           dialog_kurz gesichter.ritter, ansage
@@ -245,8 +245,8 @@ bei reiseereignis 123
         held = 0
         für i von (zähler := 0) bis 6
           wenn lebt_in_gruppe(held)
-            attrib_result = eigenschaftsprobe(held, eigenschaften.höhenangst, 4)
-            talentwurf = talentprobe(held, talente.klettern, 0)
+            attrib_result = eigenschaftsprobe_wert(held, eigenschaften.höhenangst, 4)
+            talentwurf = talentprobe_wert(held, talente.klettern, 0)
             wenn attrib_result = 99 und talentwurf = -1
               ansage = format(text2(48), name(held))
               dialog_kurz gesichter.ritter, ansage
@@ -262,7 +262,7 @@ bei reiseereignis 123
           fertig = 1
       sonst wenn antwort = 2
         held = wähle_held_pflicht(spieltext(317))
-        wenn zauberprobe(held, zauber.mu_steigern, 0) > 0
+        wenn zauberprobe_wert(held, zauber.mu_steigern, 0) > 0
           astral_verlust held, zauberkosten(zauber.mu_steigern, 0)
           dialog_kurz gesichter.ritter, text2(43)
           fertig = 1
@@ -278,7 +278,7 @@ bei reiseereignis 123
         held = 0
         für i von (zähler := 0) bis 6
           wenn lebt_in_gruppe(held)
-            attrib_result = eigenschaftsprobe(held, eigenschaften.höhenangst, 2)
+            attrib_result = eigenschaftsprobe_wert(held, eigenschaften.höhenangst, 2)
             wenn attrib_result = 99
               ansage = format(text2(48), name(held))
               dialog_kurz gesichter.ritter, ansage

@@ -100,18 +100,18 @@ schaden held, würfle(2, 6)
 
 == befehl talentprobe
 held = bester_held(talente.klettern)
-wenn talentprobe(held, talente.klettern, 2) > 0
+wenn talentprobe(held, talente.klettern, 2)
   ausgabe format("%s klettert hinauf.", name(held))
 sonst
   ausgabe format("%s rutscht ab.", name(held))
   schaden held, 2
 
 == befehl eigenschaftsprobe
-wenn eigenschaftsprobe(held, eigenschaften.mut, 0) > 0
+wenn eigenschaftsprobe(held, eigenschaften.mut, 0)
   ausgabe format("%s geht voran.", name(held))
 
 == befehl zauberprobe
-wenn zauberprobe(held, zauber.balsam_salabunde, 0) > 0
+wenn zauberprobe(held, zauber.balsam_salabunde, 0)
   heilung held, 10
 
 == befehl gruppenprobe
@@ -130,7 +130,7 @@ ausgabe format("%s geht voran.", name(held))
 
 == befehl bester_held
 held = bester_held(talente.feilschen)
-wenn talentprobe(held, talente.feilschen, 0) > 0
+wenn talentprobe(held, talente.feilschen, 0)
   ausgabe format("%s handelt den Preis herunter.", name(held))
 
 == befehl zufallsheld
@@ -216,9 +216,9 @@ wenn nimm_held(held, gegenstände.seil)
   ausgabe name(held) + " gibt das Seil her."
 
 == befehl nimm_platz
-platz = platz_von(held, gegenstände.seil)
-wenn platz >= 0
-  nimm_platz held, platz, 1
+# Der Held verliert, was er auf dem Kopf trägt
+wenn held.gepäck[plätze.kopf] != gegenstände.kein
+  nimm_platz held, plätze.kopf
 
 == befehl platz_von
 wenn platz_von(held, gegenstände.seil) >= 0
@@ -359,7 +359,7 @@ sonst
 
 == stichwort für
 für jeden held
-  wenn talentprobe(held, talente.klettern, 0) <= 0
+  wenn nicht talentprobe(held, talente.klettern, 0)
     schaden held, 2
 
 == stichwort jeden

@@ -75,7 +75,7 @@ bei dungeon_betreten keller           # Ereignis: jedes Mal, wenn die Gruppe den
   antwort = frage(texte.wie_weiter, texte.lauschen, texte.laut_rufen)
   wenn antwort = 1
     held = erster_held()
-    wenn talentprobe(held, talente.sinnesschärfe, 0) > 0
+    wenn talentprobe(held, talente.sinnesschärfe, 0)
       ausgabe format(texte.lauschen_gelungen, name(held))
     sonst
       ausgabe texte.lauschen_nichts
@@ -98,7 +98,7 @@ dungeon keller "keller"
 
   stelle spuren einmal
     held = erster_held()
-    wenn talentprobe(held, talente.fährtensuchen, 0) > 0
+    wenn talentprobe(held, talente.fährtensuchen, 0)
       ausgabe format(texte.spuren_gefunden, name(held))
       ap_jeder 2
     sonst
@@ -138,7 +138,7 @@ dungeon keller "keller"
       wenn held.ae < zauberkosten(zauber.odem_arcanum, 0)
         ausgabe format(texte.zu_wenig_astral, name(held))
         zurück
-      wenn zauberprobe(held, zauber.odem_arcanum, 0) > 0
+      wenn zauberprobe(held, zauber.odem_arcanum, 0)
         astral_verlust held, zauberkosten(zauber.odem_arcanum, 0)
         zeichen_gelesen = 1
         ausgabe format(texte.odem_gelungen, name(held))

@@ -17,13 +17,13 @@ dungeon 2
     sonst wenn hier = feld(0, 4, 10) und hier != feld_davor und blick = süd
       ausgabe text(7)
     sonst wenn (hier = feld(0, 7, 13) oder hier = feld(1, 6, 5) oder hier = feld(1, 4, 14)) und hier != feld_davor
-      wenn talentprobe((held := erster_held()), talente.sinnesschärfe, 6) > 0
+      wenn talentprobe_wert((held := erster_held()), talente.sinnesschärfe, 6) > 0
         ausgabe text(8)
       sonst
         ausgabe format(text(9), name(held), fürwort(held.geschlecht, fälle.nominativ))
         success_flag = 0
         solange held.le > 10 und nicht success_flag
-          wenn eigenschaftsprobe(held, eigenschaften.körperkraft, 4) <= 0
+          wenn eigenschaftsprobe_wert(held, eigenschaften.körperkraft, 4) <= 0
             ausgabe format(text(10), name(held), fürwort(held.geschlecht, fälle.nominativ))
             schaden held, 1
           sonst
@@ -151,10 +151,10 @@ dungeon 2
       ausgabe text(35)
     sonst wenn hier = feld(0, 1, 8) und (hier != feld_davor oder blick != blick_davor) und blick = süd und gs_dng02_secret_door_status_1 != geheimtüren.open
       held = erster_held()
-      wenn gs_dng02_secret_door_status_1 oder talentprobe(held, talente.sinnesschärfe, 6) > 0
+      wenn gs_dng02_secret_door_status_1 oder talentprobe_wert(held, talente.sinnesschärfe, 6) > 0
         gs_dng02_secret_door_status_1 = geheimtüren.discovered
         zeile = format(text(37), name(held))
-        zeile2 = format(wahl((i := talentprobe(held, talente.schlösser, 4)) > 0, text(39), text(38)), fürwort(held.geschlecht, fälle.nominativ))
+        zeile2 = format(wahl((i := talentprobe_wert(held, talente.schlösser, 4)) > 0, text(39), text(38)), fürwort(held.geschlecht, fälle.nominativ))
         ausgabe zeile + zeile2
         wenn i > 0
           kartenfeld_setze 1, 9, kartenarten.gang
@@ -163,10 +163,10 @@ dungeon 2
         blick_davor = blick
     sonst wenn hier = feld(0, 4, 8) und (hier != feld_davor oder blick != blick_davor) und blick = süd und gs_dng02_secret_door_status_2 != geheimtüren.open
       held = erster_held()
-      wenn gs_dng02_secret_door_status_2 oder talentprobe(held, talente.sinnesschärfe, 2) > 0
+      wenn gs_dng02_secret_door_status_2 oder talentprobe_wert(held, talente.sinnesschärfe, 2) > 0
         gs_dng02_secret_door_status_2 = geheimtüren.discovered
         zeile = format(text(37), name(held))
-        zeile2 = format(wahl((i := talentprobe(held, talente.schlösser, 2)) > 0, text(39), text(38)), fürwort(held.geschlecht, fälle.nominativ))
+        zeile2 = format(wahl((i := talentprobe_wert(held, talente.schlösser, 2)) > 0, text(39), text(38)), fürwort(held.geschlecht, fälle.nominativ))
         ausgabe zeile + zeile2
         wenn i > 0
           kartenfeld_setze 4, 9, kartenarten.gang, 0
@@ -175,10 +175,10 @@ dungeon 2
         blick_davor = blick
     sonst wenn (hier = feld(1, 4, 9) und blick = ost oder hier = feld(1, 6, 9) und blick = west) und (hier != feld_davor oder blick != blick_davor) und gs_dng02_secret_door_status_3 != geheimtüren.open
       held = erster_held()
-      wenn gs_dng02_secret_door_status_3 oder talentprobe(held, talente.sinnesschärfe, 5) > 0
+      wenn gs_dng02_secret_door_status_3 oder talentprobe_wert(held, talente.sinnesschärfe, 5) > 0
         gs_dng02_secret_door_status_3 = geheimtüren.discovered
         zeile = format(text(37), name(held))
-        zeile2 = format(wahl((i := talentprobe(held, talente.schlösser, 4)) > 0, text(39), text(38)), fürwort(held.geschlecht, fälle.nominativ))
+        zeile2 = format(wahl((i := talentprobe_wert(held, talente.schlösser, 4)) > 0, text(39), text(38)), fürwort(held.geschlecht, fälle.nominativ))
         zeile = zeile + zeile2
         wenn i > 0
           kartenfeld_setze 5, 9, kartenarten.gang, 0

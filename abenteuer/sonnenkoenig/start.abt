@@ -37,7 +37,7 @@ funktion harun_sagt(satz)
 funktion alle_weichen_aus(erschwernis, satz, anzahl, seiten)
   getroffen = 0
   für jeden held
-    wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, erschwernis) <= 0
+    wenn nicht eigenschaftsprobe(held, eigenschaften.gewandtheit, erschwernis)
       ausgabe format(satz, name(held))
       schaden held, würfle(anzahl, seiten)
       getroffen = 1
@@ -160,7 +160,7 @@ dungeon grab "grab"
     geld 250
     öffnen
       held = erster_held()
-      wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 2) > 0
+      wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 2)
         ausgabe format(texte.beim_öffnen_klickt_es, name(held))
       sonst
         ausgabe format(texte.beim_öffnen_klickt_es_2, name(held))

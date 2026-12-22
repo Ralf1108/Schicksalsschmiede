@@ -176,6 +176,9 @@ Wie in [ereignisse.md](ereignisse.md). Maßgeblich ist `Nativ/abenteuer/abenteue
 
 | Befehl | Ergebnis | Wirkung |
 |---|---|---|
+| `talentprobe_wert(held, talent, erschwernis)` | Zahl | wie talentprobe, liefert aber den Wert des Spiels: über 0 = gelungen, -99 = Patzer |
+| `eigenschaftsprobe_wert(held, eigenschaft, erschwernis)` | Zahl | wie eigenschaftsprobe, liefert aber den Wert des Spiels: über 0 = gelungen, -99 = Patzer |
+| `zauberprobe_wert(held, zauber, erschwernis)` | Zahl | wie zauberprobe, liefert aber den Wert des Spiels: über 0 = gelungen, -99 = Patzer |
 | `zauberprobe_gruppe(zauber, erschwernis)` | Zahl | wie zauberprobe, aber irgendein Held |
 | `probenlog(art, held, werte ...)` |  | schreibt eine Zeile in das Probenlog |
 | `gunstlog(gott, vorher, grund)` |  | schreibt eine geänderte Göttergunst in das Probenlog |

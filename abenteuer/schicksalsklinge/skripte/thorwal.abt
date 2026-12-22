@@ -11,7 +11,7 @@ funktion THO_eisenhof()
     münzen = geld()
     münzen = münzen - 10
     setze_geld münzen
-    wenn eigenschaftsprobe(erster_held(), eigenschaften.charisma, 0) > 0
+    wenn eigenschaftsprobe_wert(erster_held(), eigenschaften.charisma, 0) > 0
       eingabe text2(52), 0
       zeile = text(zufall(26) + 55)
       eingabe zeile, 0

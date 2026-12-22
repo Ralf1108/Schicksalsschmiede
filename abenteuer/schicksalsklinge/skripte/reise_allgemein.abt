@@ -127,7 +127,7 @@ funktion TRV_cross_a_ford(msg, time, handicap)
 funktion TRV_ford_test(handicap, time)
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
-      wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, handicap) <= 0
+      wenn eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, handicap) <= 0
         zeit minuten(time)
         zeile = format(text(37), name(held))
         krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[eigenschaften.körperkraft] + held.eigenschaft_zuschlag[eigenschaften.körperkraft])
@@ -187,7 +187,7 @@ bei reiseereignis 3
   TRV_ferry text(69), 5
 
 bei reiseereignis 4
-  wenn talentprobe(erster_held(), talente.fährtensuchen, 2) > 0 und nicht gs_tevent004_flag oder gs_tevent004_flag
+  wenn talentprobe_wert(erster_held(), talente.fährtensuchen, 2) > 0 und nicht gs_tevent004_flag oder gs_tevent004_flag
     gs_tevent004_flag = 1
     wenn nicht TRV_follow_trail_question()
       TRV_hunt_generic 29, 6, -2, 4, 10, 8, 7, 5, 7, 80, 0
@@ -199,7 +199,7 @@ funktion TRV_hunt_generic(ani_id, text_start, handicap_sneak_1, handicap_sneak_2
   ausgabe text2(text_start)
   held = 0
   für i von (failed_sneaks_num := 0) bis 6
-    wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, handicap_sneak_1) <= 0
+    wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.schleichen, handicap_sneak_1) <= 0
       failed_sneaks_num = failed_sneaks_num + 1
     held = held + 1
   wenn failed_sneaks_num
@@ -207,14 +207,14 @@ funktion TRV_hunt_generic(ani_id, text_start, handicap_sneak_1, handicap_sneak_2
   sonst
     i = wähle_held_pflicht(text2(text_start + 2))
     held = i
-    wenn talentprobe(held, talente.schleichen, handicap_sneak_2) <= 0
+    wenn talentprobe_wert(held, talente.schleichen, handicap_sneak_2) <= 0
       antwort = frage_pflicht(text2(text_start + 1), text2(text_start + 7), text2(text_start + 8))
     sonst
       zeile = format(text2(text_start + 3), name(held))
       eingabe zeile, (failed_sneaks_num := 0)
-      wenn (i := talentprobe(held, talente.schusswaffen, handicap_ranged_weapon)) > 0
+      wenn (i := talentprobe_wert(held, talente.schusswaffen, handicap_ranged_weapon)) > 0
         failed_sneaks_num = failed_sneaks_num + 1
-      wenn (shot2 := talentprobe(held, talente.schusswaffen, handicap_ranged_weapon)) > 0
+      wenn (shot2 := talentprobe_wert(held, talente.schusswaffen, handicap_ranged_weapon)) > 0
         failed_sneaks_num = failed_sneaks_num + 1
       wenn failed_sneaks_num = 2 oder i = 99 oder shot2 = 99
         ausgabe format(text2(text_start + 4), name(held))
@@ -239,7 +239,7 @@ funktion TRV_hunt_generic(ani_id, text_start, handicap_sneak_1, handicap_sneak_2
   neu_zeichnen = 1
 
 bei reiseereignis 5
-  wenn talentprobe(erster_held(), talente.wildnisleben, 0) > 0 und nicht gs_tevent005_flag oder gs_tevent005_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 0) > 0 und nicht gs_tevent005_flag oder gs_tevent005_flag
     TRV_found_camp_place 1
     gs_tevent005_flag = 1
 
@@ -281,7 +281,7 @@ funktion TRV_barrier(text_start)
         sonst
           held = 0
           für i von (tools_num := 0) bis 6
-            wenn held.typ und held.gruppe = gruppe und nicht held.tot und talentprobe(held, talente.wildnisleben, 0) > 0
+            wenn held.typ und held.gruppe = gruppe und nicht held.tot und talentprobe_wert(held, talente.wildnisleben, 0) > 0
               tools_num = tools_num + 1
             held = held + 1
           ap_jeder 10
@@ -307,12 +307,12 @@ funktion TRV_barrier(text_start)
   bis fertig != 0
 
 bei reiseereignis 8
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent008_flag oder gs_tevent008_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent008_flag oder gs_tevent008_flag
     TRV_found_replenish_place 0
     gs_tevent008_flag = 1
 
 bei reiseereignis 9
-  wenn talentprobe(erster_held(), talente.pflanzenkunde, 4) > 0 und nicht gs_tevent009_flag oder gs_tevent009_flag
+  wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 4) > 0 und nicht gs_tevent009_flag oder gs_tevent009_flag
     kräuter_besonders = gegenstände.einbeere
     TRV_found_herb_place 0
     kräuter_besonders = -1

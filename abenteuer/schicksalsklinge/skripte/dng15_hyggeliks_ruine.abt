@@ -3,7 +3,7 @@
 # heroes may get small wounds
 funktion DNG15_small_wounds()
   für held von 0 bis 6
-    wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, -3) <= 0
+    wenn lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, -3) <= 0
       wurf = zufall(3)
       ausgabe format(wahl(wurf = 3, text(3), wahl(wurf = 2, text(7), text(8))), name(held))
       schaden held, 1
@@ -26,7 +26,7 @@ funktion DNG15_collapsing_ceiling(ptr)
   wenn gs_dng15_ceilings[ptr] = 1
     ausgabe text(40)
     für i von (cnt := 0) bis 6
-      wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, -3) <= 0
+      wenn lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, -3) <= 0
         cnt = cnt + 1
       held = held + 1
     wenn cnt >= 2
@@ -37,7 +37,7 @@ funktion DNG15_collapsing_ceiling(ptr)
     gs_dng15_ceilings[ptr] = gs_dng15_ceilings[ptr] + 1
     ausgabe text(43)
     für i von (cnt := 0) bis 6
-      wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) <= 0
+      wenn lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 0) <= 0
         ausgabe format(text(44), name(held), fürwort(held.geschlecht, fälle.nominativ))
         schaden held, zufall(6)
       held = held + 1
@@ -66,7 +66,7 @@ funktion DNG15_clear_way(ptr)
   wenn zufall(100) <= 60
     ausgabe text(46)
     für held von 0 bis 6
-      wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) <= 0
+      wenn lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 0) <= 0
         ausgabe format(text(44), name(held), fürwort(held.geschlecht, fälle.nominativ))
         schaden held, zufall(6)
     x = x_davor
@@ -106,7 +106,7 @@ dungeon 15
       ausgabe text(2)
     sonst wenn (hier = feld(0, 1, 1) oder hier = feld(0, 2, 1) oder hier = feld(0, 3, 1) oder hier = feld(0, 4, 1) oder hier = feld(0, 1, 2) oder hier = feld(0, 2, 2) oder hier = feld(0, 3, 2) oder hier = feld(0, 4, 2) oder hier = feld(0, 1, 3) oder hier = feld(0, 2, 3) oder hier = feld(0, 3, 3) oder hier = feld(0, 4, 3) oder hier = feld(0, 1, 4) oder hier = feld(0, 2, 4) oder hier = feld(0, 3, 4) oder hier = feld(0, 4, 4)) und hier != feld_davor
       für held von 0 bis 6
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, -3) <= 0
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, -3) <= 0
           wert = zufall(3)
           ausgabe format(wahl(wert = 3, text(3), wahl(wert = 2, text(4), text(5))), name(held))
           schaden held, 1

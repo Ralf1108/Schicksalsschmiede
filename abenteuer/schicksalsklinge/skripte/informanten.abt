@@ -146,7 +146,7 @@ funktion INF_ragna_beorn_algrid(person, zustand)
       gs_treasure_maps[3] = 1
       ap_jeder 10
     sonst wenn zustand = 22
-      wenn eigenschaftsprobe(0, eigenschaften.klugheit, 5) > 0
+      wenn eigenschaftsprobe_wert(0, eigenschaften.klugheit, 5) > 0
         wenn gs_treasure_maps[3] = 2
           karte_doppelt = 1
         gs_treasure_maps[3] = 1
@@ -208,7 +208,7 @@ funktion INF_ragna_beorn_algrid(person, zustand)
         beorn_ch_malus = 6
       sonst wenn gs_beorn_litt_bold und gs_beorn_medi_bold
         beorn_ch_malus = 0
-      gesprächsschritt = wahl(eigenschaftsprobe(0, eigenschaften.charisma, beorn_ch_malus) > 0, 26, 28)
+      gesprächsschritt = wahl(eigenschaftsprobe_wert(0, eigenschaften.charisma, beorn_ch_malus) > 0, 26, 28)
   sonst wenn person = 2
     wenn nicht zustand
       gesprächsschritt = wahl(gs_tlk_tav_followinformer, 23, wahl(gs_informer_flags[personen.algrid] = 2, 1, 22))
@@ -272,7 +272,7 @@ funktion INF_eliane_tiomar(person, zustand)
         gs_informer_flags[personen.isleif] = 1
     sonst wenn zustand = 20
       zeit stunden(1)
-      gesprächsschritt = wahl(talentprobe((gs_tiomar_drinkmate := und_bits(zufallsheld(), 255)), talente.zechen, 0) > 0, 21, 22)
+      gesprächsschritt = wahl(talentprobe_wert((gs_tiomar_drinkmate := und_bits(zufallsheld(), 255)), talente.zechen, 0) > 0, 21, 22)
     sonst wenn zustand = 22
       betrinken gs_tiomar_drinkmate
     sonst wenn zustand = 31
@@ -429,9 +429,9 @@ funktion INF_treborn_unicorn(person, zustand)
     sonst wenn zustand = 9
       gs_informer_flags[personen.unicorn] = 2
     sonst wenn zustand = 10
-      gesprächsschritt = wahl(eigenschaftsprobe(einhorn_held, eigenschaften.gewandtheit, 2) > 0, 11, 14)
+      gesprächsschritt = wahl(eigenschaftsprobe_wert(einhorn_held, eigenschaften.gewandtheit, 2) > 0, 11, 14)
     sonst wenn zustand = 11
-      gesprächsschritt = wahl(eigenschaftsprobe(einhorn_held, eigenschaften.gewandtheit, 5) > 0, 12, 13)
+      gesprächsschritt = wahl(eigenschaftsprobe_wert(einhorn_held, eigenschaften.gewandtheit, 5) > 0, 12, 13)
     sonst wenn zustand = 15
       gesprächsschritt = wahl(zufall(100) <= 50, 16, 17)
     sonst wenn zustand = 16
@@ -478,12 +478,12 @@ funktion INF_swafnild_unicorn(person, zustand)
       wenn nicht gs_informer_flags[personen.tiomar]
         gs_informer_flags[personen.tiomar] = 1
     sonst wenn zustand = 18
-      gesprächsschritt = wahl(eigenschaftsprobe(0, eigenschaften.charisma, 5) > 0, 19, 20)
+      gesprächsschritt = wahl(eigenschaftsprobe_wert(0, eigenschaften.charisma, 5) > 0, 19, 20)
     sonst wenn zustand = 21
       gs_informer_flags[personen.swafnild] = 2
       gs_swafnild_nomap = 1
     sonst wenn zustand = 22
-      gesprächsschritt = wahl(eigenschaftsprobe(0, eigenschaften.charisma, 3) > 0, 24, 23)
+      gesprächsschritt = wahl(eigenschaftsprobe_wert(0, eigenschaften.charisma, 3) > 0, 24, 23)
     sonst wenn zustand = 24 oder zustand = 41
       gs_informer_flags[personen.swafnild] = 2
     sonst wenn zustand = 32

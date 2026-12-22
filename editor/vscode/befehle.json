@@ -857,7 +857,23 @@
 "pflicht": 3,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "würfelt eine Probe auf ein Talent. Über 0 = gelungen, -99 = Patzer. Erschwernis 0 = normal, darüber schwerer, darunter leichter",
+"text": "würfelt eine Probe auf ein Talent. 1 = gelungen, 0 = misslungen, als Bedingung reicht sie allein: wenn talentprobe(...). Erschwernis 0 = normal, darüber schwerer, darunter leichter",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "talentprobe_wert",
+"ab": "0.9",
+"bis": "",
+"intern": true,
+"angaben": [
+"held",
+"talent",
+"erschwernis"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "wie talentprobe, liefert aber den Wert des Spiels: über 0 = gelungen, -99 = Patzer",
 "gruppe": "Zufall und Proben"
 },
 {
@@ -873,7 +889,23 @@
 "pflicht": 3,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "würfelt eine Probe auf eine Eigenschaft. Über 0 = gelungen, -99 = Patzer",
+"text": "würfelt eine Probe auf eine Eigenschaft. 1 = gelungen, 0 = misslungen",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "eigenschaftsprobe_wert",
+"ab": "0.9",
+"bis": "",
+"intern": true,
+"angaben": [
+"held",
+"eigenschaft",
+"erschwernis"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "wie eigenschaftsprobe, liefert aber den Wert des Spiels: über 0 = gelungen, -99 = Patzer",
 "gruppe": "Zufall und Proben"
 },
 {
@@ -889,7 +921,23 @@
 "pflicht": 3,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "würfelt eine Probe auf einen Zauber. Über 0 = gelungen, -99 = Patzer",
+"text": "würfelt eine Probe auf einen Zauber. 1 = gelungen, 0 = misslungen",
+"gruppe": "Zufall und Proben"
+},
+{
+"name": "zauberprobe_wert",
+"ab": "0.9",
+"bis": "",
+"intern": true,
+"angaben": [
+"held",
+"zauber",
+"erschwernis"
+],
+"pflicht": 3,
+"mehr": false,
+"ergebnis": "Zahl",
+"text": "wie zauberprobe, liefert aber den Wert des Spiels: über 0 = gelungen, -99 = Patzer",
 "gruppe": "Zufall und Proben"
 },
 {
@@ -1594,13 +1642,13 @@
 "intern": false,
 "angaben": [
 "held",
-"platz",
+"inventarplatz",
 "anzahl"
 ],
-"pflicht": 3,
+"pflicht": 2,
 "mehr": false,
 "ergebnis": "Zahl",
-"text": "räumt einen Platz im Gepäck leer, egal was dort liegt: 0 bis 22 oder platz_von(). Meist einfacher: nimm_held",
+"text": "nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: nimm_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held",
 "gruppe": "Gegenstände, Geld, Truhen"
 },
 {
@@ -7074,16 +7122,6 @@ false
 [
 "rucksack_16",
 22,
-false
-],
-[
-"auge",
-23,
-false
-],
-[
-"mund",
-24,
 false
 ]
 ],
@@ -15796,13 +15834,13 @@ false
 "zufall": "wenn zufall(6) = 1\n  ausgabe \"Ein Rabe krächzt.\"",
 "zufall_von": "gib_geld silber(zufall_von(5, 10))",
 "wuerfle": "schaden held, würfle(2, 6)",
-"talentprobe": "held = bester_held(talente.klettern)\nwenn talentprobe(held, talente.klettern, 2) > 0\n  ausgabe format(\"%s klettert hinauf.\", name(held))\nsonst\n  ausgabe format(\"%s rutscht ab.\", name(held))\n  schaden held, 2",
-"eigenschaftsprobe": "wenn eigenschaftsprobe(held, eigenschaften.mut, 0) > 0\n  ausgabe format(\"%s geht voran.\", name(held))",
-"zauberprobe": "wenn zauberprobe(held, zauber.balsam_salabunde, 0) > 0\n  heilung held, 10",
+"talentprobe": "held = bester_held(talente.klettern)\nwenn talentprobe(held, talente.klettern, 2)\n  ausgabe format(\"%s klettert hinauf.\", name(held))\nsonst\n  ausgabe format(\"%s rutscht ab.\", name(held))\n  schaden held, 2",
+"eigenschaftsprobe": "wenn eigenschaftsprobe(held, eigenschaften.mut, 0)\n  ausgabe format(\"%s geht voran.\", name(held))",
+"zauberprobe": "wenn zauberprobe(held, zauber.balsam_salabunde, 0)\n  heilung held, 10",
 "gruppenprobe": "held = gruppenprobe(talente.sinnesschärfe, 0)\nwenn held >= 0\n  ausgabe format(\"%s hört Schritte.\", name(held))",
 "gruppenprobe_eigenschaft": "held = gruppenprobe_eigenschaft(eigenschaften.körperkraft, 0)\nwenn held >= 0\n  ausgabe format(\"%s stemmt die Tür auf.\", name(held))",
 "erster_held": "held = erster_held()\nausgabe format(\"%s geht voran.\", name(held))",
-"bester_held": "held = bester_held(talente.feilschen)\nwenn talentprobe(held, talente.feilschen, 0) > 0\n  ausgabe format(\"%s handelt den Preis herunter.\", name(held))",
+"bester_held": "held = bester_held(talente.feilschen)\nwenn talentprobe(held, talente.feilschen, 0)\n  ausgabe format(\"%s handelt den Preis herunter.\", name(held))",
 "zufallsheld": "held = zufallsheld()\nschaden held, 3\nausgabe format(\"Ein Stein trifft %s.\", name(held))",
 "waehle_held": "held = wähle_held(\"Wer geht hinein?\")\nwenn held >= 0\n  ausgabe format(\"%s geht hinein.\", name(held))",
 "waehle_held_pflicht": "held = wähle_held_pflicht(\"Wer trinkt aus dem Kelch?\")\nheilung held, 5",
@@ -15824,7 +15862,7 @@ false
 "gib_held": "gib_held held, gegenstände.schwert, 1",
 "nimm_gruppe": "wenn nimm_gruppe(gegenstände.seil)\n  ausgabe \"Ihr gebt das Seil her.\"\nsonst\n  ausgabe \"Keiner von euch hat ein Seil.\"",
 "nimm_held": "wenn nimm_held(held, gegenstände.seil)\n  ausgabe name(held) + \" gibt das Seil her.\"",
-"nimm_platz": "platz = platz_von(held, gegenstände.seil)\nwenn platz >= 0\n  nimm_platz held, platz, 1",
+"nimm_platz": "# Der Held verliert, was er auf dem Kopf trägt\nwenn held.gepäck[plätze.kopf] != gegenstände.kein\n  nimm_platz held, plätze.kopf",
 "platz_von": "wenn platz_von(held, gegenstände.seil) >= 0\n  ausgabe format(\"%s hat ein Seil dabei.\", name(held))",
 "besitzer": "held = besitzer(gegenstände.seil)\nwenn held >= 0\n  ausgabe format(\"%s holt das Seil hervor.\", name(held))",
 "anzahl_gruppe": "wenn anzahl_gruppe(gegenstände.seil) >= 2\n  ausgabe \"Die Seile reichen bis zum Grund.\"",
@@ -15863,7 +15901,7 @@ false
 "stichwort": {
 "wenn": "wenn auftrag = 0\n  ausgabe \"Euch kennt hier niemand.\"\nsonst wenn auftrag = 1\n  ausgabe \"„Habt ihr den Ring?“\"\nsonst\n  ausgabe \"„Habt Dank!“\"",
 "sonst": "wenn janein(\"Anklopfen?\")\n  ausgabe \"Niemand öffnet.\"\nsonst\n  ausgabe \"Ihr geht weiter.\"",
-"fuer": "für jeden held\n  wenn talentprobe(held, talente.klettern, 0) <= 0\n    schaden held, 2",
+"fuer": "für jeden held\n  wenn nicht talentprobe(held, talente.klettern, 0)\n    schaden held, 2",
 "jeden": "für jeden held\n  heilung held, 5",
 "solange": "solange janein(\"Noch einen Krug?\")\n  bezahle silber(1)",
 "wiederhole": "wiederhole\n  antwort = frage(\"Was nun?\", \"Warten\", \"Gehen\")\nbis antwort = 2",

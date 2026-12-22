@@ -41,7 +41,7 @@ funktion PHX_spielhaus()
     ausgabe text2(29)
     held = 0
     für stelle von (num_passed := (antwort := 0)) bis 6
-      wenn lebt_in_gruppe(held) und talentprobe(held, talente.falschspiel, 3) > 0
+      wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.falschspiel, 3) > 0
         num_passed = num_passed + 1
       held = held + 1
     stelle = zufall(20)
@@ -376,7 +376,7 @@ funktion PHX_alrik_derondan()
     sonst wenn antwort = 2
       dialog mit_gesicht, text2(61), text2(78)
     sonst
-      dialog mit_gesicht, text2(61), wahl(eigenschaftsprobe(erster_held(), eigenschaften.charisma, 0) > 0, text2(92), text2(78))
+      dialog mit_gesicht, text2(61), wahl(eigenschaftsprobe_wert(erster_held(), eigenschaften.charisma, 0) > 0, text2(92), text2(78))
   gs_alrik_derondan = 0
   lade_gespräch dateien.tavern_tlk
 

@@ -1,7 +1,7 @@
 # Reiseereignisse 11 bis 50. Erzeugt aus den Originalmodulen; die Zahlen in text() zeigen in die Spieldateien.
 
 bei reiseereignis 11
-  wenn talentprobe((held := erster_held()), talente.sinnesschärfe, 8) > 0 und nicht gs_tevent011_flag oder gs_tevent011_flag
+  wenn talentprobe_wert((held := erster_held()), talente.sinnesschärfe, 8) > 0 und nicht gs_tevent011_flag oder gs_tevent011_flag
     gs_tevent011_flag = 1
     zeile = format(text2(24), name(held), name(held))
     antwort = frage_pflicht(zeile, text2(25), text2(26))
@@ -18,7 +18,7 @@ bei reiseereignis 11
 funktion TRV_swim2(handicap, percent)
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
-      wenn talentprobe(held, talente.schwimmen, handicap) > 0
+      wenn talentprobe_wert(held, talente.schwimmen, handicap) > 0
         ausgabe format(text2(31), name(held))
       sonst
         ausgabe format(text2(32), name(held), fürwort(held.geschlecht, fälle.nominativ))
@@ -42,7 +42,7 @@ funktion TRV_a_path()
     ausgabe text2(37)
 
 bei reiseereignis 13
-  wenn talentprobe(erster_held(), talente.pflanzenkunde, 3) > 0 und nicht gs_tevent013_flag oder gs_tevent013_flag
+  wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 3) > 0 und nicht gs_tevent013_flag oder gs_tevent013_flag
     kräuter_besonders = gegenstände.belmart_blatt
     TRV_found_herb_place 0
     kräuter_besonders = -1
@@ -63,12 +63,12 @@ bei reiseereignis 15
   TRV_found_inn orte.värmhag, 67
 
 bei reiseereignis 17
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent017_flag oder gs_tevent017_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent017_flag oder gs_tevent017_flag
     TRV_found_replenish_place 0
     gs_tevent017_flag = 1
 
 bei reiseereignis 20
-  wenn talentprobe((held := erster_held()), talente.sinnesschärfe, 7) > 0 und nicht gs_tevent020_flag oder gs_tevent020_flag
+  wenn talentprobe_wert((held := erster_held()), talente.sinnesschärfe, 7) > 0 und nicht gs_tevent020_flag oder gs_tevent020_flag
     gs_tevent020_flag = 1
     zeile = format(text2(49), name(held))
     antwort = frage_pflicht(zeile, text2(50), text2(51))
@@ -80,29 +80,29 @@ bei reiseereignis 20
     zeit minuten(15)
 
 bei reiseereignis 21
-  wenn talentprobe(erster_held(), talente.pflanzenkunde, 8) > 0 und nicht gs_tevent021_flag oder gs_tevent021_flag
+  wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 8) > 0 und nicht gs_tevent021_flag oder gs_tevent021_flag
     kräuter_besonders = gegenstände.alraune
     TRV_found_herb_place 1
     kräuter_besonders = -1
     gs_tevent021_flag = 1
 
 bei reiseereignis 22
-  wenn talentprobe(erster_held(), talente.wildnisleben, 0) > 0 und nicht gs_tevent022_flag oder gs_tevent022_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 0) > 0 und nicht gs_tevent022_flag oder gs_tevent022_flag
     gs_tevent022_flag = 1
     wenn TRV_found_camp_place(0)
-      wenn talentprobe(erster_held(), talente.fährtensuchen, 5) > 0 und nicht gs_tevent022_track_flag oder gs_tevent022_track_flag
+      wenn talentprobe_wert(erster_held(), talente.fährtensuchen, 5) > 0 und nicht gs_tevent022_track_flag oder gs_tevent022_track_flag
         antwort = frage_pflicht(text2(59), text2(60), text2(61))
         wenn antwort = 1
           TRV_hunt_generic 25, 62, -2, 2, 8, 3, 7, 2, 4, 30, 6
           gs_tevent022_track_flag = 1
 
 bei reiseereignis 24
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent024_flag oder gs_tevent024_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent024_flag oder gs_tevent024_flag
     TRV_found_camp_place 0
     gs_tevent024_flag = 1
 
 bei reiseereignis 25
-  wenn talentprobe(erster_held(), talente.wildnisleben, 1) > 0 und nicht gs_tevent025_flag oder gs_tevent025_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 1) > 0 und nicht gs_tevent025_flag oder gs_tevent025_flag
     TRV_found_camp_place 0
     gs_tevent025_flag = 1
 
@@ -113,7 +113,7 @@ bei reiseereignis 27
   TRV_cross_a_ford ohne_anfang(text2(73), "DES "), 30, 0
 
 bei reiseereignis 28
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent028_flag oder gs_tevent028_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent028_flag oder gs_tevent028_flag
     TRV_found_camp_place 1
     gs_tevent028_flag = 1
 
@@ -125,7 +125,7 @@ bei reiseereignis 29
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
       krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[eigenschaften.körperkraft] + held.eigenschaft_zuschlag[eigenschaften.körperkraft])
-  wenn talentprobe(erster_held(), talente.orientierung, 3) > 0
+  wenn talentprobe_wert(erster_held(), talente.orientierung, 3) > 0
     zeit stunden(3)
     dialog_kurz gesichter.ritter, text2(76)
   sonst
@@ -142,7 +142,7 @@ bei reiseereignis 29
     dialog_kurz gesichter.ritter, text2(77)
 
 bei reiseereignis 30
-  wenn talentprobe(erster_held(), talente.wildnisleben, 0) > 0 und nicht gs_tevent030_flag oder gs_tevent030_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 0) > 0 und nicht gs_tevent030_flag oder gs_tevent030_flag
     TRV_found_camp_place 0
     gs_tevent030_flag = 1
 
@@ -153,7 +153,7 @@ bei reiseereignis 31
     gesicht gesichter.wache_hält_auf
     antwort = dialog_pflicht(mit_gesicht, 0, text2(0), text2(1), text2(2))
     wenn antwort = 2
-      wenn talentprobe(erster_held(), talente.kriegskunst, 7) <= 0
+      wenn talentprobe_wert(erster_held(), talente.kriegskunst, 7) <= 0
         kampf_vorrang = 1
         kampf kämpfe.f031
     sonst
@@ -161,9 +161,9 @@ bei reiseereignis 31
     gs_tevent031_flag = 1
 
 bei reiseereignis 32
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent032_flag oder gs_tevent032_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent032_flag oder gs_tevent032_flag
     gs_tevent032_flag = 1
-    wenn talentprobe(erster_held(), talente.pflanzenkunde, 5) > 0 und nicht gs_tevent032_herb_flag oder gs_tevent032_herb_flag
+    wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 5) > 0 und nicht gs_tevent032_herb_flag oder gs_tevent032_herb_flag
       gs_tevent032_herb_flag = 1
       kräuter_besonders = gegenstände.eitriger_krötenschemel
       TRV_found_camp_place 2
@@ -179,7 +179,7 @@ bei reiseereignis 33
     dialog_kurz gesichter.ritter, wahl(antwort = 1, text2(7), text2(8))
 
 bei reiseereignis 34
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent034_flag oder gs_tevent034_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent034_flag oder gs_tevent034_flag
     TRV_found_camp_place 0
     gs_tevent034_flag = 1
 
@@ -187,7 +187,7 @@ bei reiseereignis 35
   wenn nicht gs_tevent035_flag
     antwort = frage_pflicht(text2(9), text2(10), text2(11))
     wenn antwort = 2
-      wenn talentprobe(erster_held(), talente.kriegskunst, 8) <= 0
+      wenn talentprobe_wert(erster_held(), talente.kriegskunst, 8) <= 0
         kampf_vorrang = 1
         kampf kämpfe.f035
     sonst
@@ -195,9 +195,9 @@ bei reiseereignis 35
     gs_tevent035_flag = 1
 
 bei reiseereignis 36
-  wenn talentprobe(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent036_flag oder gs_tevent036_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent036_flag oder gs_tevent036_flag
     gs_tevent036_flag = 1
-    wenn talentprobe(erster_held(), talente.pflanzenkunde, 6) > 0 und nicht gs_tevent036_herb_flag oder gs_tevent036_herb_flag
+    wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 6) > 0 und nicht gs_tevent036_herb_flag oder gs_tevent036_herb_flag
       gs_tevent036_herb_flag = 1
       kräuter_besonders = gegenstände.gulmond_blatt
       TRV_found_camp_place 2
@@ -206,30 +206,30 @@ bei reiseereignis 36
       TRV_found_camp_place 0
 
 bei reiseereignis 39
-  wenn talentprobe(erster_held(), talente.wildnisleben, 4) > 0 und nicht gs_tevent039_flag oder gs_tevent039_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 4) > 0 und nicht gs_tevent039_flag oder gs_tevent039_flag
     TRV_found_camp_place 0
     gs_tevent039_flag = 1
 
 bei reiseereignis 40
-  wenn talentprobe(erster_held(), talente.wildnisleben, 4) > 0 und nicht gs_tevent040_flag oder gs_tevent040_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 4) > 0 und nicht gs_tevent040_flag oder gs_tevent040_flag
     TRV_found_camp_place 0
     gs_tevent040_flag = 1
 
 bei reiseereignis 41
   TRV_barrier 12
-  wenn talentprobe(erster_held(), talente.fährtensuchen, 0) > 0 und nicht gs_tevent041_flag
+  wenn talentprobe_wert(erster_held(), talente.fährtensuchen, 0) > 0 und nicht gs_tevent041_flag
     antwort = frage_pflicht(text2(20), text2(21), text2(22))
     wenn antwort = 1
       TRV_hunt_generic 21, 23, -2, 2, 8, 3, 7, 2, 4, 15, 8
       gs_tevent041_flag = 1
 
 bei reiseereignis 42
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent042_flag oder gs_tevent042_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent042_flag oder gs_tevent042_flag
     TRV_found_replenish_place 0
     gs_tevent042_flag = 1
 
 bei reiseereignis 43
-  wenn talentprobe(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent043_flag oder gs_tevent043_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent043_flag oder gs_tevent043_flag
     TRV_found_camp_place 0
     gs_tevent043_flag = 1
 
@@ -268,7 +268,7 @@ bei reiseereignis 46
     TRV_load_textfile -1
     held = wahl(gs_camp_incident != -1, gs_camp_incident, erster_held())
     gs_camp_incident = -1
-    wenn talentprobe(held, talente.sinnesschärfe, 0) > 0
+    wenn talentprobe_wert(held, talente.sinnesschärfe, 0) > 0
       zeile = format(text2(45), name(held), fürwort(held.geschlecht, fälle.nominativ))
       antwort = frage_pflicht(zeile, text2(46), text2(47))
       wenn antwort = 1
@@ -286,24 +286,24 @@ bei reiseereignis 46
   neu_zeichnen = 1
 
 bei reiseereignis 48
-  wenn talentprobe(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent048_flag oder gs_tevent048_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent048_flag oder gs_tevent048_flag
     gs_tevent048_flag = 1
     wenn TRV_found_camp_place(0)
-      wenn talentprobe(erster_held(), talente.fährtensuchen, 3) > 0 und nicht gs_tevent048_track_flag oder gs_tevent048_track_flag
+      wenn talentprobe_wert(erster_held(), talente.fährtensuchen, 3) > 0 und nicht gs_tevent048_track_flag oder gs_tevent048_track_flag
         antwort = frage_pflicht(text2(52), text2(53), text2(54))
         wenn antwort = 1
           TRV_hunt_generic 21, 55, -2, 2, 8, 3, 5, 2, 4, 25, 12
           gs_tevent048_track_flag = 1
 
 bei reiseereignis 49
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent049_flag oder gs_tevent049_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent049_flag oder gs_tevent049_flag
     TRV_found_camp_place 0
     gs_tevent049_flag = 1
 
 bei reiseereignis 50
-  wenn talentprobe(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent050_flag oder gs_tevent050_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent050_flag oder gs_tevent050_flag
     gs_tevent050_flag = 1
-    wenn talentprobe(erster_held(), talente.pflanzenkunde, 4) > 0 und nicht gs_tevent050_herb_flag oder gs_tevent050_herb_flag
+    wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 4) > 0 und nicht gs_tevent050_herb_flag oder gs_tevent050_herb_flag
       TRV_found_replenish_place (gs_tevent050_herb_flag := 1)
     sonst
       TRV_found_replenish_place 0

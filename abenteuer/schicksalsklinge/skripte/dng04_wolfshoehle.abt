@@ -12,7 +12,7 @@ merker spalt_bekannt  = gs_dng04_deepgap_flag
 funktion lockere_decke(erschwernis, wuerfel, zuschlag)
   ausgabe text(9)
   für held von 0 bis 6
-    wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, erschwernis) <= 0
+    wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.schleichen, erschwernis) <= 0
       ausgabe format(text(10), name(held))
       schaden_gruppe würfle(wuerfel, 6) + zuschlag
       abbruch
@@ -27,12 +27,12 @@ funktion rattenbisse(prozent, nummer)
 funktion tiefer_spalt()
   held = erster_held()
   weiter_gehen = 1
-  wenn nicht spalt_bekannt oder eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) > 0
+  wenn nicht spalt_bekannt oder eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 0) > 0
     spalt_bekannt = 1
     weiter_gehen = janein(text(17))
   wenn weiter_gehen
     er = fürwort(held.geschlecht, fälle.nominativ)
-    wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) > 0
+    wenn eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 0) > 0
       ausgabe format(text(18), name(held), fürwort(held.geschlecht, fälle.dativ), er)
     sonst
       ausgabe format(text(19), name(held), er, name(held))

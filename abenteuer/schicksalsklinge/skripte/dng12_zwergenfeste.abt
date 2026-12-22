@@ -24,7 +24,7 @@ dungeon 12
     hier = feld(ebene, x, y)
     held = erster_held()
     wenn hier = feld(1, 6, 8) und hier != feld_davor und blick = ost und gs_dng12_watertrap_water_runs
-      wenn talentprobe(held, talente.sinnesschärfe, 6) > 0
+      wenn talentprobe_wert(held, talente.sinnesschärfe, 6) > 0
         ausgabe text(21)
         kartenfeld_setze 7, 8, kartenarten.gang
         gs_dng12_watertrap_active = 0
@@ -151,9 +151,9 @@ dungeon 12
         x = x_davor
         y = y_davor
     sonst wenn hier = feld(1, 14, 3) und hier != feld_davor und gs_dng12_speartrap_active
-      wenn talentprobe(held, talente.sinnesschärfe, 2) > 0
+      wenn talentprobe_wert(held, talente.sinnesschärfe, 2) > 0
         wenn janein(text(28))
-          wenn talentprobe(held, talente.schlösser, 0) <= 0
+          wenn talentprobe_wert(held, talente.schlösser, 0) <= 0
             zeile = format(text(29), name(held))
             schaden held, 3W6
           sonst

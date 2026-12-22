@@ -52,7 +52,7 @@ dungeon 3
     sonst wenn (hier = feld(0, 10, 9) oder hier = feld(0, 9, 14)) und gs_dng03_lever_trap und hier != feld_davor
       ausgabe text(5)
       für held von 0 bis 6
-        wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 2) <= 0
+        wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.klettern, 2) <= 0
           ausgabe format(text(6), name(held), fürwort(held.geschlecht, fälle.nominativ))
           schaden held, 1W6 + 3
     sonst wenn hier = feld(0, 5, 14) und blick != blick_davor und blick = süd
@@ -79,12 +79,12 @@ dungeon 3
         ausgabe text(9)
     sonst wenn (hier = feld(1, 14, 13) oder hier = feld(1, 13, 4) oder hier = feld(1, 11, 2)) und hier != feld_davor
       j = 0
-      wenn talentprobe(erster_held(), talente.gefahrensinn, 4) <= 0
+      wenn talentprobe_wert(erster_held(), talente.gefahrensinn, 4) <= 0
         j = j + 1
-      wenn (held := zweiter_held()) und lebt_in_gruppe(held) und talentprobe(held, talente.gefahrensinn, 4) <= 0
+      wenn (held := zweiter_held()) und lebt_in_gruppe(held) und talentprobe_wert(held, talente.gefahrensinn, 4) <= 0
         j = j + 1
       held = erster_held()
-      wenn j != 0 oder eigenschaftsprobe(held, eigenschaften.gewandtheit, 2) <= 0
+      wenn j != 0 oder eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 2) <= 0
         ausgabe format(text(13), name(held), fürwort(held.geschlecht, fälle.dativ))
         schaden held, 2W6
         zeit minuten(20)
@@ -93,7 +93,7 @@ dungeon 3
           armor_malus = wahl(armor_rs > 3, 3, wahl(armor_rs > 0, armor_rs, 0))
           held.gepäck_rs_verlust[plätze.körper] = held.gepäck_rs_verlust[plätze.körper] + armor_malus
           held.rs = held.rs - armor_malus
-      wenn (held := zweiter_held()) und (j = 2 oder lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 2) <= 0)
+      wenn (held := zweiter_held()) und (j = 2 oder lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 2) <= 0)
         ausgabe format(text(13), name(held), fürwort(held.geschlecht, fälle.dativ))
         schaden held, 2W6
         zeit minuten(20)
@@ -242,7 +242,7 @@ dungeon 3
           wenn lebt_in_gruppe(held)
             heroes_num = heroes_num + 1
             handicap = wahl(heroes_num < 2, 6, wahl(heroes_num < 4, 2, -2))
-            wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, handicap) <= 0
+            wenn eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, handicap) <= 0
               test_failed_num = test_failed_num + 1
               ausgabe format(text(27), name(held))
               schaden held, 2W6 + 4

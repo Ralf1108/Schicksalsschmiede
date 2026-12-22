@@ -75,9 +75,12 @@ warte = vsync_or_key z > - | wartet so viele Bilder lang oder bis eine Taste kom
 zufall = random_schick z > z | 1 bis hoch (hoch)
 zufall_von = random_interval zz > z | niedrig bis hoch (niedrig, hoch)
 würfle = *wuerfle zz > z | Summe mehrerer Würfel, kurz 2W6 (anzahl, seiten)
-talentprobe = test_talent hzz > z | würfelt eine Probe auf ein Talent. Über 0 = gelungen, -99 = Patzer. Erschwernis 0 = normal, darüber schwerer, darunter leichter (held, talent, erschwernis)
-eigenschaftsprobe = test_attrib hzz > z | würfelt eine Probe auf eine Eigenschaft. Über 0 = gelungen, -99 = Patzer (held, eigenschaft, erschwernis)
-zauberprobe = test_spell hzz > z | würfelt eine Probe auf einen Zauber. Über 0 = gelungen, -99 = Patzer (held, zauber, erschwernis)
+talentprobe = *talentprobe hzz > z | würfelt eine Probe auf ein Talent. 1 = gelungen, 0 = misslungen, als Bedingung reicht sie allein: wenn talentprobe(...). Erschwernis 0 = normal, darüber schwerer, darunter leichter (held, talent, erschwernis)
+!talentprobe_wert = test_talent hzz > z | wie talentprobe, liefert aber den Wert des Spiels: über 0 = gelungen, -99 = Patzer (held, talent, erschwernis)
+eigenschaftsprobe = *eigenschaftsprobe hzz > z | würfelt eine Probe auf eine Eigenschaft. 1 = gelungen, 0 = misslungen (held, eigenschaft, erschwernis)
+!eigenschaftsprobe_wert = test_attrib hzz > z | wie eigenschaftsprobe, liefert aber den Wert des Spiels: über 0 = gelungen, -99 = Patzer (held, eigenschaft, erschwernis)
+zauberprobe = *zauberprobe hzz > z | würfelt eine Probe auf einen Zauber. 1 = gelungen, 0 = misslungen (held, zauber, erschwernis)
+!zauberprobe_wert = test_spell hzz > z | wie zauberprobe, liefert aber den Wert des Spiels: über 0 = gelungen, -99 = Patzer (held, zauber, erschwernis)
 !zauberprobe_gruppe = test_spell_group zz > z | wie zauberprobe, aber irgendein Held (zauber, erschwernis)
 gruppenprobe = *gruppenprobe zz > i | die Helden der Gruppe versuchen es der Reihe nach. Ergebnis: der erste, dem es gelingt, -1 = keinem (talent, erschwernis)
 gruppenprobe_eigenschaft = *gruppenprobe_eigenschaft zz > i | wie gruppenprobe mit einer Eigenschaft (eigenschaft, erschwernis)
@@ -133,7 +136,7 @@ begleiter_da = *begleiter_da z > z | 1 = dieser eigene Begleiter ist in der Grup
 gib = *gib z?z > z | Gruppe erhält einen Gegenstand, 1 = angenommen (gegenstand, anzahl)
 gib_held = *gib_held hz?z > z | Held erhält einen Gegenstand (held, gegenstand, anzahl)
 nimm_held = *nimm_held hz?z > z | nimmt einem Helden einen Gegenstand ab. 1 = abgegeben, 0 = er hat zu wenige, dann bleibt alles wie es ist (held, gegenstand, anzahl)
-nimm_platz = *nimm_platz hzz > z | räumt einen Platz im Gepäck leer, egal was dort liegt: 0 bis 22 oder platz_von(). Meist einfacher: nimm_held (held, platz, anzahl)
+nimm_platz = *nimm_platz hz?z > z | nimmt weg, was auf einem Platz des Helden liegt, egal was es ist, zum Beispiel den Helm: nimm_platz held, plätze.kopf. Ohne anzahl alles, was dort liegt. Einen bestimmten Gegenstand nimmt nimm_held (held, inventarplatz, anzahl)
 nimm_gruppe = *nimm_gruppe z?z > z | nimmt der Gruppe einen Gegenstand ab, egal wer ihn trägt. 1 = abgegeben, 0 = zu wenige, dann bleibt alles wie es ist (gegenstand, anzahl)
 platz_von = *platz_von zz > z | Platz im Gepäck, -1 = nicht dabei, auch wenn der Held -1 ist (held, gegenstand)
 besitzer = get_first_hero_with_item z > i | erster Held mit dem Gegenstand, -1 = keiner (gegenstand)
@@ -777,8 +780,8 @@ plätze.right_hand = rechte_hand
 plätze.left_hand = linke_hand
 plätze.legs = beine
 plätze.feet = füße
-plätze.eye = auge
-plätze.mouth = mund
+plätze.eye = -
+plätze.mouth = -
 gebiete.town = stadt
 gegenstände.fackel_lit = fackel_brennend
 gegenstände.fackel_unlit = fackel

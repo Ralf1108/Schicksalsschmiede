@@ -6,7 +6,7 @@ funktion DNG14_dive(diver_pos, handicap, dest_x)
   für i von 0 bis 6
     held = i
     wenn i != diver_pos und lebt_in_gruppe(held)
-      wenn talentprobe(held, talente.schwimmen, handicap) <= 0
+      wenn talentprobe_wert(held, talente.schwimmen, handicap) <= 0
         ausgabe format(text(42), name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.nominativ))
         schaden held, 2W6
       sonst
@@ -72,7 +72,7 @@ dungeon 14
         gunstlog götter.phex, plog_alt, 10
         ausgabe text(2)
     sonst wenn hier = feld(0, 5, 3) und hier != feld_davor und nicht gs_dng14_alarm_flag
-      wenn talentprobe(held, talente.sinnesschärfe, 6) <= 0
+      wenn talentprobe_wert(held, talente.sinnesschärfe, 6) <= 0
         ausgabe text(3)
         gs_dng14_alarm_flag = 1
     sonst wenn hier = feld(0, 6, 2) und hier != feld_davor und gs_dng14_alarm_flag
@@ -106,10 +106,10 @@ dungeon 14
     sonst wenn hier = feld(0, 10, 3) und hier != feld_davor
       ausgabe text(12)
     sonst wenn hier = feld(0, 4, 11) und (hier != feld_davor oder blick != blick_davor) und blick = ost und gs_dng14_secretdoor1 != 2
-      wenn gs_dng14_secretdoor1 != 0 oder talentprobe(held, talente.sinnesschärfe, 4) > 0
+      wenn gs_dng14_secretdoor1 != 0 oder talentprobe_wert(held, talente.sinnesschärfe, 4) > 0
         gs_dng14_secretdoor1 = 1
         zeile = format(text(7), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, -6)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
+        zeile2 = format(wahl((wert := talentprobe_wert(held, talente.schlösser, -6)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
         ausgabe zeile + zeile2
         wenn wert > 0
           kartenfeld_setze 5, 11, kartenarten.gang
@@ -117,10 +117,10 @@ dungeon 14
           position_neu
         blick_davor = blick
     sonst wenn hier = feld(0, 11, 7) und (hier != feld_davor oder blick != blick_davor) und blick = ost und gs_dng14_secretdoor2 != 2
-      wenn gs_dng14_secretdoor2 != 0 oder talentprobe(held, talente.sinnesschärfe, 4) > 0
+      wenn gs_dng14_secretdoor2 != 0 oder talentprobe_wert(held, talente.sinnesschärfe, 4) > 0
         gs_dng14_secretdoor2 = 1
         zeile = format(text(7), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, 6)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
+        zeile2 = format(wahl((wert := talentprobe_wert(held, talente.schlösser, 6)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
         ausgabe zeile + zeile2
         wenn wert > 0
           kartenfeld_setze 12, 7, kartenarten.gang
@@ -180,10 +180,10 @@ dungeon 14
       gs_dng14_ugdalf_done = 1
       gs_quest_ugdalf = 3
     sonst wenn hier = feld(1, 1, 9) und (hier != feld_davor oder blick != blick_davor) und blick = süd und gs_dng14_secretdoor3 != 2
-      wenn gs_dng14_secretdoor3 != 0 oder talentprobe(held, talente.sinnesschärfe, 4) > 0
+      wenn gs_dng14_secretdoor3 != 0 oder talentprobe_wert(held, talente.sinnesschärfe, 4) > 0
         gs_dng14_secretdoor3 = 1
         zeile = format(text(7), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, -6)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
+        zeile2 = format(wahl((wert := talentprobe_wert(held, talente.schlösser, -6)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
         ausgabe zeile + zeile2
         wenn wert > 0
           kartenfeld_setze 1, 10, kartenarten.gang
@@ -191,10 +191,10 @@ dungeon 14
           position_neu
         blick_davor = blick
     sonst wenn hier = feld(1, 7, 10) und (hier != feld_davor oder blick != blick_davor) und blick = west und gs_dng14_secretdoor4 != 2
-      wenn gs_dng14_secretdoor4 != 0 oder talentprobe(held, talente.sinnesschärfe, 8) > 0
+      wenn gs_dng14_secretdoor4 != 0 oder talentprobe_wert(held, talente.sinnesschärfe, 8) > 0
         gs_dng14_secretdoor4 = 1
         zeile = format(text(7), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, 7)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
+        zeile2 = format(wahl((wert := talentprobe_wert(held, talente.schlösser, 7)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
         ausgabe zeile + zeile2
         wenn wert > 0
           kartenfeld_setze 6, 10, kartenarten.gang
@@ -219,7 +219,7 @@ dungeon 14
           held = 0
           für held_nr von 0 bis 6
             held = held_nr
-            wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 0) <= 0
+            wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.klettern, 0) <= 0
               ausgabe format(text(26), name(held), fürwort(held.geschlecht, fälle.akkusativ))
               schaden held, zufall(6)
           y = y - 1
@@ -228,7 +228,7 @@ dungeon 14
           held = 0
           für held_nr von 0 bis 6
             held = held_nr
-            wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 4) <= 0
+            wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.klettern, 4) <= 0
               ausgabe format(text(27), name(held))
               schaden held, 2W6 + 4
           y = y - 1
@@ -243,7 +243,7 @@ dungeon 14
       held = 0
       für held_nr von 0 bis 6
         held = held_nr
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.totenangst, 0) <= 0
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.totenangst, 0) <= 0
           eigenschaft_ändern held, eigenschaften.mut, -2, stunden(6)
     sonst wenn hier = feld(2, 1, 2) und hier != feld_davor und nicht gs_dng14_spear_flag
       wenn janein(text(30))
@@ -264,10 +264,10 @@ dungeon 14
       schaden_gruppe 2W6
     sonst wenn hier = feld(2, 14, 3) und hier != feld_davor und blick = nord
       ausgabe text(37)
-    sonst wenn hier = feld(2, 14, 5) und (hier != feld_davor oder blick != blick_davor) und blick = nord und gs_dng14_secretdoor5 != 2 und (gs_dng14_secretdoor5 != 0 oder talentprobe(held, talente.sinnesschärfe, 6) > 0)
+    sonst wenn hier = feld(2, 14, 5) und (hier != feld_davor oder blick != blick_davor) und blick = nord und gs_dng14_secretdoor5 != 2 und (gs_dng14_secretdoor5 != 0 oder talentprobe_wert(held, talente.sinnesschärfe, 6) > 0)
       gs_dng14_secretdoor5 = 1
       zeile = format(text(7), name(held))
-      zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, 4)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
+      zeile2 = format(wahl((wert := talentprobe_wert(held, talente.schlösser, 4)) > 0, text(8), text(9)), fürwort(held.geschlecht, fälle.nominativ))
       ausgabe zeile + zeile2
       wenn wert > 0
         kartenfeld_setze 14, 4, kartenarten.gang
@@ -281,7 +281,7 @@ dungeon 14
         wenn besitzer(gegenstände.seil) != -1 oder besitzer(gegenstände.strickleiter) != -1
           wenn (held_nr := wähle_held(text(39))) != -1
             held = held_nr
-            wenn talentprobe(held, talente.schwimmen, 8) <= 0
+            wenn talentprobe_wert(held, talente.schwimmen, 8) <= 0
               ausgabe format(text(40), name(held), fürwort(held.geschlecht, fälle.nominativ))
               schaden held, zufall(6)
               x = wahl(hier = feld(3, 10, 10), 9, 13)

@@ -3,7 +3,7 @@
 variable g_tevent067_chest[10] = 113, 1, 92, 1, 169, 1, 13, 2, 255, 0
 
 bei reiseereignis 67
-  wenn talentprobe(erster_held(), talente.sinnesschärfe, 6) > 0 und nicht gs_tevent067_flag oder gs_tevent067_flag
+  wenn talentprobe_wert(erster_held(), talente.sinnesschärfe, 6) > 0 und nicht gs_tevent067_flag oder gs_tevent067_flag
     ausgabe text2(90)
     antwort = frage_pflicht(text2(91), text2(92), text2(93), text2(94))
     wenn antwort = 2
@@ -13,7 +13,7 @@ bei reiseereignis 67
     sonst wenn antwort = 3
       held = 0
       für i von (anzahl := 0) bis 6
-        wenn lebt_in_gruppe(held) und eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) > 0
+        wenn lebt_in_gruppe(held) und eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 0) > 0
           anzahl = anzahl + 1
         held = held + 1
       wenn nicht gs_tevent067_flag und anzahl >= 3
@@ -46,21 +46,21 @@ bei reiseereignis 68
   zurück
 
 bei reiseereignis 69
-  wenn talentprobe(erster_held(), talente.wildnisleben, 5) > 0 und nicht gs_tevent069_flag oder gs_tevent069_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 5) > 0 und nicht gs_tevent069_flag oder gs_tevent069_flag
     TRV_found_camp_place 0
     gs_tevent069_flag = 1
 
 bei reiseereignis 70
-  wenn talentprobe(erster_held(), talente.wildnisleben, 3) > 0 oder gs_tevent070_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 3) > 0 oder gs_tevent070_flag
     gs_tevent070_flag = 1
-    wenn talentprobe(erster_held(), talente.pflanzenkunde, 4) > 0 oder gs_tevent070_herb_flag
+    wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 4) > 0 oder gs_tevent070_herb_flag
       gs_tevent070_herb_flag = 1
       kräuter_besonders = gegenstände.jorugawurzel
       antwort = TRV_found_camp_place(2)
       kräuter_besonders = -1
     sonst
       antwort = TRV_found_camp_place(0)
-    wenn antwort und nicht gs_tevent070_trail_flag und talentprobe(erster_held(), talente.fährtensuchen, 0) > 0 oder gs_tevent070_trail_flag != 0
+    wenn antwort und nicht gs_tevent070_trail_flag und talentprobe_wert(erster_held(), talente.fährtensuchen, 0) > 0 oder gs_tevent070_trail_flag != 0
       gs_tevent070_trail_flag = 1
       wenn nicht TRV_follow_trail_question()
         antwort = frage_pflicht(text2(0), text2(1), text2(2))
@@ -69,9 +69,9 @@ bei reiseereignis 70
 
 bei reiseereignis 71
   have_raft = 0
-  wenn talentprobe((held := erster_held()), talente.sinnesschärfe, 8) > 0 und nicht gs_tevent071_flag
+  wenn talentprobe_wert((held := erster_held()), talente.sinnesschärfe, 8) > 0 und nicht gs_tevent071_flag
     gs_tevent071_flag = 1
-    wenn talentprobe(held, talente.fährtensuchen, 4) > 0
+    wenn talentprobe_wert(held, talente.fährtensuchen, 4) > 0
       zeile = format(text2(13), name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.dativ))
       antwort = frage_pflicht(zeile, text2(14), text2(15))
       wenn antwort = 2
@@ -112,7 +112,7 @@ bei reiseereignis 71
 funktion TRV_swimm(handicap, percent)
   für held von 0 bis 6
     wenn lebt_in_gruppe(held)
-      wenn talentprobe(held, talente.schwimmen, handicap) <= 0
+      wenn talentprobe_wert(held, talente.schwimmen, handicap) <= 0
         krankheit held, krankheiten.dumpfschädel, 20 - (held.eigenschaft[eigenschaften.körperkraft] + held.eigenschaft_zuschlag[eigenschaften.körperkraft])
         verlieren held, percent, spieltext(506)
         schaden held, zufall(5)
@@ -128,7 +128,7 @@ bei reiseereignis 146
 funktion tevent_unused_herb_swim()
   has_raft = 0
   held = erster_held()
-  wenn talentprobe(held, talente.sinnesschärfe, 8) > 0 und nicht gs_tevent_unused_herb_flag oder gs_tevent_unused_herb_flag
+  wenn talentprobe_wert(held, talente.sinnesschärfe, 8) > 0 und nicht gs_tevent_unused_herb_flag oder gs_tevent_unused_herb_flag
     gs_tevent_unused_herb_flag = 1
     zeile = format(text2(29), name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.dativ))
     antwort = frage_pflicht(zeile, text2(30), text2(31))
@@ -156,7 +156,7 @@ funktion tevent_unused_herb_swim()
           TRV_swimm -1, 0
 
 bei reiseereignis 72
-  wenn talentprobe(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent072_flag oder gs_tevent072_flag != 0
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent072_flag oder gs_tevent072_flag != 0
     TRV_found_camp_place 1
     gs_tevent072_flag = 1
 
@@ -177,7 +177,7 @@ bei reiseereignis 74
     wenn antwort = 1
       gs_tevent074_fight_result = TRV_fight_event(kämpfe.f074, 74)
     sonst wenn antwort = 2
-      wenn talentprobe(erster_held(), talente.kriegskunst, 2) <= 0
+      wenn talentprobe_wert(erster_held(), talente.kriegskunst, 2) <= 0
         kampf_vorrang = 1
         gs_tevent074_fight_result = TRV_fight_event(kämpfe.f074, 74)
       sonst
@@ -203,7 +203,7 @@ bei reiseereignis 74
         gs_tevent074_fight_result = TRV_fight_event(kämpfe.f074, 74)
       sonst
         antwort = helden_zahl()
-        wenn eigenschaftsprobe(erster_held(), eigenschaften.charisma, 14 - antwort) <= 0
+        wenn eigenschaftsprobe_wert(erster_held(), eigenschaften.charisma, 14 - antwort) <= 0
           kampf_vorrang = 1
           gs_tevent074_fight_result = TRV_fight_event(kämpfe.f074, 74)
 
@@ -226,7 +226,7 @@ bei reiseereignis 75
       sonst
         held = 0
         für i von (antwort := 0) bis 6
-          wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, 0) <= 0
+          wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.schleichen, 0) <= 0
             antwort = antwort + 1
           held = held + 1
         wenn antwort > 1
@@ -247,7 +247,7 @@ bei reiseereignis 75
 
 bei reiseereignis 76
   wenn nicht gs_tevent076_flag
-    wenn talentprobe(erster_held(), talente.sinnesschärfe, 5) > 0
+    wenn talentprobe_wert(erster_held(), talente.sinnesschärfe, 5) > 0
       gs_tevent076_flag = 1
       dialog_kurz gesichter.höhle, text2(63)
       antwort = dialog_pflicht(mit_gesicht, 0, text2(64), text2(65), text2(66))
@@ -267,7 +267,7 @@ bei reiseereignis 77
     wenn antwort = 1
       gs_tevent077_fight_result = TRV_fight_event(186, 77)
     sonst wenn antwort = 2
-      wenn talentprobe(erster_held(), talente.kriegskunst, 6) <= 0
+      wenn talentprobe_wert(erster_held(), talente.kriegskunst, 6) <= 0
         kampf_vorrang = 1
         gs_tevent077_fight_result = TRV_fight_event(kämpfe.f077, 77)
       sonst
@@ -293,7 +293,7 @@ bei reiseereignis 77
         gs_tevent077_fight_result = TRV_fight_event(kämpfe.f077, 77)
       sonst
         antwort = helden_zahl()
-        wenn eigenschaftsprobe(erster_held(), eigenschaften.charisma, 14 - antwort) <= 0
+        wenn eigenschaftsprobe_wert(erster_held(), eigenschaften.charisma, 14 - antwort) <= 0
           kampf_vorrang = 1
           gs_tevent077_fight_result = TRV_fight_event(kämpfe.f077, 77)
 

@@ -55,7 +55,7 @@ dungeon 1
     sonst wenn hier = feld(5, 14, 7) und hier != feld_davor
       wenn janein(text(11))
         wenn kletterzeug() != -1
-          wenn talentprobe(erster_held(), talente.klettern, 0) > 0
+          wenn talentprobe_wert(erster_held(), talente.klettern, 0) > 0
             kartenfeld_setze x, y, kartenarten.loch_in_decke, 0
             ebene_höher
             kartenfeld_setze x, y, kartenarten.grube, 0

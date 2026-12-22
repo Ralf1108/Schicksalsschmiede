@@ -6,7 +6,7 @@ funktion DNG09_pitfall()
   wenn nicht gs_dng09_pit_flag
     held = 0
     für i von (l3 := 0) bis 6
-      wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe(held, talente.gefahrensinn, 4) > 0
+      wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe_wert(held, talente.gefahrensinn, 4) > 0
         l3 = 1
       held = held + 1
     wenn l3 != 0
@@ -97,7 +97,7 @@ dungeon 6
     sonst wenn hier = feld(0, 9, 7) und hier != feld_davor
       wenn nicht und_bits(gs_dng06_pitdoor_flag, 3)
         für held von 0 bis 6
-          wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe(held, talente.gefahrensinn, 5) > 0
+          wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe_wert(held, talente.gefahrensinn, 5) > 0
             gs_dng06_pitdoor_flag = oder_bits(gs_dng06_pitdoor_flag, 2)
             abbruch
       l3 = 0
@@ -105,7 +105,7 @@ dungeon 6
         ausgabe text(8)
         wenn nicht und_bits(gs_dng06_pitdoor_flag, 5)
           für held von 0 bis 6
-            wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe(held, talente.gefahrensinn, 5) > 0
+            wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe_wert(held, talente.gefahrensinn, 5) > 0
               gs_dng06_pitdoor_flag = oder_bits(gs_dng06_pitdoor_flag, 4)
               abbruch
         wenn und_bits(gs_dng06_pitdoor_flag, 5) und janein(text(9))
@@ -120,7 +120,7 @@ dungeon 6
     sonst wenn hier = feld(0, 8, 7) und hier != feld_davor und gs_dng06_goldkey_flag != 2
       held = 0
       für i von (l3 := 0) bis 6
-        wenn lebt_in_gruppe(held) und talentprobe(held, talente.sinnesschärfe, 10) > 0
+        wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.sinnesschärfe, 10) > 0
           l3 = l3 + 1
         held = held + 1
       wenn gs_dng06_goldkey_flag oder l3 != 0
@@ -145,7 +145,7 @@ dungeon 6
         schaden held, 3W6
       sonst
         für held von 0 bis 6
-          wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe(held, talente.körperbeherrschung, held.rs) <= 0
+          wenn gehört_zur_gruppe(held, gruppe) und handlungsfähig(held) und talentprobe_wert(held, talente.körperbeherrschung, held.rs) <= 0
             ausgabe format(text(20), name(held), fürwort(held.geschlecht, fälle.nominativ), fürwort(held.geschlecht, fälle.dativ))
             schaden held, 3W6
     sonst wenn hier = feld(1, 1, 2) und hier != feld_davor
@@ -181,7 +181,7 @@ dungeon 6
     sonst wenn hier = feld(1, 5, 8) und hier != feld_davor und nicht gs_dng06_lever_flag
       held = erster_held()
       ausgabe format(text(25), name(held))
-      wenn talentprobe(held, talente.körperbeherrschung, 0) > 0 und talentprobe(held, talente.gefahrensinn, 0) > 0
+      wenn talentprobe_wert(held, talente.körperbeherrschung, 0) > 0 und talentprobe_wert(held, talente.gefahrensinn, 0) > 0
         ausgabe format(text(26), fürwort(held.geschlecht, fälle.nominativ))
       sonst
         ausgabe format(text(27), fürwort(held.geschlecht, fälle.akkusativ))
@@ -234,7 +234,7 @@ dungeon 6
     beute
       zeile = text(33)
       für held von 0 bis 6
-        wenn lebt_in_gruppe(held) und talentprobe(held, talente.lesen, 0) > 0
+        wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.lesen, 0) > 0
           zeile = zeile + text(34)
           abbruch
       ausgabe zeile

@@ -40,14 +40,14 @@ funktion hunt_karen()
     wenn besitzer(gegenstände.kurzbogen) != -1 oder besitzer(gegenstände.langbogen) != -1 oder besitzer(gegenstände.armbrust) != -1 oder besitzer(gegenstände.speer) != -1
       held = 0
       für i von (passed := 0) bis 6
-        wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, 2) > 0
+        wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.schleichen, 2) > 0
           passed = passed + 1
         held = held + 1
       wenn helden_zahl() <= passed
         ausgabe text2(5)
         held = 0
         für i von (passed := 0) bis 6
-          wenn lebt_in_gruppe(held) und talentprobe(held, talente.schusswaffen, 0) > 0
+          wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.schusswaffen, 0) > 0
             passed = passed + 1
           held = held + 1
         wenn (helden_zahl() + 1) / 2 <= passed
@@ -71,14 +71,14 @@ funktion hunt_wildboar()
     wenn besitzer(gegenstände.kurzbogen) != -1 oder besitzer(gegenstände.langbogen) != -1 oder besitzer(gegenstände.armbrust) != -1 oder besitzer(gegenstände.speer) != -1
       held = 0
       für i von (passed := 0) bis 6
-        wenn lebt_in_gruppe(held) und talentprobe(held, talente.schleichen, 0) > 0
+        wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.schleichen, 0) > 0
           passed = passed + 1
         held = held + 1
       wenn helden_zahl() <= passed
         ausgabe text2(15)
         held = 0
         für i von (passed := 0) bis 6
-          wenn lebt_in_gruppe(held) und talentprobe(held, talente.schusswaffen, 0) > 0
+          wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.schusswaffen, 0) > 0
             passed = passed + 1
           held = held + 1
         wenn (helden_zahl() + 1) / 2 <= passed
@@ -115,7 +115,7 @@ funktion hunt_viper()
   ausgabe text2(25)
   held_i = 0
   für i von (min_result := 0) bis 6
-    wenn lebt_in_gruppe(held_i) und (fix_result := eigenschaftsprobe(held_i, eigenschaften.gewandtheit, 0)) < min_result
+    wenn lebt_in_gruppe(held_i) und (fix_result := eigenschaftsprobe_wert(held_i, eigenschaften.gewandtheit, 0)) < min_result
       min_result = fix_result
       choosen_hero = i
     held_i = held_i + 1
@@ -152,7 +152,7 @@ funktion octopus_attack()
           octopus_attack_plog_w[nr] = 0
         octopus_attack_plog_w[0] = 21
         octopus_attack_plog_w[1] = plog_runde
-        wert = eigenschaftsprobe(held, eigenschaften.gewandtheit, 0)
+        wert = eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 0)
         wenn wert <= 0 und wert != -99
           ap held, 5
           octopus_attack_plog_w[3] = 1
@@ -165,7 +165,7 @@ funktion octopus_attack()
           octopus_attack_plog_w[4] = zufall(6)
           schaden held, octopus_attack_plog_w[4]
           ausgabe format(text2(31), name(held))
-          wenn (octopus_attack_plog_w[5] := talentprobe(held, talente.schwimmen, 0)) <= 0
+          wenn (octopus_attack_plog_w[5] := talentprobe_wert(held, talente.schwimmen, 0)) <= 0
             octopus_attack_plog_w[6] = zufall(6)
             schaden held, octopus_attack_plog_w[6]
             octopus_attack_plog_w[11] = 1
@@ -364,7 +364,7 @@ funktion TLK_way_to_ruin(zustand)
     zeit stunden(1)
   sonst wenn zustand = 6
     held = zufallsheld()
-    gesprächsschritt = wahl(talentprobe(held, talente.wildnisleben, 6) > 0, 8, 7)
+    gesprächsschritt = wahl(talentprobe_wert(held, talente.wildnisleben, 6) > 0, 8, 7)
   sonst wenn zustand = 8
     zeit stunden(1)
     TRV_ford_test 0, 30
@@ -378,7 +378,7 @@ funktion TLK_way_to_ruin(zustand)
     bis g_tlk_ruin_hero_counter = 7
     gesprächsschritt = wahl(g_tlk_ruin_hero_counter = 7, 13, 10)
   sonst wenn zustand = 10
-    gesprächsschritt = wahl(talentprobe(ruinen_held, talente.schwimmen, 5) > 0, 11, 12)
+    gesprächsschritt = wahl(talentprobe_wert(ruinen_held, talente.schwimmen, 5) > 0, 11, 12)
   sonst wenn zustand = 12
     schaden ruinen_held, zufall(4) + 1
     krankheit ruinen_held, krankheiten.dumpfschädel, 25 - (ruinen_held.eigenschaft[eigenschaften.körperkraft] + ruinen_held.eigenschaft_zuschlag[eigenschaften.körperkraft])
@@ -390,11 +390,11 @@ funktion TLK_way_to_ruin(zustand)
   sonst wenn zustand = 15 oder zustand = 16
     zeit minuten(20)
   sonst wenn zustand = 17
-    gesprächsschritt = wahl(talentprobe(held2, talente.orientierung, 5) > 0, 18, 19)
+    gesprächsschritt = wahl(talentprobe_wert(held2, talente.orientierung, 5) > 0, 18, 19)
   sonst wenn zustand = 19
     zeit minuten(20)
     ruinen_held = zufallsheld()
-    gesprächsschritt = wahl(eigenschaftsprobe(ruinen_held, eigenschaften.gewandtheit, 2) > 0, 20, 21)
+    gesprächsschritt = wahl(eigenschaftsprobe_wert(ruinen_held, eigenschaften.gewandtheit, 2) > 0, 20, 21)
   sonst wenn zustand = 20
     verlieren zufallsheld(), 5, spieltext(506)
   sonst wenn zustand = 21
@@ -412,7 +412,7 @@ funktion TLK_way_to_ruin(zustand)
   sonst wenn zustand = 28
     held = 0
     für i von (g_tlk_ruin_hero_counter := 0) bis 6
-      wenn lebt_in_gruppe(held) und talentprobe(held, talente.orientierung, 0) > 0
+      wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.orientierung, 0) > 0
         g_tlk_ruin_hero_counter = g_tlk_ruin_hero_counter + 1
       held = held + 1
     gesprächsschritt = wahl(helden_zahl() / 2 < g_tlk_ruin_hero_counter, 29, 30)
@@ -428,7 +428,7 @@ funktion TLK_way_to_ruin(zustand)
   sonst wenn zustand = 48
     held = 0
     für i von (g_tlk_ruin_hero_counter := 0) bis 6
-      wenn lebt_in_gruppe(held) und talentprobe(held, talente.orientierung, 0) > 0
+      wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.orientierung, 0) > 0
         g_tlk_ruin_hero_counter = g_tlk_ruin_hero_counter + 1
       held = held + 1
     gesprächsschritt = wahl(helden_zahl() / 2 < g_tlk_ruin_hero_counter, 49, 50)

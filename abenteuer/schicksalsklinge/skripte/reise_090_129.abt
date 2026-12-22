@@ -17,14 +17,14 @@ bei reiseereignis 16
         sonst
           dialog_kurz gesichter.ritter, text2(31)
           held = beste_körperkraft()
-          wenn eigenschaftsprobe(held, eigenschaften.körperkraft, 3) > 0
+          wenn eigenschaftsprobe_wert(held, eigenschaften.körperkraft, 3) > 0
             dialog_kurz gesichter.ritter, text2(32)
             dialog_kurz gesichter.ritter, text2(36)
             ap_jeder 5
           sonst
             dialog_kurz gesichter.ritter, text2(33)
             held = zufallsheld()
-            wenn eigenschaftsprobe(held, eigenschaften.gewandtheit, 0) > 0
+            wenn eigenschaftsprobe_wert(held, eigenschaften.gewandtheit, 0) > 0
               zeit minuten(15)
               ansage = format(text2(35), name(held), fürwort(held.geschlecht, fälle.nominativ))
               dialog_kurz gesichter.ritter, ansage
@@ -44,21 +44,21 @@ bei reiseereignis 90
   ausgabe text2(0)
   ausgabe text2(1)
   für held von 0 bis 6
-    wenn held.typ und held.gruppe = gruppe und nicht held.tot und talentprobe(held, talente.gefahrensinn, 0) <= 0
+    wenn held.typ und held.gruppe = gruppe und nicht held.tot und talentprobe_wert(held, talente.gefahrensinn, 0) <= 0
       schaden held, zufall(10)
       verlieren held, 10, spieltext(506)
       verlieren held, 10, spieltext(506)
   ausgabe text2(2)
 
 bei reiseereignis 91
-  wenn talentprobe(erster_held(), talente.pflanzenkunde, 5) > 0 und nicht gs_tevent091_flag oder gs_tevent091_flag
+  wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 5) > 0 und nicht gs_tevent091_flag oder gs_tevent091_flag
     kräuter_besonders = gegenstände.shurinknolle
     TRV_found_herb_place 0
     kräuter_besonders = -1
     gs_tevent091_flag = 1
 
 bei reiseereignis 93
-  wenn talentprobe(erster_held(), talente.wildnisleben, 4) > 0 und nicht gs_tevent093_flag oder gs_tevent093_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 4) > 0 und nicht gs_tevent093_flag oder gs_tevent093_flag
     TRV_found_camp_place 0
     gs_tevent093_flag = 1
 
@@ -78,7 +78,7 @@ bei reiseereignis 95
     für i von (counter_failed := (counter_heroes := 0)) bis 6
       wenn lebt_in_gruppe(held)
         counter_heroes = counter_heroes + 1
-        wenn eigenschaftsprobe(held, eigenschaften.höhenangst, -1) > 0
+        wenn eigenschaftsprobe_wert(held, eigenschaften.höhenangst, -1) > 0
           zeit minuten(30)
           ausgabe format(text2(8), name(held))
           counter_failed = counter_failed + 1
@@ -109,7 +109,7 @@ bei reiseereignis 95
           wenn nicht kann_zaubern(held)
             ausgabe spieltext(330)
           sonst
-            ret_spell_test = zauberprobe(held, zauber.bannbaladin, 0)
+            ret_spell_test = zauberprobe_wert(held, zauber.bannbaladin, 0)
             wenn ret_spell_test > 0
               astral_verlust held, zauberkosten(zauber.bannbaladin, 0)
               ausgabe text2(16)
@@ -130,14 +130,14 @@ bei reiseereignis 95
 bei reiseereignis 96
   antwort = frage_pflicht(text2(17), text2(18), text2(19))
   wenn antwort = 1
-    wenn talentprobe(erster_held(), talente.orientierung, 2) > 0
+    wenn talentprobe_wert(erster_held(), talente.orientierung, 2) > 0
       zeit stunden(3)
       ausgabe text2(20)
     sonst
       zeit stunden(4)
       ausgabe text2(22)
       antwort = -1
-  sonst wenn talentprobe(erster_held(), talente.orientierung, 4) > 0
+  sonst wenn talentprobe_wert(erster_held(), talente.orientierung, 4) > 0
     zeit stunden(4)
     ausgabe text2(21)
   sonst
@@ -145,7 +145,7 @@ bei reiseereignis 96
     ausgabe text2(23)
     antwort = -1
   wenn antwort = -1
-    wenn talentprobe(erster_held(), talente.orientierung, 3) > 0
+    wenn talentprobe_wert(erster_held(), talente.orientierung, 3) > 0
       zeit stunden(3)
       ausgabe text2(24)
     sonst
@@ -172,16 +172,16 @@ bei reiseereignis 127
     zeit minuten(30)
 
 bei reiseereignis 128
-  wenn talentprobe(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent128_flag oder gs_tevent128_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 2) > 0 und nicht gs_tevent128_flag oder gs_tevent128_flag
     gs_tevent128_flag = 1
-    wenn talentprobe(erster_held(), talente.pflanzenkunde, 4) > 0 und nicht gs_tevent128_herb_flag oder gs_tevent128_herb_flag
+    wenn talentprobe_wert(erster_held(), talente.pflanzenkunde, 4) > 0 und nicht gs_tevent128_herb_flag oder gs_tevent128_herb_flag
       gs_tevent128_herb_flag = 1
       TRV_found_replenish_place 1
     sonst
       TRV_found_replenish_place 0
 
 bei reiseereignis 129
-  wenn talentprobe(erster_held(), talente.sinnesschärfe, 4) > 0 und nicht gs_tevent129_flag
+  wenn talentprobe_wert(erster_held(), talente.sinnesschärfe, 4) > 0 und nicht gs_tevent129_flag
     gs_tevent129_flag = 1
     ausgabe text2(12)
     gesicht gesichter.höhle
@@ -255,7 +255,7 @@ bei reiseereignis 100
         gs_travel_detour = dungeons.ruine_des_schwarzmagiers
       sonst
         ausgabe text2(67)
-        wenn eigenschaftsprobe(erster_held(), eigenschaften.gewandtheit, 4) > 0
+        wenn eigenschaftsprobe_wert(erster_held(), eigenschaften.gewandtheit, 4) > 0
           ausgabe text2(68)
         sonst
           held = erster_held()

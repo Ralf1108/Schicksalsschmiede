@@ -32,7 +32,7 @@ Was hinter einem Namen steckt (Probe eines Talents, Wirkung eines Zaubers, Werte
 
 ## plätze
 
-`plätze.kopf` 0, `plätze.arme` 1, `plätze.körper` 2, `plätze.rechte_hand` 3, `plätze.linke_hand` 4, `plätze.beine` 5, `plätze.füße` 6, `plätze.rucksack_1` 7, `plätze.rucksack_2` 8, `plätze.rucksack_3` 9, `plätze.rucksack_4` 10, `plätze.rucksack_5` 11, `plätze.rucksack_6` 12, `plätze.rucksack_7` 13, `plätze.rucksack_8` 14, `plätze.rucksack_9` 15, `plätze.rucksack_10` 16, `plätze.rucksack_11` 17, `plätze.rucksack_12` 18, `plätze.rucksack_13` 19, `plätze.rucksack_14` 20, `plätze.rucksack_15` 21, `plätze.rucksack_16` 22, `plätze.auge` 23, `plätze.mund` 24
+`plätze.kopf` 0, `plätze.arme` 1, `plätze.körper` 2, `plätze.rechte_hand` 3, `plätze.linke_hand` 4, `plätze.beine` 5, `plätze.füße` 6, `plätze.rucksack_1` 7, `plätze.rucksack_2` 8, `plätze.rucksack_3` 9, `plätze.rucksack_4` 10, `plätze.rucksack_5` 11, `plätze.rucksack_6` 12, `plätze.rucksack_7` 13, `plätze.rucksack_8` 14, `plätze.rucksack_9` 15, `plätze.rucksack_10` 16, `plätze.rucksack_11` 17, `plätze.rucksack_12` 18, `plätze.rucksack_13` 19, `plätze.rucksack_14` 20, `plätze.rucksack_15` 21, `plätze.rucksack_16` 22
 
 ## götter
 

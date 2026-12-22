@@ -97,7 +97,7 @@ bei reiseereignis 78
       days = 0
       found_path = 0
       wiederhole
-        wenn talentprobe(erster_held(), talente.orientierung, 8) > 0
+        wenn talentprobe_wert(erster_held(), talente.orientierung, 8) > 0
           zeit stunden(5)
           schaden_gruppe 2
           dialog_kurz gesichter.ritter, wahl(antwort = 2, text2(82), text2(85))
@@ -125,12 +125,12 @@ bei reiseereignis 78
     schlafgüte = 0
 
 bei reiseereignis 79
-  wenn talentprobe(erster_held(), talente.wildnisleben, 4) > 0 und nicht gs_tevent079_flag oder gs_tevent079_flag != 0
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 4) > 0 und nicht gs_tevent079_flag oder gs_tevent079_flag != 0
     TRV_found_camp_place 0
     gs_tevent079_flag = 1
 
 bei reiseereignis 51
-  wenn talentprobe(erster_held(), talente.fährtensuchen, 4) > 0 und nicht gs_tevent051_flag
+  wenn talentprobe_wert(erster_held(), talente.fährtensuchen, 4) > 0 und nicht gs_tevent051_flag
     gs_tevent051_flag = 1
     wenn nicht TRV_follow_trail_question()
       ausgabe text2(65)
@@ -168,7 +168,7 @@ bei reiseereignis 52
   bis fertig
 
 bei reiseereignis 120
-  wenn talentprobe(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent120_flag oder gs_tevent120_flag
+  wenn talentprobe_wert(erster_held(), talente.wildnisleben, 3) > 0 und nicht gs_tevent120_flag oder gs_tevent120_flag
     gs_tevent120_flag = 1
     TRV_found_camp_place 1
 
@@ -187,7 +187,7 @@ bei reiseereignis 124
   sonst
     held = 0
     für i von (zähler := 0) bis 6
-      wenn lebt_in_gruppe(held) und (talent_ret := talentprobe(held, talente.klettern, -2)) <= 0
+      wenn lebt_in_gruppe(held) und (talent_ret := talentprobe_wert(held, talente.klettern, -2)) <= 0
         zähler = zähler + 1
         wenn talent_ret = -99 und have_climb_tools = 0
           ausgabe format(text2(56), name(held), fürwort(held.geschlecht, fälle.nominativ))

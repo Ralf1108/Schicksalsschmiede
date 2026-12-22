@@ -159,14 +159,14 @@ dungeon 8
     sonst wenn hier = feld(0, 10, 12) und hier != feld_davor
       ausgabe text(20)
       für held von 0 bis 6
-        wenn lebt_in_gruppe(held) und talentprobe(held, talente.klettern, 2) <= 0
+        wenn lebt_in_gruppe(held) und talentprobe_wert(held, talente.klettern, 2) <= 0
           ausgabe format(text(21), name(held), fürwort(held.geschlecht, fälle.nominativ))
           schaden held, 1W6 + 4
     sonst wenn hier = feld(0, 5, 8) und (hier != feld_davor oder blick != blick_davor) und blick = west und gs_dng08_secret_door_status != geheimtüren.open
-      wenn gs_dng08_secret_door_status oder talentprobe((held := erster_held()), talente.sinnesschärfe, 1) > 0
+      wenn gs_dng08_secret_door_status oder talentprobe_wert((held := erster_held()), talente.sinnesschärfe, 1) > 0
         gs_dng08_secret_door_status = geheimtüren.discovered
         zeile = format(text(29), name(held))
-        zeile2 = format(wahl((wert := talentprobe(held, talente.schlösser, 2)) > 0, text(30), text(31)), fürwort(held.geschlecht, fälle.nominativ))
+        zeile2 = format(wahl((wert := talentprobe_wert(held, talente.schlösser, 2)) > 0, text(30), text(31)), fürwort(held.geschlecht, fälle.nominativ))
         ausgabe zeile + zeile2
         wenn wert > 0
           karte[8 * 16 + 4] = 0
@@ -174,9 +174,9 @@ dungeon 8
           position_neu
         blick_davor = blick
     sonst wenn hier = feld(0, 5, 7) und hier != feld_davor
-      ausgabe format(text(22), wahl(talentprobe(held, talente.götter_kulte, 4) <= 0, text(23), text(24)))
+      ausgabe format(text(22), wahl(talentprobe_wert(held, talente.götter_kulte, 4) <= 0, text(23), text(24)))
     sonst wenn hier = feld(0, 5, 9) und hier != feld_davor
-      ausgabe format(text(22), wahl(talentprobe(held, talente.götter_kulte, 6) <= 0, text(23), text(25)))
+      ausgabe format(text(22), wahl(talentprobe_wert(held, talente.götter_kulte, 6) <= 0, text(23), text(25)))
     sonst wenn hier = feld(0, 0, 14) und hier != feld_davor
       dungeon_verlassen
       ort = gs_travel_destination_town_id
@@ -210,7 +210,7 @@ dungeon 8
   truhe 0,9,7
     öffnen
       wenn nicht gs_dng08_chest2_looted
-        wenn talentprobe(erster_held(), talente.sprachen, 2) > 0
+        wenn talentprobe_wert(erster_held(), talente.sprachen, 2) > 0
           eingabe text(27), 10
           wenn eingabe_text() = "TAIRACH"
             truhe_beute
@@ -226,7 +226,7 @@ dungeon 8
     schloss 5
     öffnen
       held = erster_held()
-      wenn besitzer(gegenstände.bronzeschlüssel) != -1 oder talentprobe(held, talente.schlösser, 5) > 0
+      wenn besitzer(gegenstände.bronzeschlüssel) != -1 oder talentprobe_wert(held, talente.schlösser, 5) > 0
         wenn nicht und_bits(gs_dng08_chest35_looted, 1)
           ausgabe text(28)
           gib_geld 8530
@@ -241,7 +241,7 @@ dungeon 8
     schloss 5
     öffnen
       held = erster_held()
-      wenn besitzer(gegenstände.bronzeschlüssel) != -1 oder talentprobe(held, talente.schlösser, 5) > 0
+      wenn besitzer(gegenstände.bronzeschlüssel) != -1 oder talentprobe_wert(held, talente.schlösser, 5) > 0
         truhe_beute
       sonst
         truhe_falle
@@ -252,7 +252,7 @@ dungeon 8
     schloss 5
     öffnen
       held = erster_held()
-      wenn besitzer(gegenstände.bronzeschlüssel) != -1 oder talentprobe(held, talente.schlösser, 5) > 0
+      wenn besitzer(gegenstände.bronzeschlüssel) != -1 oder talentprobe_wert(held, talente.schlösser, 5) > 0
         truhe_beute
       sonst
         truhe_falle
