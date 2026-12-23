@@ -11,6 +11,7 @@ Ein Abenteuer kann eigene Dinge und Figuren mitbringen. Das Prinzip ist immer gl
 | ein neues Ding zum Finden, Tragen, Benutzen | [Eigene Gegenstände](#eigene-gegenstände) |
 | jemanden, der mitreist und mitkämpft | [Eigene Begleiter](#eigene-begleiter) |
 | einen neuen Gegner | [Eigene Monster](#eigene-monster) |
+| Helden aus der Schicksalsklinge mitbringen und zurückholen | [Helden mitbringen](#helden-mitbringen) |
 | einen Gegenstand ins nächste Abenteuer mitnehmen | [Gegenstände über Abenteuer hinweg](#gegenstände-über-abenteuer-hinweg) |
 
 Alle Vorbilder stehen in [namen.md](namen.md).
@@ -101,9 +102,34 @@ Im Kampf steht es wie die Monster des Spiels, mit `monster.` davor wie im Skript
 - **Abenteuerpunkte:** Das Spiel merkt sich, welche Arten die Gruppe schon besiegt hat, und gibt beim zweiten Mal nur ein Zehntel. Ein eigenes Monster zählt dabei als sein Vorbild.
 - **Nicht möglich:** eigene Figuren und eigene Zauber. Sie kommen vom Vorbild.
 
+## Helden mitbringen
+
+Ohne Wahl beginnt ein Abenteuer mit den Helden des Originals auf Stufe 1. Beim Start bietet das Spiel auch **HELDEN ÜBERNEHMEN** an, wenn es eine Gruppe findet:
+
+- **aus einem anderen Abenteuer**, das mit `abenteuer_ende` zu Ende ging
+- **aus einem Spielstand der Schicksalsklinge**, auch des Originals. Gesucht wird im Ordner für Spielstände und im Spielordner
+
+Mit kommen Werte, Stufe, Erfahrung, Talente, Zauber, Geld und alles, was die Helden tragen. Ort, Zeit, Fortschritt und Begleiter bleiben zurück, Zauber und Tränke, die gerade wirken, enden. Hat sich die Gruppe getrennt, kommen alle mit. Der Spielstand wird nur gelesen.
+
+**Für welche Helden?** Das sagt eine Zeile in `start.abt`:
+
+```
+stufe 3
+```
+
+Ohne sie gilt Stufe 1. Sind Helden schwächer, nennt das Spiel sie beim Start und bietet **TROTZDEM SPIELEN** und **ZURÜCK** an. Gesperrt wird niemand.
+
+**Zurück in die Schicksalsklinge:** Ist das Abenteuer zu Ende, in der Schicksalsklinge beim Laden **HELDEN ZURÜCKHOLEN** wählen, dann das Abenteuer, dann den Spielstand. Ort, Zeit und Fortschritt sind wie vorher, die Helden haben ihre neue Erfahrung, Steigerungen, Gegenstände und ihr Geld.
+
+- Gefunden werden sie an Name, Typ und Geschlecht. Wer nicht in der Gruppe des Spielstands ist, bleibt weg.
+- Eigene Gegenstände eines Abenteuers werden zu ihrem Vorbild, das Feuerauge also zu einem Kristall.
+- Wer im Abenteuer gestorben ist, kommt tot zurück.
+- Der alte Spielstand ändert sich erst, wenn du neu speicherst.
+- Das geht nur mit unserem Spiel, nicht mit dem Original unter DOSBox, und nur, wenn beide Male derselbe Ordner für Spielstände gilt. Im Browser ist das immer so.
+
 ## Gegenstände über Abenteuer hinweg
 
-Endet ein Abenteuer mit `abenteuer_ende`, legt das Spiel die Gruppe ab. Ein anderes Abenteuer kann sie beim Start mit **HELDEN ÜBERNEHMEN** aufnehmen, mit allem, was sie trägt. Die Wahl erscheint nur, wenn es abgelegte Gruppen gibt. Begleiter bleiben im alten Abenteuer.
+Endet ein Abenteuer mit `abenteuer_ende`, legt das Spiel die Gruppe ab. Ein anderes Abenteuer kann sie beim Start mit **HELDEN ÜBERNEHMEN** aufnehmen, mit allem, was sie trägt, siehe [Helden mitbringen](#helden-mitbringen). Begleiter bleiben im alten Abenteuer.
 
 Zu jedem eigenen Gegenstand reist ein **Steckbrief** mit: voller Name, Vorbild, Gewicht, Preis, Name im Spiel und das Bild als die PNG-Datei selbst, nicht umgewandelt. So zeigt das neue Abenteuer ihn richtig, auch ohne das alte. Was **Benutzen** bewirkt, reist nicht mit, denn das hängt an Merkern des alten Abenteuers. Ohne Weiteres ist ein fremder Gegenstand darum ein gewöhnlicher nach seinem Vorbild.
 

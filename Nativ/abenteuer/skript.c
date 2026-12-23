@@ -199,6 +199,7 @@ static jmp_buf fehlersprung;
 struct herkunft { int platz, angabe, alias; }; static struct herkunft herkunft;
 static struct platzstelle { int art, funktion, angabe, alias; struct skript_quelle q; } *platzstellen; static int platzstelle_n;	/* art 0 = Funktion bekommt einen Platz, 1 = Wert dient als Gegenstand */
 static struct { char name[64]; int gelesen, zeile; struct herkunft her; } lokale[MAX_LOKAL]; static int lokal_n, lokal_max;
+static int stufe, stufe_da;	/* fuer Helden ab dieser Stufe, ohne Zeile stufe 1 */
 static int version, version_da;	/* des Abenteuers, ohne Zeile version 1 */
 static int fehler_datei, fehler_zeile, datei_erste;	/* Stelle des letzten Fehlers, Datei ab 0 */
 static int schleife_ende, schleife_anfang;	/* Ketten noch offener Spruenge, -1 = keine Schleife */
@@ -1376,7 +1377,7 @@ static void kopfzeilen(int n, char **namen, char **inhalte)
 	static const char wie[] = "Schreib dsa_script 0.9"; int i, f = 0, hier;
 	fassung = 0; intern_frei = 0;
 	for (i = 0; i < n; i++) {
-		static const char *const nur[] = { "nutzt", "abenteuer", "version", "ergänzt", "ergaenzt", "lade", "kürzel", "kuerzel" }; int j;
+		static const char *const nur[] = { "nutzt", "abenteuer", "version", "stufe", "ergänzt", "ergaenzt", "lade", "kürzel", "kuerzel" }; int j;
 		const char *p = inhalte[i]; dateien[datei_n] = namen[i]; datei_n++;	/* nur fuer die Meldung */
 		if (!strncmp(p, "\xef\xbb\xbf", 3)) p += 3;
 		for (zeile = 1, hier = 0; ; zeile++) {
@@ -1753,6 +1754,8 @@ static void vereinbarungen(void)
 		} else if (nimm("abenteuer")) {
 			if (tok != T_TEXT) fehler("abenteuer: hier fehlt der Titel in Anführungszeichen, ohne namen.: Startseite und Werkzeuge lesen ihn aus start.abt");
 			if (titel) fehler("abenteuer gibt es schon"); { const int t = fester_text(tok_text); titel = texte[t - SKRIPT_TEXT]; } lies(); zeilenende();
+		} else if (nimm("stufe")) {
+			int32_t v; nur_eigenstaendig("stufe"); if (stufe_da++) fehler("stufe steht schon im Abenteuer"); einzahl("stufe", &v); if (v < 1 || v > 20) fehler("stufe: 1 bis 20"); stufe = v; zeilenende(); continue;
 		} else if (nimm("version")) {
 			int32_t v; nur_eigenstaendig("version"); if (version_da++) fehler("version steht schon im Abenteuer"); einzahl("version", &v); if (v < 1 || v > 9999) fehler("version: 1 bis 9999"); version = v; zeilenende(); continue;
 		} else if (nimm("funktion")) {
@@ -1773,7 +1776,7 @@ static void ereignisse(void)
 		if ((ist("wegweiser") || ist("hafen")) && titel && !intern_frei) fehler("%s gehört zum Inneren des Spiels. Eigene Wege entstehen mit ort und weg", tok_text);
 		if (ist("dsa_script") || ist("nutzt")) zeile_weg();
 		else if (nimm("gegenstand") || nimm("kennt") || nimm("monster") || (ist("begleiter") && (nur_eigenstaendig("begleiter"), nimm("begleiter")))) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); if (tok == T_EIN) { int t = 0; do { if (tok == T_EIN) t++; if (tok == T_AUS) t--; lies(); } while (t && tok != T_ENDE); } }
-		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("lade") || ist("ergaenzt") || ist("abenteuer") || ist("version") || ist("kuerzel") || ist("karte") || ist("merker") || ist("zahl") || ist("nenne") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
+		else if (ist("beginn") || ist("wegweiser") || ist("hafen") || ist("lade") || ist("ergaenzt") || ist("abenteuer") || ist("version") || ist("stufe") || ist("kuerzel") || ist("karte") || ist("merker") || ist("zahl") || ist("nenne") || ist("variable") || ist("inhalt")) { while (tok != T_ZEILE && tok != T_ENDE) lies(); zeilenende(); }
 		else if (nimm("umstellung")) {
 			int32_t v; nur_eigenstaendig("umstellung"); einzahl("umstellung", &v); if (v < 2) fehler("umstellung: ab 2, denn die erste Version des Abenteuers ist 1");
 			if (v > version) fehler("umstellung %d: das Abenteuer hat erst version %d", (int)v, version);
@@ -1802,7 +1805,7 @@ static void ereignisse(void)
 		else if (tok == T_NAME && (suche_befehl(tok_text) >= 0 || ist("wenn") || ist("sonst") || ist("solange") || ist("fuer") || ist("wiederhole") || ist("zurueck")))
 			fehler("%s steht nicht in einem Block. Anweisungen stehen eingerückt unter dem, was sie auslöst, zum Beispiel unter bei neues_spiel, stelle oder funktion", tok_text);
 		else if (tok == T_NAME && (ist("stelle") || ist("gebaeude") || ist("truhe") || ist("eingang") || ist("ausgang") || ist("plan") || ist("schritt") || ist("kampftext"))) fehler("%s steht eingerückt im Block eines Orts, Wegs oder Dungeons", tok_text);
-		else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, version, umstellung, kürzel, karte, ergänzt, lade, beginn, ort, kreuzung, weg, merker, zahl, nenne, variable, inhalt, gegenstand, kennt, begleiter, monster, funktion, dungeon und bei");
+		else fehler("außerhalb von Blöcken gibt es nur dsa_script, nutzt, abenteuer, version, stufe, umstellung, kürzel, karte, ergänzt, lade, beginn, ort, kreuzung, weg, merker, zahl, nenne, variable, inhalt, gegenstand, kennt, begleiter, monster, funktion, dungeon und bei");
 	}
 }
 
@@ -1860,6 +1863,7 @@ void skript_lesen(const char *t)
 	}
 }
 int skript_version(void) { return version; }
+int skript_stufe(void) { return stufe; }
 /* Fuer das Pruefwerkzeug: was ein Spielstand dieses Abenteuers enthaelt, eine Zeile je Name. Vergleicht abenteuer/pruefen.mjs mit versionen.json */
 void skript_nutzung(void)
 {
@@ -1938,7 +1942,7 @@ static int lade_alle(int n, char **namen, char **inhalte)
 	if (datei_n + n > 256) { strcpy(meldung, "zu viele Skriptdateien"); return 0; }
 	streu_suche("", 0, 1); meldung[0] = 0; d0 = datei_erste = datei_n; funktion_alt = f0; alias_alt = a0; ruf_n = platzstelle_n = 0; eintrag_alt = e0; truhe_alt = t0; weg_alt = weg_n;
 	if (setjmp(fehlersprung)) { fassung = fassung0; intern_frei = intern0; datei_n = d0; code_n = c0; eintrag_n = e0; funktion_n = f0; alias_n = a0; konstante_n = k0; truhe_n = t0; eigen_n = v0; dungeon_n = g0; weg_n = weg_alt; titel = titel0; ereignisse_ordnen(); return 0; }
-	nackt.ende = 0; dungeon_hier = im_vergleich = 0; version = 1; version_da = 0; kuerzel_gesetzt = 0; kuerzel[0] = 0; ort_n = landweg_n = stelle_n = gebaeude_n = eigener_dungeon_n = gegenstand_n = begleiter_n = monster_n = 0; herkunft_nr = -1; memset(eigene_dungeons, 0, sizeof(eigene_dungeons));
+	nackt.ende = 0; dungeon_hier = im_vergleich = 0; version = stufe = 1; version_da = stufe_da = 0; kuerzel_gesetzt = 0; kuerzel[0] = 0; ort_n = landweg_n = stelle_n = gebaeude_n = eigener_dungeon_n = gegenstand_n = begleiter_n = monster_n = 0; herkunft_nr = -1; memset(eigene_dungeons, 0, sizeof(eigene_dungeons));
 	kopfzeilen(n, namen, inhalte);
 	if (quellordner) { daten_kampfnamen(NULL, NULL); kampfnamen_lesen("kaempfe"); }
 	for (i = 0; i < n; i++) { dateien[datei_n++] = kopie(namen[i], (int)strlen(namen[i])); datei_beginnen(inhalte[i]); weltnamen(); }
@@ -2375,7 +2379,7 @@ const struct abenteuer_zustand *skript_zustand(void)
 		ZUSTAND(begleiter), ZUSTAND(begleiter_n), ZUSTAND(monster), ZUSTAND(monster_n), ZUSTAND(landwege), ZUSTAND(landweg_n),
 		ZUSTAND(stellen), ZUSTAND(stelle_n), ZUSTAND(gebaeude), ZUSTAND(gebaeude_n), ZUSTAND(eigene_dungeons), ZUSTAND(eigener_dungeon_n),
 		ZUSTAND(rufe), ZUSTAND(ruf_n), ZUSTAND(platzstellen), ZUSTAND(platzstelle_n), ZUSTAND(funktion_alt), ZUSTAND(alias_alt), ZUSTAND(eintrag_alt), ZUSTAND(truhe_alt), ZUSTAND(weg_alt),
-		ZUSTAND(fassung), ZUSTAND(intern_frei), ZUSTAND(version), ZUSTAND(version_da), ZUSTAND(nutzungen), ZUSTAND(nutzung_n), ZUSTAND(im_platz), ZUSTAND(im_befehl), ZUSTAND(mehr_n),
+		ZUSTAND(fassung), ZUSTAND(intern_frei), ZUSTAND(version), ZUSTAND(version_da), ZUSTAND(stufe), ZUSTAND(stufe_da), ZUSTAND(nutzungen), ZUSTAND(nutzung_n), ZUSTAND(im_platz), ZUSTAND(im_befehl), ZUSTAND(mehr_n),
 		ZUSTAND(ereignis_streu), ZUSTAND(ereignis_max), ZUSTAND(ereignis_zahl), ZUSTAND(herkunft_nr),
 		ZUSTAND(textnamen), ZUSTAND(textname_n), ZUSTAND(textordner), ZUSTAND(textordner_n),	/* sprache nicht: die gewaehlte gilt auch nach dem Neuladen */
 		ZUSTAND_ENDE

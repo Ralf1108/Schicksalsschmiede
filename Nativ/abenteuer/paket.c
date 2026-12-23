@@ -43,7 +43,8 @@ int dsa_platform_sync_savegames(void);	/* Browser: Spielstaende dauerhaft ablege
 uint8_t *g_dungeon_bilder;		/* Wandbilder des Dungeons */
 static char ordner[4096];		/* "" = kein Ordner */
 static char wahl[4096];
-static char uebergabe_pfad[4200];	/* SPIELSTAND/UEBERGABE, ganzer Pfad. Gesetzt in abenteuer_ordner() */
+static char uebergabe_pfad[4200];	/* SPIELSTAND/UEBERGABE, ganzer Pfad. Gesetzt in abenteuer_ordner(), in der Schicksalsklinge in abenteuer_rueckkehrer() */
+static char klinge_pfad[2][4096];	/* wo Spielstaende der Schicksalsklinge liegen koennen: neben SPIELSTAND und im Spielordner */
 
 void abenteuer_waehlen(const char *pfad)	/* gleich ganz machen: das Spiel wechselt danach den Ordner */
 {
@@ -123,6 +124,8 @@ void abenteuer_ordner(const char *pfad)
 	if (!abenteuer_eigenstaendig()) return;
 	for (name = ordner + strlen(ordner); name > ordner && name[-1] != '/' && name[-1] != '\\'; name--) { }
 	if (GANZER_PFAD(access("SCHICK.DAT", 0) ? dsa_platform_get_game_dir() : ".", spiel, sizeof(spiel))) dsa_platform_set_game_dir(spiel);	/* gilt auch nach dem Wechsel */
+	if (!GANZER_PFAD(".", klinge_pfad[0], sizeof(klinge_pfad[0]))) klinge_pfad[0][0] = 0;
+	if (!GANZER_PFAD(dsa_platform_get_game_dir(), klinge_pfad[1], sizeof(klinge_pfad[1])) || !strcmp(klinge_pfad[0], klinge_pfad[1])) klinge_pfad[1][0] = 0;
 	snprintf(stand, sizeof(stand), "SPIELSTAND/%s", name);
 	ORDNER_NEU("SPIELSTAND"); ORDNER_NEU(stand);
 	{ char s[4096]; if (GANZER_PFAD("SPIELSTAND", s, sizeof(s))) snprintf(uebergabe_pfad, sizeof(uebergabe_pfad), "%s/UEBERGABE", s); }
@@ -179,10 +182,20 @@ static void held_umstellen(struct struct_hero *h)
 	}
 }
 
+/* Zauber und Traenke, die einen Wert eine Zeit lang aendern, stehen als Zeitgeber im Spielstand (gs_modification_timers) und zeigen mit timer_id auf den Helden.
+ * Verlaesst er ihn, muss die Aenderung zurueck, sonst bliebe sie fuer immer. Wie remove_mod_timers in seg061.c, nur an einer Kopie des Helden */
+static void held_loesen(struct struct_hero *h, const struct struct_modification_timer *t)
+{
+	int i;
+	if (h->timer_id) for (i = 0; i < 100; i++) if (t[i].time_left && t[i].target == h->timer_id && t[i].offset < sizeof(*h)) ((uint8_t *)h)[t[i].offset] = (uint8_t)(((uint8_t *)h)[t[i].offset] - t[i].modifier);
+	h->timer_id = 0; h->target_object_id = 0; h->jail = 0; h->escape_position = 0; h->recipe_id = h->recipe_timer = h->alchemy_inn_typeindex = 0;	/* gehoert zum Ort und zum Kampf, nicht zum Helden */
+}
+
 /* Uebergabe: am Ende eines Abenteuers die Gruppe nach SPIELSTAND/UEBERGABE/<kuerzel>.GRP, ein anderes kann sie beim Start uebernehmen.
  *   DSA-GRUPPE 1 / Titel / Steckbriefe / *helden <n> / n Helden wie im Spielstand. Begleiter (Platz 7) bleiben im Abenteuer */
 #define UEBERGABE uebergabe_pfad
 static char *gruppe; static long gruppe_laenge; static int gruppe_n, gruppe_naechster, uebernommen, zuletzt_uebernommen;
+static int rueckkehr;	/* Schicksalsklinge: 1 = gruppe kehrt nach dem Laden zurueck, abenteuer_rueckkehr() */
 int abenteuer_uebernommen(void) { return zuletzt_uebernommen; }
 void abenteuer_uebergeben(void)
 {
@@ -200,7 +213,7 @@ void abenteuer_uebergeben(void)
 	}
 	free(z);
 	fprintf(f, "*helden %d\n", n);
-	for (i = 0; i < 6; i++) { const struct struct_hero *h = get_hero(i); if (h->typus && h->slot_pos >= 1 && h->slot_pos <= 6) fwrite(h, sizeof(*h), 1, f); }
+	for (i = 0; i < 6; i++) { const struct struct_hero *h = get_hero(i); if (h->typus && h->slot_pos >= 1 && h->slot_pos <= 6) { struct struct_hero k = *h; held_loesen(&k, gs_modification_timers); fwrite(&k, sizeof(k), 1, f); } }
 	fclose(f);
 #if defined(__EMSCRIPTEN__)
 	dsa_platform_sync_savegames();
@@ -218,11 +231,88 @@ static int gruppe_laden(const char *p)	/* 1 = gelesen, die Helden kommen beim La
 		|| (h = strchr(h + 1, '\n')) == NULL || gruppe + gruppe_laenge - (h + 1) < (long)sizeof(struct struct_hero) * gruppe_n) { free(gruppe); gruppe = NULL; gruppe_n = 0; GUI_output("DIESE GRUPPE L\x8eSST SICH NICHT LESEN."); return 0; }
 	gruppe_naechster = 0; return 1;
 }
+/* ---------- Helden aus einem Spielstand der Schicksalsklinge ----------
+ * Er wird nur gelesen. Aufbau (save_game_state in seg026.c, wie im Original): 16 Bytes Fassung, 4 Stelle der Helden, 5952 Zustand, 286 Laengen, diese Dateien, dann alle Helden.
+ * In der Gruppe ist, wer einen Platz von 1 bis 6 hat, auch wenn sie sich gerade getrennt hat. */
+static int stand_helden(const char *pfad, struct struct_hero *ziel)	/* Anzahl, 0 = keiner oder kein Spielstand der Schicksalsklinge. ziel: Platz fuer 6 */
+{
+	enum { ZUSTAND = 16 + 4, DATEIEN = ZUSTAND + 5952, INHALT = DATEIEN + 286 * 4, ZEITGEBER = 0x2e2c - 0x2d34 };
+	FILE *f = fopen(pfad, "rb"); uint8_t *d; long l, p; int i, n = 0, da[6] = { 0 }; uint32_t x; struct struct_hero h, platz[6]; struct struct_modification_timer t[100];
+	if (!f) return 0;
+	fseek(f, 0, SEEK_END); l = ftell(f); rewind(f);
+	if (l < INHALT || l > 16000000 || !(d = malloc((size_t)l))) { fclose(f); return 0; }
+	if (fread(d, 1, (size_t)l, f) != (size_t)l) l = 0;
+	fclose(f);
+	for (p = INHALT, i = 0; l && i < 286; i++) {
+		memcpy(&x, d + DATEIEN + 4 * i, 4); if (x > (uint32_t)(l - p)) { l = 0; break; }
+		if (i == ARCHIVE_FILE_PHEX2_LTX && x > 12 && !memcmp(d + p, "*spielstand ", 12)) l = 0;	/* eines eigenen Abenteuers */
+		else p += (long)x;
+	}
+	if (l) memcpy(t, d + ZUSTAND + ZEITGEBER, sizeof(t));
+	for (; l && l - p >= (long)sizeof(h); p += (long)sizeof(h)) {
+		memcpy(&h, d + p, sizeof(h)); h.name[15] = h.alias[15] = 0;
+		if (h.typus < 1 || h.typus > HERO_TYPE_WALDELF || h.slot_pos < 1 || h.slot_pos > 6 || da[h.slot_pos - 1]) continue;
+		held_loesen(&h, t); platz[h.slot_pos - 1] = h; da[h.slot_pos - 1] = 1;
+	}
+	free(d);
+	for (i = 0; i < 6; i++) if (da[i]) ziel[n++] = platz[i];
+	return n;
+}
+static int gleich_ohne_gross(const char *a, const char *b) { for (; *a && *b; a++, b++) if ((*a >= 'a' && *a <= 'z' ? *a - 32 : *a) != (*b >= 'a' && *b <= 'z' ? *b - 32 : *b)) return 0; return *a == *b; }
+static int gleiche_datei(const char *a, const char *b)
+{
+	FILE *const f = fopen(a, "rb"), *const g = fopen(b, "rb"); int x = 0, y = 1;
+	if (f && g) do { x = getc(f); y = getc(g); } while (x == y && x != EOF);
+	if (f) fclose(f);
+	if (g) fclose(g);
+	return x == y;
+}
+/* Die fuenf Plaetze aus GAMES.NAM in beiden Ordnern, soweit es sie gibt. START ist nur dabei, wenn er nicht mehr der mitgelieferte ist (20534 Bytes, ohne jede geaenderte Datei) */
+static int staende(char namen[20][40], char pfade[20][4400], int n, int voll)
+{
+	const int anfang = n; int o, i, k; char p[4400], g[45], datei[16]; FILE *f; DIR *d; struct dirent *e; struct struct_hero h[6];
+	for (o = 0; o < 2; o++) {
+		if (!klinge_pfad[o][0]) continue;
+		snprintf(p, sizeof(p), "%s/GAMES.NAM", klinge_pfad[o]); if (!(f = fopen(p, "rb"))) continue;
+		memset(g, 0, sizeof(g)); i = (int)fread(g, 1, sizeof(g), f); fclose(f); if (i < 45) continue;
+		for (i = 0; i < 5 && n < voll; i++) {
+			g[9 * i + 8] = 0; if (!g[9 * i]) continue;
+			prepare_sg_name(datei, g + 9 * i); strcat(datei, ".GAM"); if (!(d = opendir(klinge_pfad[o]))) break;
+			while ((e = readdir(d))) if (gleich_ohne_gross(e->d_name, datei)) {
+				struct stat s; snprintf(pfade[n], 4400, "%s/%s", klinge_pfad[o], e->d_name);
+				if ((strcmp(datei, "START___.GAM") || (!stat(pfade[n], &s) && s.st_size != 20534)) && stand_helden(pfade[n], h)) {
+					for (k = anfang; k < n && !gleiche_datei(pfade[k], pfade[n]); k++) ;	/* das Spiel kopiert Spielstaende aus einem Spielordner, in den es nicht schreiben darf */
+					if (k == n) { snprintf(namen[n], 40, "SPIELSTAND %s", g + 9 * i); n++; }
+				}
+				break;
+			}
+			closedir(d);
+		}
+	}
+	return n;
+}
+static void gruppe_aus(const struct struct_hero *h, int n)	/* wie gruppe_laden(), die Helden stehen schon da */
+{
+	const int kopf = 40; free(gruppe); if (!(gruppe = calloc(1, (size_t)kopf + sizeof(*h) * (size_t)n + 1))) abort();
+	sprintf(gruppe, "DSA-GRUPPE 1\n-\n*helden %d\n", n); gruppe_laenge = (long)strlen(gruppe); memcpy(gruppe + gruppe_laenge, h, sizeof(*h) * (size_t)n); gruppe_laenge += (long)sizeof(*h) * n;
+	gruppe_n = n; gruppe_naechster = 0;
+}
+static const struct struct_hero *gruppe_helden(void) { return (const struct struct_hero *)(strchr(strstr(gruppe, "\n*helden ") + 1, '\n') + 1); }
+
+/* Zeile stufe: sind alle stark genug? 1 = weiter. Gesperrt wird nie, denn mit den Helden des Originals (Stufe 1) kaeme sonst niemand hinein */
+static int stark_genug(const struct struct_hero *h, int n)
+{
+	char z[400]; size_t l; int i, k = 0;
+	l = (size_t)snprintf(z, sizeof(z), "DIESES ABENTEUER IST F\x9aR HELDEN AB STUFE %d. ZU SCHWACH:", skript_stufe());
+	for (i = 0; i < n; i++) if (h[i].level < skript_stufe()) l += (size_t)snprintf(z + l, sizeof(z) - l, "%s %s (STUFE %d)", k++ ? "," : "", h[i].alias, h[i].level);
+	return !k || GUI_radio(z, 2, "TROTZDEM SPIELEN", "ZUR\x9a" "CK") == 1;
+}
+
 /* Helden beim Laden eines Spielstands, von START.GAM oder aus der Uebergabe */
 int abenteuer_held_lesen(int datei, struct struct_hero *held)
 {
 	int n;
-	if (gruppe) {
+	if (gruppe && !rueckkehr) {
 		const char *h = strchr(strstr(gruppe, "\n*helden ") + 1, '\n') + 1;
 		if (!gruppe_naechster) { int i; for (i = 0; i < SKRIPT_EIGENE_GEGENSTAENDE; i++) umbau[i] = 0; steckbriefe_lesen(gruppe); }
 		if (gruppe_naechster >= gruppe_n) { free(gruppe); gruppe = NULL; return 0; }
@@ -250,17 +340,74 @@ static int gruppen(char namen[20][40], char pfade[20][4400])
 }
 int abenteuer_neu_beginnen(void)
 {
-	static char namen[20][40], pfade[20][4400]; char *z[20]; int n, i, w;
+	static char namen[20][40], pfade[20][4400]; char *z[20]; int n, i, w, g; struct struct_hero h[6]; const int breite = g_textbox_width;
 	if (!abenteuer_eigenstaendig()) return 0;
 	free(gruppe); gruppe = NULL; uebernommen = zuletzt_uebernommen = 0;
 	for (;;) {
-		n = gruppen(namen, pfade);
+		g = gruppen(namen, pfade); n = staende(namen, pfade, g, 20);	/* erst die Gruppen am Ende eines Abenteuers, dann die Spielstaende der Schicksalsklinge */
 		w = GUI_radio((char *)skript_titel(), (signed char)(n ? 3 : 2), "NEU BEGINNEN", "SPIELSTAND LADEN", "HELDEN \x9a" "BERNEHMEN");
-		if (w != 3) return w == 1;
+		if (w == 1) { char p[1024]; if (stark_genug(h, stand_helden(dsa_platform_resolve_path("START___.GAM", p, sizeof(p)), h))) return 1; continue; }
+		if (w != 3) return 0;
 		for (i = 0; i < 20; i++) z[i] = i < n ? namen[i] : NULL;
+		g_textbox_width = 5;
 		w = GUI_radio("WELCHE GRUPPE KOMMT MIT? SIE BRINGT IHRE AUSR\x9aSTUNG MIT.", (signed char)n, z[0], z[1], z[2], z[3], z[4], z[5], z[6], z[7], z[8], z[9], z[10], z[11], z[12], z[13], z[14], z[15], z[16], z[17], z[18], z[19]);
-		if (w >= 1 && w <= n && gruppe_laden(pfade[w - 1])) return 1;
+		g_textbox_width = breite; if (w < 1 || w > n) continue;
+		if (w <= g) { if (!gruppe_laden(pfade[w - 1])) continue; memcpy(h, gruppe_helden(), sizeof(*h) * (size_t)gruppe_n); }
+		else { i = stand_helden(pfade[w - 1], h); if (!i) continue; gruppe_aus(h, i); }
+		if (stark_genug(h, gruppe_n)) return 1;
+		free(gruppe); gruppe = NULL;
 	}
+}
+
+/* ---------- zurueck in die Schicksalsklinge ----------
+ * Beim Laden eines Spielstands: Helden, die in einem Abenteuer waren, ersetzen die gleichen (Name, Typ, Geschlecht) in der Gruppe. Ort, Zeit und Fortschritt bleiben.
+ * Eigene Gegenstaende werden zu ihrem Vorbild, der naechste Spielstand bleibt damit einer des Originals. */
+int abenteuer_rueckkehrer(void)	/* gibt es Gruppen? Nur in der Schicksalsklinge */
+{
+	static char namen[20][40], pfade[20][4400]; char s[4096];
+	if (abenteuer_eigenstaendig()) return 0;
+	free(gruppe); gruppe = NULL; rueckkehr = 0; uebergabe_pfad[0] = 0; if (GANZER_PFAD("SPIELSTAND", s, sizeof(s))) snprintf(uebergabe_pfad, sizeof(uebergabe_pfad), "%s/UEBERGABE", s);
+	return gruppen(namen, pfade);
+}
+int abenteuer_rueckkehr_waehlen(void)	/* 1 = eine Gruppe gewaehlt */
+{
+	static char namen[20][40], pfade[20][4400]; char *z[20]; const int breite = g_textbox_width, n = gruppen(namen, pfade); int i, w;
+	for (i = 0; i < 20; i++) z[i] = i < n ? namen[i] : NULL;
+	g_textbox_width = 5;
+	w = GUI_radio("AUS WELCHEM ABENTEUER KEHREN DIE HELDEN ZUR\x9a" "CK?", (signed char)n, z[0], z[1], z[2], z[3], z[4], z[5], z[6], z[7], z[8], z[9], z[10], z[11], z[12], z[13], z[14], z[15], z[16], z[17], z[18], z[19]);
+	g_textbox_width = breite; rueckkehr = w >= 1 && w <= n && gruppe_laden(pfade[w - 1]);
+	if (rueckkehr) uebernommen = 0;
+	return rueckkehr;
+}
+static void in_vorbilder(struct struct_hero *h, const char *steckbriefe)
+{
+	const char *t; struct skript_gegenstand s; int i, k;
+	for (i = 0; i < NR_HERO_INVENTORY_SLOTS; i++) {
+		struct inventory *const p = &h->inventory[i]; int wie = 0; const int id = p->item_id; if (id < SKRIPT_GEGENSTAND_ERSTER) continue;
+		for (t = steckbriefe; t && *t && !wie; t = strchr(t, '\n'), t = t ? t + 1 : NULL) {
+			if (!strncmp(t, "*helden ", 8)) break;
+			if (steckbrief_lesen(t, &s) == id) { wie = s.wie; k = g_itemsdat[wie].flags.stackable && p->quantity > 1 ? p->quantity : 1; h->load = (signed short)(h->load + (g_itemsdat[wie].weight - s.gewicht) * k); }
+		}
+		if (wie) p->item_id = (signed short)wie; else { memset(p, 0, sizeof(*p)); h->num_filled_inv_slots--; }
+	}
+}
+void abenteuer_rueckkehr(void)	/* nach dem Laden */
+{
+	char z[300]; size_t l; int i, k, j, n = 0; const struct struct_hero *neu;
+	if (!rueckkehr) return;
+	rueckkehr = 0; if (!gruppe) return;
+	neu = gruppe_helden(); l = (size_t)snprintf(z, sizeof(z), "ZUR\x9a" "CKGEKEHRT:");
+	for (i = 0; i < 6; i++) for (k = 0; k < gruppe_n; k++) {
+		struct struct_hero *const h = get_hero(i); struct struct_hero x; memcpy(&x, (const char *)neu + sizeof(x) * (size_t)k, sizeof(x));
+		if (!h->typus || h->typus != x.typus || h->sex != x.sex || memcmp(h->name, x.name, sizeof(x.name))) continue;
+		if (h->timer_id) for (j = 0; j < 100; j++) if (gs_modification_timers[j].target == h->timer_id) memset(&gs_modification_timers[j], 0, sizeof(gs_modification_timers[j]));	/* was hier noch wirkte, galt dem alten Stand des Helden */
+		in_vorbilder(&x, gruppe); x.timer_id = 0; x.target_object_id = 0;
+		x.group_id = h->group_id; x.slot_pos = h->slot_pos; x.temple_id = h->temple_id; x.jail = h->jail; x.viewdir = h->viewdir; x.actor_sprite_id = h->actor_sprite_id;
+		x.recipe_id = h->recipe_id; x.recipe_timer = h->recipe_timer; x.alchemy_inn_typeindex = h->alchemy_inn_typeindex; x.start_gear__monolith_reward |= h->start_gear__monolith_reward;
+		*h = x; l += (size_t)snprintf(z + l, sizeof(z) - l, "%s %s", n++ ? "," : "", x.alias); break;
+	}
+	free(gruppe); gruppe = NULL; g_request_refresh = 1;
+	GUI_output(n ? z : "KEINER DIESER HELDEN IST IN DER GRUPPE DIESES SPIELSTANDS. ES BLEIBT ALLES, WIE ES WAR.");
 }
 
 int abenteuer_startstand(void)

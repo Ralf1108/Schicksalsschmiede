@@ -31,7 +31,7 @@ if (web) lauf('bau: Browser', ['python', 'web/bauen_web.py'], [], { bau: true })
 if (spiel) lauf('bau: Windows', ['python', 'Nativ/bauen_port.py', 'alles'], [], { bau: true, warnungen: true });
 const T = 'bau: Spiel für Tests';
 if (abenteuer) {
-  for (const a of ['', '--leer', '--ergaenzung', '--daten', '--umstellung', '--neuladen', '--pruefung'])
+  for (const a of ['', '--leer', '--ergaenzung', '--daten', '--umstellung', '--helden', '--neuladen', '--pruefung'])
     lauf('prüfe ' + (a || 'Standard'), [...N, 'test/abenteuer/pruefe.mjs', ...(a ? [a] : [])], [T]);
   lauf('alle Abenteuer', [...N, 'abenteuer/pruefen.mjs'], [T], { gut: t => (t.match(/In Ordnung, 0 Hinweise/g) || []).length >= 7 && !/Fehler|Hinweis:/.test(t.replace(/0 Hinweise/g, '')) });
   for (const a of ['abenteuer/sonnenkoenig', 'abenteuer/muehle', 'abenteuer/suedweg', 'abenteuer/vorlage', 'test/abenteuer/bausteine', 'test/abenteuer/uebergabe'])

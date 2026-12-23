@@ -174,6 +174,9 @@ int abenteuer_neu_beginnen(void);		/* 1 = mit START.GAM beginnen, dazu vielleich
 int abenteuer_held_lesen(int datei, struct struct_hero *held);	/* einen Helden beim Laden lesen, Gegenstaende auf heutige Nummern. 0 = keiner mehr */
 int abenteuer_uebernommen(void);		/* Helden aus der Uebergabe beim letzten Neubeginn, 0 = keine */
 void abenteuer_uebergeben(void);		/* bei abenteuer_ende: die Gruppe fuer andere Abenteuer aufheben */
+int abenteuer_rueckkehrer(void);			/* Schicksalsklinge: Gruppen, die aus einem Abenteuer zurueckkehren koennen */
+int abenteuer_rueckkehr_waehlen(void);		/* 1 = Gruppe gewaehlt, sie ersetzt nach dem Laden die gleichen Helden */
+void abenteuer_rueckkehr(void);
 int abenteuer_startstand(void);
 void abenteuer_anfang(void);
 void abenteuer_sichern(void);			/* eigene Merker als Datei nach TEMP, bevor der Spielstand sie einsammelt */

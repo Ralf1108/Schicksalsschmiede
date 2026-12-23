@@ -42,6 +42,7 @@ dungeon grab "grab"                   # Karte in orte/grab.json
 | `abenteuer "Titel"` | **Pflicht** für ein neues Abenteuer |
 | `kürzel al_anfa` | Kürzel des Abenteuers, nur Kleinbuchstaben, Ziffern und `_`. Ohne die Zeile kommt es aus dem Titel: „Die Mühle am Schwarzbach“ wird `die_muehle_am_schwarzbach`. Siehe [Gegenstände über Abenteuer hinweg](gegenstaende-figuren.md#gegenstände-über-abenteuer-hinweg) |
 | `version 2` | Version des Abenteuers, ohne die Zeile 1. Siehe [Neue Version](spielstaende.md) |
+| `stufe 3` | Das Abenteuer ist für Helden ab Stufe 3, ohne die Zeile 1. Höchstens 20. Zu schwache Helden nennt das Spiel beim Start, gespielt werden kann trotzdem. Siehe [Helden mitbringen](gegenstaende-figuren.md#helden-mitbringen) |
 | `umstellung 2` | Block: bringt Spielstände der Version 1 auf Version 2 |
 | `lade "thorwal"` | lädt `skripte/thorwal.abt`, nur in `start.abt` |
 | `beginn ort, x, y, blick` | Anfang eines neuen Spiels auf einer Straße. Statt `x, y` geht auch ein [Feld mit Namen](#felder-mit-namen) |
@@ -61,7 +62,7 @@ dungeon grab "grab"                   # Karte in orte/grab.json
 | `dungeon grab "grab"` | Block: eigener Dungeon mit Namen und Karte, siehe unten |
 | `bei ereignis [nummer] [(angaben)]` | Block: jede andere Stelle, an der das Spiel das Abenteuer fragt |
 
-`nutzt`, `abenteuer`, `kürzel`, `version`, `ergänzt` und `lade` stehen nur in `start.abt` und gelten für alle Dateien. `dsa_script` muss dort stehen. Weitere Dateien dürfen die Zeile wiederholen, dann muss die Fassung gleich sein.
+`nutzt`, `abenteuer`, `kürzel`, `version`, `stufe`, `ergänzt` und `lade` stehen nur in `start.abt` und gelten für alle Dateien. `dsa_script` muss dort stehen. Weitere Dateien dürfen die Zeile wiederholen, dann muss die Fassung gleich sein.
 
 Die Reihenfolge ist egal, auch über Dateien hinweg.
 

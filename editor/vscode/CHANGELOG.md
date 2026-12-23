@@ -1,5 +1,11 @@
 # Neues in DSA Script für VS Code
 
+## Noch nicht veröffentlicht
+
+- **Helden aus der Schicksalsklinge mitbringen:** `HELDEN ÜBERNEHMEN` beim Start eines Abenteuers bietet jetzt auch Spielstände der Schicksalsklinge an, auch die des Originals im Spielordner. Sie werden nur gelesen.
+- **Und zurück:** Nach dem Abenteuer bietet die Schicksalsklinge beim Laden `HELDEN ZURÜCKHOLEN` an, mit Erfahrung, Steigerungen, Gegenständen und Geld.
+- **`stufe 3`** in `start.abt`: für Helden ab dieser Stufe. Zu schwache nennt das Spiel beim Start, gesperrt wird niemand.
+
 ## 0.9.0 (23.12.2026)
 
 Die Sprache ist auf naheliegende Schreibfehler durchgesehen: Was früher still das Falsche tat, meldet jetzt die Prüfung und nennt die richtige Schreibweise. Mehrere Brüche, siehe **Bruch**: Ältere Abenteuer müssen umgestellt werden, die Prüfung nennt jeweils die neue Form.

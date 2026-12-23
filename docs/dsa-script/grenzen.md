@@ -11,7 +11,7 @@ Stand 16.12.2026. Die Sprache beschreibt das Abenteuer, nicht das Spiel von heut
 | Teil | Stand |
 |---|---|
 | Landkarte | eigene als PNG, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts). Größer als der Bildschirm, mit Ausschnitt, der der Gruppe folgt, geht noch nicht |
-| Startgruppe | immer die des Originals, oder Helden aus einem anderen Abenteuer. Eigene Startgruppen und Heldenerschaffung fehlen |
+| Startgruppe | immer die des Originals, oder [mitgebrachte Helden](gegenstaende-figuren.md#helden-mitbringen) aus der Schicksalsklinge oder einem anderen Abenteuer. Eigene Startgruppen und Heldenerschaffung fehlen |
 | Musik | die 12 Stücke des Spiels. Das Skript wählt eines mit `musik musikstücke.kampf`, bis das Spiel beim nächsten Haus, Ort, Dungeon oder Kampf selbst wechselt. Eigene Stücke gehen noch nicht |
 | Aussehen der Städte | ein eigener Satz je Stadt geht, siehe [bilder.md](bilder.md#bildersatz-einer-stadt), und bis zu 16 eigene Aussehen je Stadt für einzelne Häuser, siehe [Gebäudearten](daten.md#gebäudearten-und-aussehen). Die Gestalt bleibt eine der vier des Spiels, nur die Bilder sind eigene |
 | Gegenstände | eigene mit Name, Gewicht, Preis und Wirkung, Bild und Art von einem des Spiels, siehe [gegenstaende-figuren.md](gegenstaende-figuren.md#eigene-gegenstände). Eigene Bilder als PNG in `ressourcen.json` |

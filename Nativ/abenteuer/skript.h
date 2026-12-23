@@ -41,6 +41,7 @@ void skript_aufbau(void);
 void skript_nutzung(void);		/* Zeilen "Nutzung: talente.x datei zeile befehl" fuer abenteuer/pruefen.mjs */						/* nur Pruefwerkzeug: was im Spielstand steht, Zeilen "Aufbau: ..." */
 const char *skript_titel(void);						/* Zeile abenteuer "Titel", sonst NULL */
 void skript_anfangswerte(void);						/* neues Spiel: eigene Merker und Variablen wie im Skript angegeben */
+int skript_stufe(void);						/* Zeile stufe: ab dieser Stufe, ohne sie 1 */
 int skript_version(void);						/* des Abenteuers, Zeile version */
 void skript_umstellen(int von, const char *alt);		/* Bloecke umstellung von + 1 bis heute, alt = der gespeicherte Text */
 int32_t skript_alter_wert(const char *name, int platz);

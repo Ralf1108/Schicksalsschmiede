@@ -27,6 +27,7 @@ node test/abenteuer/pruefe.mjs          # alle Fälle gegen referenz.tsv
 | `--daten` | JSON-Dateien: Fehlermeldungen und die Beispiele aus `daten.md` (`daten.mjs`) |
 | `--pruefung` | das Werkzeug `abenteuer/pruefen.mjs`: zu jeder Regel ein Abenteuer, das sie verletzt (`pruefung.mjs`) |
 | `--umstellung` | alter Spielstand in neuer Version: Merker, Karten, verschobene Nummern, Ablehnung fremder Stände. Dazu `gebäude`, `einmal`, Felder mit Namen, `ausgang` (`umstellung.mjs`, Abenteuer in `umstellung/`) |
+| `--helden` | Helden aus einem Spielstand der Schicksalsklinge in ein eigenes Abenteuer und zurück, Zeile `stufe` (`helden.mjs`) |
 | `--neuladen` | neu laden im laufenden Spiel (F9): neue Fassung wie nach Speichern und Laden, ein Fehler im Skript lässt die alte weiterlaufen (`neuladen.mjs`, Abenteuer aus `umstellung/`) |
 | `--sprache` | Tests der Skriptsprache: Rechnen, Schleifen, Fehlermeldungen (`sprache.mjs`) |
 | `--loesung --abenteuer abenteuer/sonnenkoenig` | spielt `andere/loesung.json` und die Tests aus `andere/tests.json` eines eigenen Abenteuers (`loesung.mjs`), dasselbe wie `abenteuer/spielen.mjs`. Ebenso `suedweg` (Stadt und Reise), `vorlage`, `test/abenteuer/bausteine` (Kräuter, Vorräte, Umkehren) und `test/abenteuer/uebergabe` (Gruppe aus einem anderen Abenteuer, eigene Gegenstände in Truhen, Spielstand über 64 KB). Nach jedem Schritt wird gespeichert und geladen, ein „SPEICHERFEHLER“ bricht ab. `--mit` zeigt jeden Text |

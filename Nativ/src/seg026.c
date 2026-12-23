@@ -793,10 +793,26 @@ signed int load_game_state(void)
 		answer = 0;
 	} else
 #endif
+#if !defined(__BORLANDC__)
+	{
+		/* Schicksalsklinge: Helden, die in einem eigenen Abenteuer waren, koennen in diesen Spielstand zurueckkehren */
+		signed int mehr = abenteuer_rueckkehrer() ? 7 : 6;
+
+		for (;;) {
+			answer = GUI_radio(get_ttx(0), (signed char)mehr, g_savegame_names[0], /* "WELCHEN ALTEN SPIELSTAND WOLLEN SIE LADEN ?" */
+					g_savegame_names[1], g_savegame_names[2],
+					g_savegame_names[3], g_savegame_names[4],
+					get_ttx(737), "HELDEN ZUR\x9a" "CKHOLEN") - 1; /* "KEINEN" */
+			if (answer != 6) break;
+			if (abenteuer_rueckkehr_waehlen()) mehr = 6;
+		}
+	}
+#else
 	answer = GUI_radio(get_ttx(0), 6, g_savegame_names[0], /* "WELCHEN ALTEN SPIELSTAND WOLLEN SIE LADEN ?" */
 			g_savegame_names[1], g_savegame_names[2],
 			g_savegame_names[3], g_savegame_names[4],
 			get_ttx(737)) - 1; /* "KEINEN" */
+#endif
 
 #if !defined(__BORLANDC__)
 	/* eigenes Abenteuer: ohne geladenen Stand gaebe es beim Start keine Helden, denn den Tempel zum Zusammenstellen der Gruppe hat es nicht.
@@ -1088,6 +1104,9 @@ signed int load_game_state(void)
 		g_ani_enabled = ani_bak;
 
 		call_mouse();
+#if !defined(__BORLANDC__)
+		abenteuer_rueckkehr();
+#endif
 	}
 
 	return retval;

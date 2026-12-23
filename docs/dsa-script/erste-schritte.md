@@ -121,7 +121,7 @@ node abenteuer/pruefen.mjs abenteuer/mein_abenteuer
 Die Prüfung nennt Datei und Zeile und oft gleich die Lösung:
 
 ```
-Fehler: start.abt, Zeile 43: unbekannt: talente.feilshen. Meinst du talente.feilschen?
+Fehler: start.abt, Zeile 44: unbekannt: talente.feilshen. Meinst du talente.feilschen?
 ```
 
 - **Fehler** musst du beheben, sonst startet das Abenteuer nicht.

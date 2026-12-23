@@ -109,6 +109,7 @@ if (hat('ergaenzung')) {   // ersetzt Eingang und Schritt der Wolfshöhle, alles
 else if (hat('sprache')) { const { sprachtest } = await import('./sprache.mjs'); sprachtest(await lade(arg('ziel', 'spiel'), false)); }
 else if (hat('pruefung')) { const { pruefung } = await import('./pruefung.mjs'); pruefung(); }
 else if (hat('neuladen')) { const { neuladen } = await import('./neuladen.mjs'); await neuladen(o => lade(ZIEL, true, o), laufzeitfehler, `${HIER}/umstellung/alt`, `${HIER}/umstellung/neu`); }
+else if (hat('helden')) { const { helden } = await import('./helden.mjs'); await helden(o => lade(ZIEL, true, o), laufzeitfehler, HIER); }
 else if (hat('umstellung')) { const { umstellung } = await import('./umstellung.mjs'); await umstellung(v => lade(ZIEL, true, `${HIER}/umstellung/${v}`), laufzeitfehler); }
 else if (hat('daten')) { const { datentest } = await import('./daten.mjs'); await datentest((await lade(ZIEL)).M, () => lade(ZIEL, true, `${HIER}/../../abenteuer/sonnenkoenig`), () => lade(ZIEL, true, `${HIER}/../../abenteuer/vorlage`)); }
 else if (hat('loesung')) { const { loesung } = await import('./loesung.mjs'); await loesung(o => lade(ZIEL, undefined, o ?? SKRIPTE), skriptzeilen, laufzeitfehler, SKRIPTE); }
