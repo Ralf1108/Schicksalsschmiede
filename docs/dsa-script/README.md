@@ -20,6 +20,7 @@ In dieser Reihenfolge:
 | Dörfer, Wege und Kreuzungen anlegen | [Eigene Welt](welt.md) |
 | Stadtpläne, Dungeons und Kämpfe zeichnen | [Karten und Kämpfe](daten.md) |
 | eigene Gegenstände, Begleiter oder Monster | [Gegenstände und Figuren](gegenstaende-figuren.md) |
+| Helden aus der Schicksalsklinge mitbringen, eine Stufe vorgeben | [Helden mitbringen](gegenstaende-figuren.md#helden-mitbringen) |
 | eigene Bilder, Porträts oder Stadtansichten | [Bilder](bilder.md) |
 | Texte in eine eigene Datei legen, übersetzen | [Texte und Sprachen](texte.md) |
 | prüfen und automatisch durchspielen | [Testen](testen.md) |

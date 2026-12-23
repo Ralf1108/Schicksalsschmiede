@@ -72,7 +72,7 @@ ort dorf "Birkenau", 200, 150         # Name und Lage auf der Landkarte
 | **Figuren und Dinge** | eigene Gegenstände mit Bild, Begleiter, die mitkämpfen, Monster mit eigenen Werten und Beute |
 | **Bilder** | Ortsbilder, Porträts, Gegenstände, Wände, Landkarte und eigene Häuser als PNG, ein Haus aus zwei Bildern gerechnet |
 | **Sprachen** | alle Texte in `allgemein/texte_de.json`, Übersetzungen daneben, Umschalten im Spiel |
-| **Fortsetzungen** | Helden samt Gepäck ins nächste Abenteuer mitnehmen |
+| **Helden mitnehmen** | aus der Schicksalsklinge in dein Abenteuer und mit neuer Erfahrung zurück, auch ins Original. Oder weiter ins nächste Abenteuer |
 
 Was noch nicht geht: [Grenzen](docs/dsa-script/grenzen.md).
 

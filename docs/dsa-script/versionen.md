@@ -38,7 +38,9 @@ Mit der Erweiterung 0.7.0 (18.12.2026), umzustellen: in `tests.json` heißt `"pr
 
 Mit der Erweiterung 0.8.0 (20.12.2026), umzustellen: `"haus": 1` bis `4` am Gebäude heißt `"aussehen": "aussehen.steinhaus"` (`blockhaus`, `fachwerk`, `ziegeldach`). Neu dazu: eigene Gebäudearten in `allgemein/gebaeudearten.json` mit eigenen Bildern in `bilder/gebaeude/` ([daten.md](daten.md#gebäudearten-und-aussehen)).
 
-Umzustellen seit 22.12.2026, noch nicht herausgegeben:
+Neu mit der Erweiterung 0.9.1 (24.12.2026), nichts umzustellen: `stufe 3` in `start.abt`, für Helden ab dieser Stufe. Dazu [Helden mitbringen](gegenstaende-figuren.md#helden-mitbringen) aus der Schicksalsklinge und zurück.
+
+Mit der Erweiterung 0.9.0 (23.12.2026), umzustellen:
 
 - `verbinde(a, b)` heißt `a + b`. `gleich(a, b)` heißt `a = b`, groß und klein zählt nicht. Genau vergleicht `exakt_gleich(a, b)`.
 - `nimm` heißt `nimm_held` und nennt den Gegenstand statt einer Platznummer: `nimm_held(held, gegenstände.seil)`. Was auf einem bestimmten Platz liegt, nimmt `nimm_held(held, plätze.kopf)`. Der Platz muss mit seinem Namen dastehen. Steht er in einer Variable, nimm den Gegenstand dort: `nimm_held(held, held.gepäck[i])`. Sonst hielte das Spiel die Nummer des Platzes für einen Gegenstand, das meldet die Prüfung.

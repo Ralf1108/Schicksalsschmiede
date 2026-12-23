@@ -39,6 +39,7 @@ Nur mal ansehen? Strg+Umschalt+P, `Beispiel öffnen`: zum Beispiel die Mühle am
 | Taste | Wirkung |
 |---|---|
 | **F5** | Spiel starten, aus jeder Datei des Abenteuers, auch aus einem Bild. Umschalt+F5 beendet es |
+| **Strg+Umschalt+P**, `Schicksalsklinge spielen` | startet das Hauptspiel, mit demselben Ordner für Spielstände. Helden kannst du [mitbringen und zurückholen](../../docs/dsa-script/gegenstaende-figuren.md#helden-mitbringen) |
 | **Strg+S** | speichern, prüfen, im Spiel neu laden |
 | **Strg+Leertaste** | zeigt, was an dieser Stelle möglich ist. Neben dem markierten Vorschlag steht seine Hilfe mit Werten und Bildern, noch einmal Strg+Leertaste blendet sie ein oder aus |
 | **Maus über ein Wort** | erklärt es, bei Befehlen mit Beispiel |
