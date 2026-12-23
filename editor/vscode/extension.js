@@ -400,8 +400,12 @@ async function alsZip() {   // -> Pfad des ZIP oder undefined
 }
 
 /* ---------- Spiel starten: SCHICK_PORT.EXE --abenteuer ordner, mit Neuladen ---------- */
-async function spielStarten() {
-  const o = ordnerJetzt();
+const klingeOrdner = () => quellen('').map(r => path.join(r, 'abenteuer', 'schicksalsklinge')).find(o => da(o, 'start.abt')) || null;
+/* Die Schicksalsklinge selbst, mit demselben Ordner für Spielstände wie die Abenteuer: nur so findet sie Helden, die zurückkehren */
+const klingeStarten = () => spielStarten(klingeOrdner() || '');
+async function spielStarten(klinge) {   // klinge: Ordner der Schicksalsklinge. Vom Menü kommt hier eine Uri
+  if (klinge === '') { vscode.window.showWarningMessage('DSA Script: Die Skripte der Schicksalsklinge fehlen. Nimm die fertige Erweiterung von GitHub.'); return; }
+  const o = typeof klinge === 'string' ? klinge : ordnerJetzt();
   if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen. Eine Datei aus einem Ordner mit start.abt öffnen.'); return; }
   const exe = programm(o);
   if (process.platform !== 'win32' && !cfg().get('programm')) { vscode.window.showWarningMessage('DSA Script: Das mitgelieferte Spiel läuft nur unter Windows. Schreiben und Prüfen geht auch hier, spielen kannst du im Browser.', 'Im Browser spielen').then(w => { if (w) webseite(); }); return; }
@@ -412,7 +416,7 @@ async function spielStarten() {
   }
   if (!spielordnerGefunden()) { spielordnerPruefen(); return; }
   await vscode.workspace.saveAll(false);
-  const env = { ...process.env, DSA_BEOBACHTEN: '1' }; if (cfg().get('protokoll', true)) env.DSA_PROTOKOLL = '1';
+  const env = { ...process.env, ...(o === klinge ? {} : { DSA_BEOBACHTEN: '1' }) }; if (cfg().get('protokoll', true)) env.DSA_PROTOKOLL = '1';
   if (spielordner()) env.DSA_GAME_DIR = spielordner();
   const sp = spielstaende(exe); if (sp) { env.DSA_SAVE_DIR = sp; try { fs.mkdirSync(sp, { recursive: true }); } catch (e) { kanal.appendLine('Spielstände: ' + e.message); } }
   const args = ['--abenteuer', o, ...(cfg().get('fenster') ? ['--fenstermodus'] : [])];
@@ -464,6 +468,7 @@ function activate(ctx) {
     ...(vscode.window.tabGroups ? [vscode.window.tabGroups.onDidChangeTabs(zeigeLeiste), vscode.window.tabGroups.onDidChangeTabGroups(zeigeLeiste)] : []),
     vscode.commands.registerCommand('dsaScript.pruefen', () => { const o = ordnerJetzt(); if (o) pruefen(o, true); else vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen.'); }),
     vscode.commands.registerCommand('dsaScript.spielStarten', spielStarten),
+    vscode.commands.registerCommand('dsaScript.klingeStarten', klingeStarten),
     vscode.commands.registerCommand('dsaScript.spielBeenden', spielBeenden),
     vscode.commands.registerCommand('dsaScript.spielordnerWaehlen', spielordnerWaehlen),
     vscode.commands.registerCommand('dsaScript.neuesAbenteuer', neuesAbenteuer),

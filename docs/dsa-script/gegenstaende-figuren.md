@@ -119,13 +119,18 @@ stufe 3
 
 Ohne sie gilt Stufe 1. Sind Helden schwächer, nennt das Spiel sie beim Start und bietet **TROTZDEM SPIELEN** und **ZURÜCK** an. Gesperrt wird niemand.
 
-**Zurück in die Schicksalsklinge:** Ist das Abenteuer zu Ende, in der Schicksalsklinge beim Laden **HELDEN ZURÜCKHOLEN** wählen, dann das Abenteuer, dann den Spielstand. Ort, Zeit und Fortschritt sind wie vorher, die Helden haben ihre neue Erfahrung, Steigerungen, Gegenstände und ihr Geld.
+**Zurück in die Schicksalsklinge** geht es auf zwei Wegen. Ort, Zeit und Fortschritt bleiben dort jeweils, wie sie waren. Die Helden haben ihre neue Erfahrung, Steigerungen, Gegenstände und ihr Geld.
 
-- Gefunden werden sie an Name, Typ und Geschlecht. Wer nicht in der Gruppe des Spielstands ist, bleibt weg.
+1. **Gleich am Ende des Abenteuers:** Das Spiel fragt, ob es die Helden in einen Spielstand der Schicksalsklinge schreiben soll. Danach lädt ihn auch das **Original unter DOSBox**. Die alte Datei liegt als `.BAK` daneben, zum Zurücknehmen wieder in `.GAM` umbenennen. Zur Wahl stehen nur Spielstände, in denen dieselben Helden stehen und keiner mehr Erfahrung hat als jetzt.
+2. **Später, beim Laden:** In unserer Schicksalsklinge **HELDEN ZURÜCKHOLEN** wählen, dann das Abenteuer, dann den Spielstand. Er ändert sich erst, wenn du neu speicherst. Beide Male muss derselbe Ordner für Spielstände gelten. Im Browser ist das immer so, in VS Code auch: dort startet der Befehl **Schicksalsklinge spielen** das Spiel.
+
+Für beide gilt:
+
+- Gefunden werden die Helden an Name, Typ und Geschlecht. Wer nicht in der Gruppe des Spielstands ist, bleibt weg.
 - Eigene Gegenstände eines Abenteuers werden zu ihrem Vorbild, das Feuerauge also zu einem Kristall.
 - Wer im Abenteuer gestorben ist, kommt tot zurück.
-- Der alte Spielstand ändert sich erst, wenn du neu speicherst.
-- Das geht nur mit unserem Spiel, nicht mit dem Original unter DOSBox, und nur, wenn beide Male derselbe Ordner für Spielstände gilt. Im Browser ist das immer so.
+
+Ein Spielstand aus der Mitte eines Abenteuers lässt sich in der Schicksalsklinge nicht laden: Er steht an einem Ort und in einer Geschichte, die sie nicht kennt.
 
 ## Gegenstände über Abenteuer hinweg
 

@@ -22,6 +22,7 @@
   "commands": [
    { "command": "dsaScript.neuesAbenteuer", "title": "Neues Abenteuer anlegen …", "shortTitle": "DSA-Abenteuer", "category": "DSA Script", "icon": "$(new-folder)" },
    { "command": "dsaScript.spielStarten", "title": "Spiel mit diesem Abenteuer starten", "category": "DSA Script", "icon": "$(play)" },
+   { "command": "dsaScript.klingeStarten", "title": "Schicksalsklinge spielen", "category": "DSA Script", "icon": "$(play-circle)" },
    { "command": "dsaScript.spielBeenden", "title": "Spiel beenden", "category": "DSA Script", "icon": "$(debug-stop)" },
    { "command": "dsaScript.pruefen", "title": "Abenteuer prüfen", "category": "DSA Script", "icon": "$(check)" },
    { "command": "dsaScript.spielordnerWaehlen", "title": "Spielordner wählen (SCHICK.DAT, SCHICKM.EXE)", "category": "DSA Script", "icon": "$(folder)" },
@@ -54,7 +55,8 @@
     { "command": "dsaScript.einfuehrung", "when": "dsaScript.imAbenteuer", "group": "1_dsa@2" },
     { "command": "dsaScript.neuesAbenteuer", "when": "dsaScript.imAbenteuer", "group": "1_dsa@3" },
     { "command": "dsaScript.spielordnerWaehlen", "when": "dsaScript.imAbenteuer", "group": "1_dsa@4" },
-    { "command": "dsaScript.alsZip", "when": "dsaScript.imAbenteuer", "group": "1_dsa@0" }
+    { "command": "dsaScript.alsZip", "when": "dsaScript.imAbenteuer", "group": "1_dsa@0" },
+    { "command": "dsaScript.klingeStarten", "when": "dsaScript.imAbenteuer && !dsaScript.spielLaeuft", "group": "1_dsa@5" }
    ]
   },
   "walkthroughs": [{

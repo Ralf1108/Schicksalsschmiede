@@ -391,23 +391,97 @@ static void in_vorbilder(struct struct_hero *h, const char *steckbriefe)
 		if (wie) p->item_id = (signed short)wie; else { memset(p, 0, sizeof(*p)); h->num_filled_inv_slots--; }
 	}
 }
+/* Der Held h des Spielstands bekommt den Stand x aus dem Abenteuer. Was an Ort und Gruppe haengt, bleibt. Die Zeitgeber t galten seinem alten Stand. 1 = es ist derselbe Held */
+static int derselbe(const struct struct_hero *h, const struct struct_hero *x) { return h->typus && h->typus == x->typus && h->sex == x->sex && !memcmp(h->name, x->name, sizeof(x->name)); }
+static void held_ersetzen(struct struct_hero *h, struct struct_hero x, struct struct_modification_timer *t)
+{
+	int j;
+	if (h->timer_id) for (j = 0; j < 100; j++) if (t[j].target == h->timer_id) memset(&t[j], 0, sizeof(t[j]));
+	in_vorbilder(&x, gruppe); x.timer_id = 0; x.target_object_id = 0;
+	x.group_id = h->group_id; x.slot_pos = h->slot_pos; x.temple_id = h->temple_id; x.jail = h->jail; x.viewdir = h->viewdir; x.actor_sprite_id = h->actor_sprite_id;
+	x.recipe_id = h->recipe_id; x.recipe_timer = h->recipe_timer; x.alchemy_inn_typeindex = h->alchemy_inn_typeindex; x.start_gear__monolith_reward |= h->start_gear__monolith_reward;
+	*h = x;
+}
+static struct struct_hero gruppe_held(int k) { struct struct_hero x; memcpy(&x, (const char *)gruppe_helden() + sizeof(x) * (size_t)k, sizeof(x)); return x; }
 void abenteuer_rueckkehr(void)	/* nach dem Laden */
 {
-	char z[300]; size_t l; int i, k, j, n = 0; const struct struct_hero *neu;
+	char z[300]; size_t l; int i, k, n = 0;
 	if (!rueckkehr) return;
 	rueckkehr = 0; if (!gruppe) return;
-	neu = gruppe_helden(); l = (size_t)snprintf(z, sizeof(z), "ZUR\x9a" "CKGEKEHRT:");
+	l = (size_t)snprintf(z, sizeof(z), "ZUR\x9a" "CKGEKEHRT:");
 	for (i = 0; i < 6; i++) for (k = 0; k < gruppe_n; k++) {
-		struct struct_hero *const h = get_hero(i); struct struct_hero x; memcpy(&x, (const char *)neu + sizeof(x) * (size_t)k, sizeof(x));
-		if (!h->typus || h->typus != x.typus || h->sex != x.sex || memcmp(h->name, x.name, sizeof(x.name))) continue;
-		if (h->timer_id) for (j = 0; j < 100; j++) if (gs_modification_timers[j].target == h->timer_id) memset(&gs_modification_timers[j], 0, sizeof(gs_modification_timers[j]));	/* was hier noch wirkte, galt dem alten Stand des Helden */
-		in_vorbilder(&x, gruppe); x.timer_id = 0; x.target_object_id = 0;
-		x.group_id = h->group_id; x.slot_pos = h->slot_pos; x.temple_id = h->temple_id; x.jail = h->jail; x.viewdir = h->viewdir; x.actor_sprite_id = h->actor_sprite_id;
-		x.recipe_id = h->recipe_id; x.recipe_timer = h->recipe_timer; x.alchemy_inn_typeindex = h->alchemy_inn_typeindex; x.start_gear__monolith_reward |= h->start_gear__monolith_reward;
-		*h = x; l += (size_t)snprintf(z + l, sizeof(z) - l, "%s %s", n++ ? "," : "", x.alias); break;
+		const struct struct_hero x = gruppe_held(k); if (!derselbe(get_hero(i), &x)) continue;
+		held_ersetzen(get_hero(i), x, gs_modification_timers); l += (size_t)snprintf(z + l, sizeof(z) - l, "%s %s", n++ ? "," : "", x.alias); break;
 	}
 	free(gruppe); gruppe = NULL; g_request_refresh = 1;
 	GUI_output(n ? z : "KEINER DIESER HELDEN IST IN DER GRUPPE DIESES SPIELSTANDS. ES BLEIBT ALLES, WIE ES WAR.");
+}
+
+/* ---------- am Ende eines Abenteuers: die Helden gleich in einen Spielstand der Schicksalsklinge schreiben ----------
+ * Danach laedt ihn auch das Original unter DOSBox. Getauscht werden nur die Bloecke der Helden und ihre Zeitgeber, alles andere bleibt Byte fuer Byte, die Laenge auch.
+ * Davor kommt die alte Datei als .BAK daneben, ohne sie wird nichts geschrieben. */
+static uint8_t *datei_lesen(const char *p, long *l)
+{
+	FILE *f = fopen(p, "rb"); uint8_t *d = NULL; if (!f) return NULL;
+	fseek(f, 0, SEEK_END); *l = ftell(f); rewind(f);
+	if (*l > 0 && *l < 16000000 && (d = malloc((size_t)*l)) && fread(d, 1, (size_t)*l, f) != (size_t)*l) { free(d); d = NULL; }
+	fclose(f); return d;
+}
+static int datei_schreiben(const char *p, const uint8_t *d, long l)
+{
+	FILE *f = fopen(p, "wb"); int gut; if (!f) return 0;
+	gut = fwrite(d, 1, (size_t)l, f) == (size_t)l; return !fclose(f) && gut;
+}
+/* Tauscht die Helden der gruppe in der Datei d. Anzahl, 0 = keiner passt, oder einer hat dort mehr Erfahrung: dann stammt die Gruppe nicht von dort (die Helden des Originals heissen ueberall gleich) */
+static int stand_ersetzen(uint8_t *d, long l)
+{
+	enum { ZUSTAND = 16 + 4, DATEIEN = ZUSTAND + 5952, INHALT = DATEIEN + 286 * 4, ZEITGEBER = ZUSTAND + 0x2e2c - 0x2d34 };
+	long p = INHALT; int i, k, n = 0; uint32_t x; struct struct_hero h; struct struct_modification_timer t[100];
+	for (i = 0; i < 286; i++) { memcpy(&x, d + DATEIEN + 4 * i, 4); p += (long)x; }	/* stand_helden() hat die Laengen schon geprueft */
+	memcpy(t, d + ZEITGEBER, sizeof(t));
+	for (; l - p >= (long)sizeof(h); p += (long)sizeof(h)) {
+		memcpy(&h, d + p, sizeof(h)); if (h.slot_pos < 1 || h.slot_pos > 6) continue;
+		for (k = 0; k < gruppe_n; k++) {
+			const struct struct_hero neu = gruppe_held(k); if (!derselbe(&h, &neu)) continue;
+			if (h.ap > neu.ap) return 0;
+			held_ersetzen(&h, neu, t); memcpy(d + p, &h, sizeof(h)); n++; break;
+		}
+	}
+	memcpy(d + ZEITGEBER, t, sizeof(t)); return n;
+}
+static int stand_schreiben(const char *pfad)
+{
+	char bak[4410]; long l; int gut = 0; uint8_t *d = datei_lesen(pfad, &l); if (!d) return 0;
+	snprintf(bak, sizeof(bak), "%s", pfad); strcpy(bak + strlen(bak) - 3, "BAK");
+	if (datei_schreiben(bak, d, l) && stand_ersetzen(d, l) && !(gut = datei_schreiben(pfad, d, l))) { uint8_t *alt = datei_lesen(bak, &l); if (alt) datei_schreiben(pfad, alt, l); free(alt); }
+	free(d); return gut;
+}
+void abenteuer_heimkehr(void)
+{
+	static char namen[20][40], pfade[20][4400]; char p[4400], zwilling[4400]; char *z[6]; int i, k, n, w, gut, breite = g_textbox_width;
+	if (!abenteuer_eigenstaendig() || !uebergabe_pfad[0]) return;
+	snprintf(p, sizeof(p), "%s/%s.GRP", UEBERGABE, skript_kuerzel()); if (access(p, 0) || !gruppe_laden(p)) return;
+	for (i = k = 0, n = staende(namen, pfade, 0, 20); i < n && k < 5; i++) {
+		long l; uint8_t *d = datei_lesen(pfade[i], &l); const int passt = d && stand_ersetzen(d, l); free(d); if (!passt) continue;
+		if (k != i) { strcpy(namen[k], namen[i]); strcpy(pfade[k], pfade[i]); }
+		k++;
+	}
+	if (k) {
+		z[0] = "NEIN"; for (i = 0; i < 5; i++) z[i + 1] = i < k ? namen[i] : NULL;
+		g_textbox_width = 6;
+		w = GUI_radio("SOLLEN DIE HELDEN SO, WIE SIE JETZT SIND, IN EINEN SPIELSTAND DER SCHICKSALSKLINGE? ORT UND FORTSCHRITT BLEIBEN DORT GLEICH.", (signed char)(k + 1), z[0], z[1], z[2], z[3], z[4], z[5]) - 2;
+		g_textbox_width = breite;
+		if (w >= 0 && w < k) {
+			/* staende() nennt gleiche Dateien im Ordner fuer Spielstaende und im Spielordner nur einmal: dann beide schreiben */
+			zwilling[0] = 0; if (klinge_pfad[1][0] && !strncmp(pfade[w], klinge_pfad[0], strlen(klinge_pfad[0]))) { const char *e = strrchr(pfade[w], '/'); snprintf(zwilling, sizeof(zwilling), "%s%s", klinge_pfad[1], e ? e : "/"); if (!gleiche_datei(pfade[w], zwilling)) zwilling[0] = 0; }
+			gut = stand_schreiben(pfade[w]); if (gut && zwilling[0]) gut = stand_schreiben(zwilling) ? 1 : 2;
+			GUI_output(gut == 1 ? "GESCHRIEBEN. DER ALTE SPIELSTAND LIEGT ALS .BAK DANEBEN." : gut ? "GESCHRIEBEN, ABER NUR IM ORDNER F\x9aR SPIELST\x8eNDE. IN DEN SPIELORDNER DARF DAS SPIEL NICHT SCHREIBEN." : "DER SPIELSTAND L\x8eSST SICH NICHT SCHREIBEN. ER IST UNVER\x8eNDERT.");
+#if defined(__EMSCRIPTEN__)
+			dsa_platform_sync_savegames();
+#endif
+		}
+	}
+	free(gruppe); gruppe = NULL; gruppe_n = 0;
 }
 
 int abenteuer_startstand(void)

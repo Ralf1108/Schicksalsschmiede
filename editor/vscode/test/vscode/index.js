@@ -145,6 +145,9 @@ exports.run = async function () {
       pruef('Spiel gestartet, beobachtet den Ordner', lauf && ext.exports.protokoll().includes(path.basename(ordner)), ext.exports.protokoll().slice(-500));
       await vscode.commands.executeCommand('dsaScript.spielBeenden');
       pruef('Spiel beendet', await bis(() => !ext.exports.spiel(), 15));
+      await vscode.commands.executeCommand('dsaScript.klingeStarten'); await new Promise(f => setTimeout(f, 6000));   // läuft sie nach sechs Sekunden noch, sind Skripte und Spieldaten geladen
+      pruef('Schicksalsklinge läuft', !!ext.exports.spiel() && !/Fehler|nicht gefunden/.test(ext.exports.protokoll()), ext.exports.protokoll().slice(-500));
+      await vscode.commands.executeCommand('dsaScript.spielBeenden'); pruef('Schicksalsklinge beendet', await bis(() => !ext.exports.spiel(), 15));
       if (heim) pruef('Paket: Spielstände im Benutzerordner, nicht im Paket', fs.existsSync(path.join(heim, 'DSA-Abenteuer/Spielstaende/TEMP')) && !fs.existsSync(path.join(ext.extensionPath, 'mit/Spielstaende')), fs.readdirSync(heim));
     }
   } catch (e) { F.push('Abbruch: ' + (e.stack || e)); }

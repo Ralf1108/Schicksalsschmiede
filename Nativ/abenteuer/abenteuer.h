@@ -177,6 +177,7 @@ void abenteuer_uebergeben(void);		/* bei abenteuer_ende: die Gruppe fuer andere 
 int abenteuer_rueckkehrer(void);			/* Schicksalsklinge: Gruppen, die aus einem Abenteuer zurueckkehren koennen */
 int abenteuer_rueckkehr_waehlen(void);		/* 1 = Gruppe gewaehlt, sie ersetzt nach dem Laden die gleichen Helden */
 void abenteuer_rueckkehr(void);
+void abenteuer_heimkehr(void);			/* nach abenteuer_uebergeben(): die Helden auf Wunsch in einen Spielstand der Schicksalsklinge schreiben */
 int abenteuer_startstand(void);
 void abenteuer_anfang(void);
 void abenteuer_sichern(void);			/* eigene Merker als Datei nach TEMP, bevor der Spielstand sie einsammelt */

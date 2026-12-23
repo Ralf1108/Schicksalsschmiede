@@ -36,7 +36,7 @@ export async function helden(lade, laufzeitfehler, HIER) {
   const B = await starte(BAUSTEINE, {}), T = '/spiel/', hinein = X => { X.FS.writeFile(T + 'TEST____.GAM', spielstand); X.FS.writeFile(T + 'GAMES.NAM', namensliste); };
   hinein(B);
   const frage = X => { const alt = X.M.spieler; X.M.spieler = (kopf, liste) => liste[0] === 'NEU BEGINNEN' ? (X.log.push(kopf + '|' + liste.join('|')), X.erste.length > 1 ? X.erste.shift() : X.erste[0]) : alt(kopf, liste); };   // die Frage trägt den Titel des Abenteuers
-  frage(B); B.erste = [3]; B.wahl = { 'WELCHE GRUPPE': 'SPIELSTAND TEST' }; B.log.length = 0; B.M._spiel_tun(2, 0);
+  frage(B); B.erste = [3]; B.wahl = { 'WELCHE GRUPPE': 'SPIELSTAND TEST' }; B.log.length = 0; B.M._spiel_tun(2, 0); B.wahl['SOLLEN DIE HELDEN'] = 'NEIN';
   gleich('alle sechs angekommen', B.M._gruppe_aus_uebergabe(), 6);
   gleich('START des Spiels steht nicht in der Liste', B.log.some(z => z.includes('SPIELSTAND START')), false);
   gleich('Spielstand unverändert', Buffer.compare(Buffer.from(B.FS.readFile(T + 'TEST____.GAM')), spielstand), 0);
@@ -45,6 +45,16 @@ export async function helden(lade, laufzeitfehler, HIER) {
   const G = Buffer.from(B.FS.readFile(`${UEBERGABE}/${grp[0]}`)), ab = G.indexOf('\n', G.indexOf('\n*helden ') + 1) + 1, g = Array.from({ length: 6 }, (_, i) => G.subarray(ab + GROSS * i, ab + GROSS * (i + 1)));
   gleich('dieselben Helden, auch der getrennte', g.map(h => text(h, 0)), namen); gleich('Stufe, Geld', [g[0][H.stufe], g[0].readInt32LE(H.geld)], [5, 4321]); gleich('der Zauber wirkt nicht für immer', [g[0][H.mut], g[0][H.timer]], [mut, 0]);
   const eigene = g.flatMap(gepaeck).filter(i => i >= 254).length; gleich('eigene Gegenstände dabei', eigene > 0, true);
+
+  /* am Ende gleich in den Original-Spielstand: nur Helden und ihre Zeitgeber ändern sich, die Datei bleibt gleich lang, die alte liegt als .BAK daneben */
+  gleich('am Ende gefragt', B.log.some(z => z.startsWith('SOLLEN DIE HELDEN SO')), true); gleich('NEIN schreibt nicht', Buffer.compare(Buffer.from(B.FS.readFile(T + 'TEST____.GAM')), spielstand), 0);
+  const ende = () => B.M._spiel_tun(7, B.M._spiel_wert(B.M.stringToNewUTF8('gegenstände.heimkehr')));
+  B.wahl = { 'SOLLEN DIE HELDEN': 'SPIELSTAND TEST' }; B.log.length = 0; ende(); gleich('geschrieben', B.log.some(z => z.startsWith('GESCHRIEBEN. ')), true);
+  const G1 = Buffer.from(B.FS.readFile(T + 'TEST____.GAM')), Z = stand(G1); gleich('Sicherung', Buffer.compare(Buffer.from(B.FS.readFile(T + 'TEST____.BAK')), spielstand), 0); gleich('gleich lang', G1.length, spielstand.length);
+  { const x = Buffer.from(G1), y = Buffer.from(spielstand); for (const b of [x, y]) { b.fill(0, ZEITGEBER, ZEITGEBER + 800); const s = stand(b); b.fill(0, s.helden[0].byteOffset - s.b.byteOffset); } gleich('sonst Byte für Byte gleich', Buffer.compare(x, y), 0); }
+  gleich('Helden im Original-Spielstand', [text(Z.platz(1), 0), Z.platz(1)[H.mut], Z.platz(1)[H.timer], Z.platz(3)[H.gruppe], Z.b.readInt32LE(ZEITGEBER)], [namen[0], mut, 0, 1, 0]);
+  gleich('dort keine eigenen Gegenstände', Z.helden.flatMap(gepaeck).filter(i => i >= 254).length, 0); gleich('aber ihre Vorbilder', gepaeck(Z.platz(1)).length, gepaeck(g[0]).length);
+  { const f = stand(spielstand); f.platz(4).writeInt32LE(50000, H.ap); B.FS.writeFile(T + 'TEST____.GAM', f.b); B.log.length = 0; ende(); gleich('Spielstand mit mehr Erfahrung wird nicht angeboten', B.log.some(z => z.startsWith('SOLLEN DIE HELDEN')), false); }
 
   /* 3. zurück: im Abenteuer ist der zweite Held gestiegen */
   g[1][H.stufe] = 7; g[1].writeInt32LE(9999, H.ap);

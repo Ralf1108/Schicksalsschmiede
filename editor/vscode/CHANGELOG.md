@@ -4,6 +4,8 @@
 
 - **Helden aus der Schicksalsklinge mitbringen:** `HELDEN ÜBERNEHMEN` beim Start eines Abenteuers bietet jetzt auch Spielstände der Schicksalsklinge an, auch die des Originals im Spielordner. Sie werden nur gelesen.
 - **Und zurück:** Nach dem Abenteuer bietet die Schicksalsklinge beim Laden `HELDEN ZURÜCKHOLEN` an, mit Erfahrung, Steigerungen, Gegenständen und Geld.
+- **Auch fürs Original:** Am Ende eines Abenteuers fragt das Spiel, ob es die Helden in einen Spielstand der Schicksalsklinge schreiben soll, den auch das Original unter DOSBox lädt. Die alte Datei bleibt als `.BAK`.
+- **Befehl `Schicksalsklinge spielen`:** startet das Hauptspiel aus VS Code, mit demselben Ordner für Spielstände.
 - **`stufe 3`** in `start.abt`: für Helden ab dieser Stufe. Zu schwache nennt das Spiel beim Start, gesperrt wird niemand.
 
 ## 0.9.0 (23.12.2026)
