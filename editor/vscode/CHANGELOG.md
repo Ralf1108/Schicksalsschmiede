@@ -1,8 +1,8 @@
 # Neues in DSA Script für VS Code
 
-## Noch nicht veröffentlicht
+## 0.9.0 (23.12.2026)
 
-Die Sprache ist auf naheliegende Schreibfehler durchgesehen: Was früher still das Falsche tat, meldet jetzt die Prüfung und nennt die richtige Schreibweise.
+Die Sprache ist auf naheliegende Schreibfehler durchgesehen: Was früher still das Falsche tat, meldet jetzt die Prüfung und nennt die richtige Schreibweise. Mehrere Brüche, siehe **Bruch**: Ältere Abenteuer müssen umgestellt werden, die Prüfung nennt jeweils die neue Form.
 
 - **Texte mit `=` und `+`:** `wenn eingabe_text() = "Rabe"`, groß und klein zählt nicht. Genau vergleicht `exakt_gleich(a, b)`. `ausgabe "Hallo " + name(held)` verbindet, auch mit Zahlen. **Bruch:** `gleich()` und `verbinde()` entfallen.
 - Die Hilfe zu `zeit`, `zeit_bis`, `stunden`, `minuten` und `tage` nennt die Schritte der Uhr: 1 Minute = 90.
