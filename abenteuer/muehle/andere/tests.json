@@ -52,6 +52,16 @@
       {"geh": [1, 4, 2]},
       {"geh": [1, 5, 2], "kampf": "gewonnen", "erwarte": "DER HAUPTMANN FÄLLT", "prüfe": {"jelka_frei": 1}}
     ],
+    "Patzer beim Schleichen": [
+      {"stadt": [3, 4]},
+      {"hinein": [3, 3], "antworte": {"FINDET MEINE JELKA": "ANNEHMEN"}},
+      {"stadt": [10, 4]},
+      {"hinein": [10, 3], "proben": "gelingen", "antworte": {"WOHIN": "WEGKREUZUNG", "DER ALTEN ETWAS": "NEIN", "DIE ALTE MÜHLE": "JA"}, "prüfe": {"dungeon_nr": 1}},
+      {"geh": [0, 1, 2], "ebene": 1},
+      {"geh": [1, 4, 2]},
+      {"warte": 9},
+      {"geh": [1, 5, 2], "proben": "patzer", "kampf": "gewonnen", "erwarte": "STOLPERT ÜBER EINEN LEEREN WEINKRUG", "prüfe": {"jelka_frei": 1}}
+    ],
     "zu spät": [
       {"warte": 200, "erwarte": "ZU SPÄT"}
     ],

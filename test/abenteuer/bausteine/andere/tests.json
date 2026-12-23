@@ -1,7 +1,7 @@
 {
  "tests": {
   "Text im Merker, gebäude einmal": [
-   {"warte": 1, "prüfe": {"losung": "Räbe", "spruch": "Räbe 2", "platz_ok": 1, "proben_ok": 1, "patzer_ok": 1}},
+   {"warte": 1, "prüfe": {"losung": "Räbe", "spruch": "Räbe 2", "platz_ok": 1, "proben_ok": 1, "patzer_ok": 1, "zauber_ok": 1}},
    {"stadt": [6, 4], "prüfe": {"spruch": "Räbe 2", "besuche": 0}},
    {"hinein": [6, 5], "prüfe": {"besuche": 1}},
    {"hinein": [6, 5], "prüfe": {"besuche": 1}}

@@ -151,10 +151,14 @@ signed int __wrap_GUI_dialogbox(unsigned char *bild, char *name, char *text, sig
 	return r;
 }
 void __wrap_GUI_dialog_na(const signed int kopf, char *t) { logge("GUI_dialog_na(%d,%s)", kopf, S(t)); }
-static int kampf_ausgang, proben;	/* Loesungsweg: 0 gewonnen, 1 verloren, 2 geflohen, -1 wirklich auskaempfen (Computerkampf); Proben 1 = gelingen, -1 = misslingen, 0 = Wuerfel */
+static int kampf_ausgang, proben;	/* Loesungsweg: 0 gewonnen, 1 verloren, 2 geflohen, -1 wirklich auskaempfen (Computerkampf); Proben 1 = gelingen, -1 = misslingen, -99 = Patzer, 0 = Wuerfel */
+extern void skript_patzer(int p);
+static int probe(int r) { if (!spielt || !proben) return r; skript_patzer(proben == -99); return proben; }	/* der Wurf davor kann ein Patzer gewesen sein, hier zaehlt nur die Vorgabe */
 signed int __real_test_talent(const struct struct_hero *, const signed int, signed char); signed int __real_test_attrib(const struct struct_hero *, const signed int, const signed int);
-signed int __wrap_test_talent(const struct struct_hero *h, const signed int t, signed char e) { const int r = __real_test_talent(h, t, e); return spielt && proben ? proben : r; }
-signed int __wrap_test_attrib(const struct struct_hero *h, const signed int t, const signed int e) { const int r = __real_test_attrib(h, t, e); return spielt && proben ? proben : r; }
+signed int __wrap_test_talent(const struct struct_hero *h, const signed int t, signed char e) { const int r = __real_test_talent(h, t, e); return probe(r); }
+signed int __wrap_test_attrib(const struct struct_hero *h, const signed int t, const signed int e) { const int r = __real_test_attrib(h, t, e); return probe(r); }
+signed int __real_test_spell(struct struct_hero *, const signed int, signed char);
+signed int __wrap_test_spell(struct struct_hero *h, const signed int t, signed char e) { const int r = __real_test_spell(h, t, e); return h->typus < HERO_TYPE_HEXE || r == -99 ? r : probe(r); }	/* wer nicht zaubern kann oder zu wenig Astralenergie hat, wuerfelt nicht */
 static int flucht_zuletzt;	/* wohin die Flucht aus dem letzten Kampf gefuehrt haette, fuer Tests: *flucht */
 signed int __real_do_fight(const signed int);
 signed int __wrap_do_fight(const signed int id)

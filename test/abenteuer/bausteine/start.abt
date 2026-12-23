@@ -23,6 +23,7 @@ merker besuche
 merker platz_ok
 merker proben_ok
 merker patzer_ok
+merker zauber_ok
 
 bei neues_spiel
   beginn_tag = heute()
@@ -70,6 +71,45 @@ bei neues_spiel
     n = talentprobe(held, talente.schusswaffen, 0)
     c = c + war_patzer()
   patzer_ok = a > 0 und a < 200 und b > 0 und b < 100 und c > 0 und c < 100 und nicht falsche
+  # nimm_held mit dem Gegenstand, der auf dem Platz liegt: danach ist der Rucksack leer. Beim zweiten Helden, der erste trägt, was die Tests brauchen
+  zweiter = 1
+  n = 0
+  für i von plätze.rucksack_1 bis plätze.rucksack_16
+    wenn zweiter.gepäck[i] != gegenstände.kein
+      n = 1
+    solange zweiter.gepäck[i] != gegenstände.kein und nimm_held(zweiter, zweiter.gepäck[i])
+      nichts
+  für i von plätze.rucksack_1 bis plätze.rucksack_16
+    wenn zweiter.gepäck[i] != gegenstände.kein
+      platz_ok = falsch
+  wenn nicht n
+    platz_ok = falsch                    # hatte nichts, dann prüft das hier nichts
+  # Patzer beim Zaubern. Wer nicht zaubern kann oder zu wenig Astralpunkte hat, würfelt nicht und patzt nie, auch gleich nach einem Patzer
+  a = 0
+  b = 0
+  c = 0
+  falsche = 0
+  für jeden wer
+    wenn kann_zaubern(wer)
+      a = a + 1
+      für i von 1 bis 2500
+        n = zauberprobe(wer, zauber.odem_arcanum, 0)
+        b = b + war_patzer()
+        c = c + n
+        wenn n und war_patzer()
+          falsche = 1
+      n = 0
+      für i von 1 bis 5000
+        wenn nicht war_patzer()
+          n = talentprobe(held, talente.klettern, 5)
+      wenn nicht war_patzer()
+        falsche = 1
+      astral_verlust wer, wer.ae
+      wenn zauberprobe(wer, zauber.odem_arcanum, 0) oder war_patzer()
+        falsche = 1
+    sonst wenn zauberprobe(wer, zauber.odem_arcanum, 0) oder war_patzer()
+      falsche = 1
+  zauber_ok = a > 0 und b > 0 und b < a * 60 und c > 0 und nicht falsche
 
 # eigener Gegenstand: Bild und Art vom Kristall, Name, Gewicht und Preis eigen
 gegenstand feuerauge namen.feuerauge

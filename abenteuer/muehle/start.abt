@@ -46,7 +46,11 @@ funktion hauptmann_szene()
       wenn talentprobe(h, talente.schleichen, 0)
         jelka_befreien(texte.lautlos_löst_ihr_jelkas)
         zurück 0
-      ausgabe texte.eine_diele_knarrt_der
+      wenn war_patzer()                # nicht nur misslungen: zwei Zwanzigen
+        ausgabe format(texte.stolpert_über_einen_krug, name(h))
+        schaden h, 1W6
+      sonst
+        ausgabe texte.eine_diele_knarrt_der
   sonst
     ausgabe texte.der_räuberhauptmann_sitzt_wach
     hat_wein = anzahl_gruppe(gegenstände.weinflasche) + anzahl_gruppe(gegenstände.schnapsflasche)

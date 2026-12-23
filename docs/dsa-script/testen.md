@@ -108,7 +108,7 @@ Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine o
 | Angabe | Bedeutung |
 |---|---|
 | `"ab": "Name"` | nur im ersten Schritt eines Tests: erst die Schritte des Tests „Name“, dann diese. So zweigen mehrere Tests von einem gemeinsamen Anfang ab, siehe unten |
-| `"proben": "gelingen"` | ab hier gelingt jede Talent- und Eigenschaftsprobe. Sonst `"misslingen"` oder `"würfeln"` (Anfang) |
+| `"proben": "gelingen"` | ab hier gelingt jede Probe auf Talente, Eigenschaften und Zauber. Sonst `"misslingen"`, `"patzer"` (misslingt, und `war_patzer()` sagt 1) oder `"würfeln"` (Anfang). Wer nicht zaubern kann oder zu wenig Astralpunkte hat, dem misslingt der Zauber immer |
 | `"kampf": "gewonnen"` | ab hier das Ergebnis jedes Kampfs (Anfang). Sonst `"verloren"` oder `"geflohen"`. `"ausspielen"` kämpft wirklich, als Computerkampf ohne Magie, mit den Würfeln des Spiels |
 | `"warte": 12` | so viele Stunden vergehen |
 | `"benutze": "gegenstände.feuerauge"` | der erste Held, der ihn trägt, benutzt den Gegenstand |

@@ -218,6 +218,7 @@ B(zauberprobe) { patzer = 0; return gelungen(test_spell(get_hero(w[0]), w[1], (s
 B(gruppenprobe) { int i; patzer = war_patzer = 0; for (i = 0; i <= 6; i++) if (bereit(i) && gelungen(test_talent(get_hero(i), w[0], (signed char)w[1]))) return i; return -1; }
 B(gruppenprobe_eigenschaft) { int i; patzer = war_patzer = 0; for (i = 0; i <= 6; i++) if (bereit(i) && gelungen(test_attrib(get_hero(i), w[0], w[1]))) return i; return -1; }
 B(war_patzer) { return war_patzer; }
+void skript_patzer(int p) { patzer = p; }	/* fuer Tests, die das Ergebnis der Proben festlegen */
 B(bester_held) { int i, b = -1; for (i = 0; i <= 6; i++) if (bereit(i) && (b < 0 || get_hero(i)->talents[w[0]] > get_hero(b)->talents[w[0]])) b = i; return b; }
 static int traegt(int32_t i) { return bf_lebt_in_gruppe(1, &i); }
 static int stueck(int i, int k, int32_t ding) { const struct inventory *const p = &get_hero(i)->inventory[k]; return !ding || p->item_id != ding ? 0 : g_itemsdat[ding].flags.stackable ? p->quantity : 1; }

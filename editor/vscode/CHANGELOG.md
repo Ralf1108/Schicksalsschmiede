@@ -10,10 +10,11 @@ Die Sprache ist auf naheliegende Schreibfehler durchgesehen: Was früher still d
 - **Kämpfe mit Namen:** `"name": "räuber"` in der Karte, im Skript `kampf(kämpfe.räuber)`. Die `nummer` darf dann fehlen. Mit Vorschlägen, Hilfe, F12 und Umbenennen.
 - `gebäude "Name" einmal`: der Block läuft nur beim ersten Betreten.
 - Truhe: `geld dukaten(1) + silber(5)`, auch gewürfelt: `geld dukaten(1W6)`.
-- **Bruch: `nimm` heißt `nimm_held`** und nennt den Gegenstand statt einer Platznummer: `nimm_held(held, gegenstände.seil)`. Mit einem Platz, `nimm_held(held, plätze.kopf)`, nimmt es weg, was dort liegt. Die Plätze haben Namen, der Editor schlägt sie vor.
+- **Bruch: `nimm` heißt `nimm_held`** und nennt den Gegenstand statt einer Platznummer: `nimm_held(held, gegenstände.seil)`. Mit einem Platz, `nimm_held(held, plätze.kopf)`, nimmt es weg, was dort liegt. Die Plätze haben Namen, der Editor schlägt sie vor. Landet die Nummer eines Platzes über eine Variable, eine Schleife, eine Funktion oder einen Merker dort, wo ein Gegenstand stehen muss, meldet es die Prüfung.
 - **Proben sind ja oder nein:** `wenn talentprobe(held, talente.klettern, 0)` heißt „wenn sie gelingt“, ebenso `eigenschaftsprobe` und `zauberprobe`. Vorher galt das auch bei misslungener Probe. `> 0` geht weiter. **Bruch:** Der Wert -99 für einen Patzer ist weg, dafür gibt es `war_patzer()`, gleich nach der Probe zu fragen. Es stimmt auch bei Zaubern sowie Schuss- und Wurfwaffen, wo das Spiel nie -99 lieferte.
 - **Bruch: Fehler, wo ein Vergleich fehlt:** `wenn besitzer(...)` übersah den ersten Helden, jetzt `>= 0`. Ebenso `zeit 5` und `zeit_bis 8` ohne `stunden()` oder `minuten()` und `dialog` ohne `mit_gesicht` oder `ohne_gesicht`.
 - Meldungen für Anfänger: `==`, `&&`, `else`, `if`, `ja`, ein Doppelpunkt am Zeilenende, falsche Anführungszeichen, vergessene Gruppe (`seil` statt `gegenstände.seil`) und vieles mehr nennen, wie es richtig heißt. Nach einem Fehler folgt keine zweite, falsche Meldung mehr.
+- `tests.json`: `"proben": "patzer"` lässt jede Probe mit einem Patzer misslingen. Die Vorgaben gelten jetzt auch für Zauber, und `war_patzer()` hängt dabei nicht mehr vom Zufall ab. Die Mühle zeigt es beim Schleichen.
 - Hinweis bei einem Dungeon, aus dem nichts hinausführt.
 - Die Prüfung nimmt nur noch `dsa_script 0.9` an, wie das Spiel selbst.
 
