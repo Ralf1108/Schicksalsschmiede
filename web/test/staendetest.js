@@ -47,6 +47,35 @@ let schlecht = 0; const pruefe = (ok, was) => { console.log((ok ? 'ok      ' : '
     pruefe(titel.length === 2 && /eins/.test(titel[0]) && /zwei/.test(titel[1]), 'beide Stände stehen zur Wahl: ' + titel.join(' | '));
     D.on('dialog', d => d.accept()); await D.click('#gemerkt-weg'); await melde(D, 'Verworfen');
     pruefe((await D.evaluate(async () => (await standLesen()).map(s => s.ordner))).join() === 'eins', 'Verwerfen löscht nur den gewählten');
+    // 5. Bearbeiteter Stand: das Original bleibt in der Liste, Titel und Grundlage kommen aus der heutigen start.abt
+    const w = await D.evaluate(async () => { const a = ABENTEUER.find(x => x.ordner === 'vorlage'), vorher = ABENTEUER.length; M.FS.mkdirTree('/abenteuer/vorlage'); M.FS.writeFile('/abenteuer/vorlage/start.abt', 'dsa_script 0.9\nabenteuer "Neuer Titel"\nergänzt "suedweg"\n');
+      await standMerken(a); for (let i = 0; i < 2; i++) standAufnehmen((await standLesen()).find(s => s.schluessel === a.schluessel)); const n = gewaehlt(); return [ABENTEUER.length - vorher, ABENTEUER.includes(a), n.titel, n.ergaenzt].join('|'); });
+    pruefe(/^1\|true\|Neuer Titel \(bearbeitet.*\|suedweg$/.test(w), 'Original bleibt, Titel und Grundlage neu: ' + w);
+
+    // 6. ZIP: Umlaute, wie Windows sie schreibt, und beschädigte Dateien
+    const z = await D.evaluate(async () => { const zip = Zip.schreiben([{ name: 'bilder/gr##e.png', daten: new Uint8Array([1, 2, 3, 4]) }]); for (let i = 0; i < zip.length - 1; i++) if (zip[i] === 35 && zip[i + 1] === 35) { zip[i] = 0x94; zip[i + 1] = 0xe1; }
+      const name = (await Zip.lesen(zip.buffer))[0].name; zip[30 + 16] ^= 1; return name + '|' + await Zip.lesen(zip.buffer).then(() => 'gelesen', e => e.message); });
+    pruefe(/^bilder\/größe\.png\|Die ZIP-Datei ist beschädigt: bilder\/größe\.png/.test(z), 'ZIP: ' + z);
+    await D.close(); await C.close(); await B.close(); await A.close();
+
+    // 7. Der Browserspeicher antwortet einmal nicht: melden, der nächste Klick startet. Absturz heißt Absturz
+    const E = await seite(); E.on('dialog', d => d.accept());
+    await E.evaluate(() => { const echt = M.FS.syncfs; M.FS.syncfs = (l, f) => { M.FS.syncfs = echt; f(new Error('Verbindung weg')); }; }); await E.selectOption('#abenteuer', { index: 0 }); await E.evaluate(() => { $('mit-editor').checked = false; }); await E.click('#los');
+    pruefe(await melde(E, 'Verbindung weg') && await E.isVisible('#start'), 'Speicher antwortet nicht: ' + await E.textContent('#meldung'));
+    await E.click('#los'); pruefe(await E.waitForFunction(() => !document.getElementById('spiel').hidden, null, { timeout: 30000 }).then(() => true, () => false), 'zweiter Klick startet'); await E.waitForTimeout(3000);
+    await E.evaluate(() => dispatchEvent(new ErrorEvent('error', { error: new WebAssembly.RuntimeError('memory access out of bounds') }))); await E.click('[data-ende]');
+    pruefe(await melde(E, 'abgestürzt: memory access'), 'Absturz: ' + await E.textContent('#meldung')); await E.close();
+
+    // 8. Browserspeicher voll: der Editor warnt, nach dem Ende gibt es den Stand als ZIP und keine falsche Zusage
+    const F = await seite(); F.on('dialog', d => d.accept());
+    await F.evaluate(() => { const echt = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (w, k) { if (String(k).startsWith('stand:')) throw new DOMException('voll', 'QuotaExceededError'); return echt.call(this, w, k); };
+      $('abenteuer').selectedIndex = ABENTEUER.findIndex(a => a.ordner === 'vorlage' && !a.gemerkt); $('abenteuer').dispatchEvent(new Event('change')); $('mit-editor').checked = true; });
+    await F.click('#los'); await F.waitForFunction(() => window.monaco?.editor.getModels().length, null, { timeout: 40000 }); await F.waitForTimeout(2000);
+    await F.evaluate(() => { const m = monaco.editor.getModels().find(m => /start\.abt/.test(m.uri.path)); m.setValue(m.getValue() + '\n# neu\n'); }); await F.click('#ed-speichern');
+    pruefe(await F.waitForSelector('#ed-warnung', { state: 'visible', timeout: 10000 }).then(() => true, () => false), 'Editor warnt bei vollem Speicher');
+    await F.click('#ed-hauptmenue'); await melde(F, 'beendet');
+    const m = await F.textContent('#meldung'); pruefe(/ließen sich nicht/.test(m) && !/sind gemerkt/.test(m) && await F.isVisible('#zip-holen'), 'nach dem Ende: ' + m);
+    const [dl] = await Promise.all([F.waitForEvent('download', { timeout: 10000 }), F.click('#zip-holen')]); pruefe(fs.readFileSync(await dl.path()).includes('# neu'), 'ZIP enthält die Änderung');
     pruefe(!fehler.length, 'keine Fehler in der Seite ' + fehler.join(' | '));
   } finally { await b.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
   console.log(schlecht ? `NICHT BESTANDEN: ${schlecht}` : 'BESTANDEN'); process.exit(schlecht ? 1 : 0);

@@ -20,7 +20,7 @@ https://ralf1108.github.io/Schicksalsschmiede/ baut die Action `.github/workflow
 - `bauen_web.py`: Übersetzen und Linken. `-fpack-struct=1` nur für die Spielmodule, nicht für die Plattformdateien.
 - `seite/`: Startseite. Sucht im gewählten Ordner die nötigen Dateien und legt sie im Browser ab (IDBFS, `/spiel`). Es zählt nur die Ebene mit `SCHICK.DAT`, dazu die Musik: Unterordner wie `SPIELSTAND` oder `TEMP` überschrieben sonst Spielstände. Sind im Browser andere Spielstände oder Helden, fragt die Seite vor dem Ersetzen.
 - Ein Spiel zur Zeit: `navigator.locks` (`dsa-spielstaende`). Ein zweiter Tab startet nicht, denn beide schrieben denselben Speicher ganz zurück.
-- Knöpfe unter dem Bild auf dem Handy: Kreuz, „Menü“ (rechte Maustaste), „Beenden“ mit Rückfrage. Unter 760 Punkten Breite oder 500 Höhe liegt der Editor über dem Spiel (`SCHMAL` in `start.js`, dieselbe Grenze in `index.html`), ☰ blendet dort die Dateiliste ein und aus.
+- Knöpfe unter dem Bild auf dem Handy: Kreuz, „Menü“ (rechte Maustaste), „Beenden“ mit Rückfrage. Breiter, aber hochkant (Tablet): Editor oben, Spiel darunter, damit die Bildschirmtastatur das Spiel verdeckt und nicht den Text. Unter 760 Punkten Breite oder 500 Höhe liegt der Editor über dem Spiel (`SCHMAL` in `start.js`, dieselbe Grenze in `index.html`), ☰ blendet dort die Dateiliste ein und aus.
 - `Nativ/platform/dsa_platform_sdl2.cpp`, Abschnitte `__EMSCRIPTEN__`: Kontrolle an den Browser abgeben (Asyncify), keine Signalbehandlung, Touch-Knöpfe, Sichern nach dem Speichern.
 
 - `bauen_web.py` kopiert jeden Ordner aus `abenteuer/` nach `dist/abenteuer/` und schreibt `liste.json`. Die Startseite zeigt sie als Auswahl, übergeben wird `--abenteuer` (Umgebungsvariablen wirken nach dem Laden nicht mehr).

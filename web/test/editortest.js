@@ -66,6 +66,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
     pruefe(!(await p.isVisible('#editor')) && await p.isVisible('#leiste [data-editor]'), 'Handy: erst das Spiel, Knopf Editor in der Leiste');
     await bild('spiel');
     await p.click('#leiste [data-editor]'); await p.waitForTimeout(500);
+    pruefe(!(await p.isVisible('#ed-dateien')), 'Handy: Dateiliste anfangs eingeklappt'); await p.click('#ed-baum'); pruefe(await p.isVisible('#ed-dateien'), 'Handy: ☰ zeigt die Dateiliste');
     pruefe(await p.isVisible('#editor'), 'Handy: Editor nach dem Knopf sichtbar');
   } else {
     pruefe(await p.isVisible('#editor') && await p.isVisible('#canvas') && !(await p.isVisible('#leiste [data-editor]')), 'PC: Spiel und Editor nebeneinander');

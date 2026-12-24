@@ -224,6 +224,8 @@ const Editor = (() => {
   async function hochladen(liste) {
     const L = [...liste].filter(d => d.size || d.type);
     if (!L.length) return;
+    const umlaut = L.filter(d => /\.(abt|json)$/i.test(d.name) && /[^\w.-]/.test(d.name));
+    if (umlaut.length) { status(`Nicht übernommen: ${umlaut.map(d => d.name).join(', ')}. Bei Skripten und Karten gehen im Dateinamen nur Buchstaben ohne Umlaute, Ziffern, _ und -.`, 'schlecht'); return; }
     const falsch = L.filter(d => !/^[\wäöüÄÖÜß.-]+\.[a-z0-9]+$/i.test(d.name));
     if (falsch.length) { status(`Nicht übernommen: ${falsch.map(d => d.name).join(', ')}. Nur Buchstaben, Ziffern, _ - und ein Punkt vor der Endung, keine Ordner.`, 'schlecht'); return; }
     const hier = offen?.startsWith('bilder/') ? offen.slice(0, offen.lastIndexOf('/') + 1) : 'bilder/';   // Bilder: in den Bilderordner der offenen Datei, sonst nach bilder/
@@ -268,7 +270,7 @@ const Editor = (() => {
   function neueDatei() {
     const n = (prompt('Name der neuen Datei, zum Beispiel teil2.abt oder keller.json:') || '').trim();
     if (!n) return;
-    if (!/^[\wäöüß-]+\.(abt|json)$/i.test(n)) { alert('Nur Buchstaben, Ziffern, _ und -, Endung .abt oder .json.'); return; }
+    if (!/^[\w-]+\.(abt|json)$/i.test(n)) { alert('Im Dateinamen gehen nur Buchstaben ohne Umlaute, Ziffern, _ und -, dahinter .abt oder .json.'); return; }
     const voll = zielordner(n) + n;
     if (dateien().includes(voll)) { zeigen(voll); return; }
     ordnerAnlegen(voll); M.FS.writeFile(pfad(voll), n.endsWith('.json') ? '{\n}\n' : 'dsa_script 0.9\n\n'); zeigen(voll);
@@ -489,7 +491,7 @@ const Editor = (() => {
     });
     for (const n of dateien()) { const t = n.split('/'); if (t[0] === 'bilder' && t.length > 2) zu.add(t.slice(0, 2).join('/')); }   // Hausbilder und Wände: 20 Dateien je Haus, erst auf Klick
     zeigen(dateien().includes('start.abt') ? 'start.abt' : dateien().find(n => TEXT.test(n)));
-    status('Ändern, dann Speichern (Strg+S). Das Spiel lädt das Abenteuer neu.');
+    status(`Ändern, dann Speichern${matchMedia('(pointer: coarse)').matches ? '' : ' (Strg+S)'}. Das Spiel lädt das Abenteuer neu.`);
     pruefen(false);
   }
 
@@ -500,7 +502,9 @@ const Editor = (() => {
   $('ed-hauptmenue').onclick = () => zumHauptmenue();
   $('ed-neu').onclick = () => neueDatei();
   $('ed-loeschen').onclick = () => dateiLoeschen();
-  $('ed-baum').onclick = () => { const weg = document.body.classList.toggle('ohne-baum'); $('ed-baum').setAttribute('aria-expanded', String(!weg)); ed?.layout(); };
+  const baumZeigen = an => { document.body.classList.toggle('ohne-baum', !an); $('ed-baum').setAttribute('aria-expanded', String(an)); ed?.layout(); };
+  $('ed-baum').onclick = () => baumZeigen(document.body.classList.contains('ohne-baum'));
+  if (matchMedia('(max-width: 600px)').matches) baumZeigen(false);   // Handy hoch: erst der Text, die Liste kommt mit ☰
   $('ed-zurueck').onclick = () => zurueck();
   $('ed-vor').onclick = () => vor();
   $('ed-pruefen').onclick = () => pruefen(true);
