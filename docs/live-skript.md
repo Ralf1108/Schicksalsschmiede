@@ -45,12 +45,12 @@ VS Code ist kostenlos und hat schon alles außer der Sprache. Zu bauen ist nur, 
 
 Bedienung für Autoren: [editor.md](dsa-script/editor.md). Code: `Nativ/abenteuer/neuladen.c`, Test: `pruefe.mjs --neuladen`.
 
-**Auslöser:** F9 (`dsa_platform_sdl2.cpp` setzt `abenteuer_neuladen_taste`) oder, mit `DSA_BEOBACHTEN=1`, eine geänderte Datei im Ordner. Das Spiel vergleicht höchstens einmal je Sekunde Name, Größe und Zeit aller Dateien, eine Ebene Unterordner eingeschlossen, und lädt erst, wenn der Ordner eine Sekunde lang gleich bleibt. Nach dem Laden steht drei Sekunden lang „NEU GELADEN.“ in der Ortszeile, ohne Wegklicken; ein Fehler kommt weiter als Fenster.
+**Auslöser:** F9 (`dsa_platform_sdl2.cpp` setzt `abenteuer_neuladen_taste`) oder, mit `DSA_BEOBACHTEN=1`, eine geänderte Datei im Ordner. Das Spiel vergleicht höchstens einmal je Sekunde Name, Größe und Zeit aller Dateien, drei Ebenen Unterordner eingeschlossen (`bilder/gebaeude/<name>/`, seit 24.12.2026), und lädt erst, wenn der Ordner eine Sekunde lang gleich bleibt. Nach dem Laden steht drei Sekunden lang „NEU GELADEN.“ in der Ortszeile, ohne Wegklicken; ein Fehler kommt weiter als Fenster.
 
 **Ruhige Stelle:** zu Beginn eines Durchgangs von `game_loop()` (`Quelle/seg002.c`), wenn kein Kampf läuft und die Gruppe in einem Ort oder Dungeon steht. In Gebäuden und auf Reisen laufen eigene Schleifen, dort wartet der Wunsch.
 
 **Ablauf:** Neu laden ist Speichern und Laden ohne Datei dazwischen. Das Laden eines Spielstands kann eigenständige Abenteuer schon in einer neueren Fassung öffnen (`paket.c`), genau das wird hier genutzt.
-1. `load_area_description(0)` schreibt Karte, Automap und Orte des Gebiets nach `TEMP`, `abenteuer_sichern()` den Stand des Abenteuers nach `TEMP/PHEX2.LTX`.
+1. `load_area_description(0)` schreibt Karte, Automap und Orte des Gebiets nach `TEMP`, `abenteuer_sichern()` den Stand des Abenteuers nach `TEMP/PHEX2.LTX`. Geht das nicht, bleibt es bei der alten Fassung.
 2. Jedes Modul nennt in einer Liste die Variablen, die das geladene Abenteuer bestimmen (`zustand.h`: `skript.c`, `skript_abenteuer.c`, `daten.c`, `welt.c`, `ressourcen.c`, `abenteuer.c`, `pruefung.c`). Ihr Abbild vom Programmstart wird eingesetzt, das aktuelle beiseitegelegt. Dann lädt `abenteuer_neu_einlesen()` wie beim Start: ergänztes Abenteuer, Skripte, JSON-Dateien, Prüfung.
 3. Gelungen: `abenteuer_lesen()` und `abenteuer_geladen()` wie nach dem Laden eines Spielstands. Fehler: das beiseitegelegte Abbild zurück, dazu die Tabellen des Spiels, die das Laden füllt (Orte und Wege der Landkarte), Meldung im Spiel.
 
@@ -62,7 +62,7 @@ Bedienung für Autoren: [editor.md](dsa-script/editor.md). Code: `Nativ/abenteue
 
 **Grenzen:**
 - Ein Abenteuer, das die Schicksalsklinge ergänzt, hat keinen eigenen Stand. Neu geladen werden nur seine Skripte, Merker gehören dort dem Spiel und bleiben ohnehin.
-- Wird ein Bild (PNG) geändert, ohne neu zu laden, und ist es kaputt, beendet das Spiel sich beim Anzeigen wie bisher. Neu laden prüft alle Bilder vorher.
+- Wird ein Bild (PNG) geändert, ohne neu zu laden, und ist es kaputt, zeigt das Spiel Ersatz (schwarzes Ortsbild, leeres Porträt, Karte des Spiels) und schreibt die Ursache ins Protokoll. Neu laden prüft alle Bilder vorher.
 - Fallen Wege der eigenen Welt weg, bleiben ihre alten Einträge in der Tabelle des Spiels stehen, erreichbar sind sie nicht mehr.
 
 ### Stufe 2: Erweiterung für VS Code (gebaut am 16.12.2026)

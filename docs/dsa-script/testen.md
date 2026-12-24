@@ -81,13 +81,15 @@ Beide sind freiwillig, das Spiel liest sie nicht, und in die Browser-Fassung kom
 {
   "schritte": [
     {"stadt": [6, 4]},
-    {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH"}},
+    {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUSCHEN"}},
     {"geh": [0, 2, 1], "truhe": [1, 1]},
     {"geh": [0, 8, 10]},
     {"hinein": [6, 3]}
   ]
 }
 ```
+
+Der zweite Test hier stammt aus einem Abenteuer mit Frist, die Vorlage hat keine:
 
 ```
 {
@@ -120,7 +122,7 @@ Jeder Test und die Lösung beginnen ein neues Spiel. Ein Schritt enthält eine o
 | `"truhe": [x, y]` | die Truhe auf dem Nachbarfeld öffnen und alles nehmen |
 | `"übernimm": "../anderes"` | erst ein anderes Abenteuer bis `abenteuer_ende` spielen, nach seiner `loesung.json`, dann hier mit HELDEN ÜBERNEHMEN beginnen. Mit einem Test von dort: `["../anderes", "Name des Tests"]`. Steht als erster Schritt |
 | `"antworte": {"Teil der Frage": "Teil der Antwort"}` | gilt für diesen Schritt, alles in Großbuchstaben. Kommt dieselbe Frage mehrmals: `["erste", "zweite"]`. Gilt auch für „Wer feilscht?“ und Eingaben. Ja-Nein-Fragen ohne Angabe bekommen Ja, Heldenwahlen den ersten Helden |
-| `"erwarte": "TEXT"` | nur in `tests.json`: dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon |
+| `"erwarte": "TEXT"` | nur in `tests.json`: dieser Text muss in diesem Schritt erscheinen. `A\|B`: einer davon. Ein Kampf meldet sich als `KAMPF` und seine Nummer. Kämpfe mit `name` bekommen sie vom Spiel, und sie verschiebt sich, wenn einer dazukommt. Schreib dann nur `KAMPF` |
 | `"prüfe": {"merker": 1}` | nur in `tests.json`: danach muss der Merker diesen Wert haben, auch ein Text: `{"losung": "Rabe"}`. Auch `ort`, `x`, `y`, `dungeon_nr` |
 
 Versetzt eine `stelle` die Gruppe auf derselben Ebene, endet `geh` dort. Auf dem Zielfeld gilt das immer, auch für das Zurückschieben auf das Feld davor („Die Tür ist verschlossen“). Unterwegs gilt es, wenn die Gruppe woanders steht als vorher. Ein Weg, den nur das Skript kennt, etwa eine Rutsche, ist also ein `geh` auf das Feld, das sie auslöst.

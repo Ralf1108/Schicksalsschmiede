@@ -46,6 +46,29 @@ Geprüft sind die Regeln mit zwei Probebefehlen, die es nur in den Tests gibt (`
 
 **Heute gilt 0.9**, noch nicht festgeschrieben (seit 16.12.2026, vorher hieß der Stand schon 1.0 und 1.1). Geprüft: Die öffentlichen Befehle, Merker, Ereignisse und Namen setzen keine Orte, Wege, Personen oder Kämpfe Thorwals voraus. Was nur die Schicksalsklinge braucht (`orte.*`, `landwege.*`, `personen.*`, `kämpfe.*`, Begegnungen am Weg), ist innen.
 
+## Wo was im Code steht
+
+Diese Datei hat unten einen erzeugten Teil, eigene Abschnitte gehören über die Marke „Ab hier erzeugt“. Alles in `Nativ/abenteuer/`, wenn nichts anderes dabeisteht.
+
+| Thema | Stelle |
+|---|---|
+| Feste Namen mit Umlauten | `umlaute()` in `Nativ/tools/skript_tabellen.py` macht sie aus den Namen des C-Codes (Ausnahmen dort). Meldungen gehen durch `skript_mit_umlauten()` (`skript.c`) und zeigen eigene Namen so, wie der Autor sie schreibt |
+| Werte eines Helden (`wer.le`, `wer.talent[…]`) | Übersetzer: `suche_wert()` und `platz()` in `skript.c`, dahinter die Merker `held.*` |
+| Texte | jeder liegt doppelt da: in Großbuchstaben zum Anzeigen, dahinter wie geschrieben (`skript_text_roh()`). Text im `merker`: `dauertext()` in `skript.c`, im Spielstand als `$` und Hex |
+| Art eines Werts (Text, Zahl, keiner) | `typ` im Übersetzer. Fehlende Vergleiche bei Suchen und Fragen meldet `kein_nackter_wert()` |
+| Platz statt Gegenstand (`plätze.kopf`) | der Übersetzer macht aus `nimm_held` den inneren Befehl `nimm_vom_platz`. Kommt die Nummer über Variable, Schleife, Funktion oder Merker, meldet es `struct herkunft` in `skript.c` |
+| Schreibweisen anderer Sprachen (`==`, `&&`, `else`) | `falsches_zeichen()` und `unbekannt()` in `skript.c`, neue dort ergänzen |
+| Kämpfe mit Namen | Nummern vergibt `daten_kampfnummern()` (`daten.c`), der Spielstand findet sie über den Namen |
+| Proben | liefern Skripten 1 oder 0, den Wert des Spiels nur innere Befehle wie `talentprobe_wert`. `war_patzer()` liest die Würfe in `abenteuer_wuerfel()` mit, weil der Rückgabewert es bei Zaubern und Fernkampf nicht sagt. `"proben"` in `tests.json` legt auch Zauber und den Patzer fest |
+| Freiwilliges `flucht` im Kampf | Ersatz in `DNG_fight()`, `Quelle/seg076.c` |
+| Eigene Gebäudearten und Aussehen | `daten.c` und `welt.c`, Puffer `g_town_tex[6..]`, bis zu 16 je Stadt |
+| Helden mitbringen | `staende()` und `stand_helden()` in `paket.c`, nur lesend |
+| Helden zurückholen | `abenteuer_rueckkehr()` in `paket.c`, Haken in `load_game_state()` (`Quelle/seg026.c`). Beides braucht denselben Ordner für Spielstände |
+| Helden in den Original-Spielstand | `abenteuer_heimkehr()` in `paket.c`, tauscht nur die Heldenblöcke und ihre Zeitgeber, davor `.BAK` |
+| Dateien sicher ersetzen | `datei_sicher_schreiben()` und `datei_ersetzen()` in `paket.c`, auch für den Spielstand selbst (`save_game_state()`, `Quelle/seg026.c`) |
+| JPG als Eingabe | `editor/vscode/bild.js`, `hausbilder.js`, Decoder `jpeg.js` (aus jpeg-js). Im Spiel bleibt PNG |
+| Fassungen 1.0 und 2.0 der Sprache | kennt nur der Test mit `DSA_TESTFASSUNGEN` |
+
 ## Technik
 
 - `skript.c` übersetzt in einfache Anweisungen für einen Stapelrechner. Das Laden dauert Millisekunden.

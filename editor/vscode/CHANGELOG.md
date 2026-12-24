@@ -1,5 +1,30 @@
 # Neues in DSA Script für VS Code
 
+## Noch nicht veröffentlicht
+
+Zweite Durchsicht. Nichts zum Umstellen.
+
+**Spiel**
+- Speichern ersetzt den alten Spielstand erst, wenn der neue ganz geschrieben ist. Bei voller Platte blieb bisher eine unbrauchbare Datei zurück, jetzt bleibt der alte Stand, und die Helden verlieren keine Abenteuerpunkte.
+- Unter Windows konnte ein Virenscanner oder Cloud-Abgleich das Ersetzen einer Datei stören, und sie fehlte danach ganz.
+- Lässt sich die Gruppe am Ende eines Abenteuers nicht aufheben, sagt es das Spiel. Bisher bot es dann die Helden eines früheren Durchgangs für den Original-Spielstand an.
+- Neu laden: Lassen sich die Merker nicht sichern, läuft die alte Fassung weiter. Bisher konnte ein alter Stand der Merker zurückkommen.
+- Neue Hausbilder und Wandbilder erscheinen im laufenden Spiel von selbst, bisher erst nach F9.
+- Ein beschädigtes Bild beendet das laufende Spiel nicht mehr, es zeigt Ersatz.
+- Der Name eines Dungeons wechselt mit der Sprache.
+
+**Prüfung**
+- Benutzte Häuser in `bilder/gebaeude/` heißen nicht mehr „ungenutzt“, wenn `ressourcen.json` nichts aus `bilder/` nennt.
+- Bricht die Prüfung ab, zeigt die Erweiterung das und nicht „in Ordnung“.
+
+**Webseite**
+- Kann der Browser deine Änderungen nicht speichern, warnt der Editor und bietet sie nach dem Ende als ZIP an.
+- „Spiel starten“ blieb ohne Meldung wirkungslos, wenn der Browserspeicher einmal nicht antwortete.
+- Das Original eines bearbeiteten Abenteuers bleibt in der Liste. Neuer Titel und `ergänzt` gelten auch für den gemerkten Stand.
+- ZIP aus dem Windows-Explorer: Umlaute in Dateinamen stimmen. Beschädigte und mit Passwort geschützte ZIPs nennt die Seite beim Namen.
+- Ein Absturz heißt Absturz und nicht „beendet“.
+- Tablet hochkant: Editor oben, Spiel darunter, beide in voller Breite. Handy hochkant: Der Editor beginnt mit dem Text, ☰ zeigt die Dateien.
+
 ## 0.9.2 (24.12.2026)
 
 Eine Durchsicht von Spiel, Erweiterung und Webseite. Nichts zum Umstellen.

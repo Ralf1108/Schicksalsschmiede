@@ -2,8 +2,8 @@
 
 Eigene Bilder sind normale PNG-Dateien im Ordner deines Abenteuers. So geht es:
 
-1. **Umwandeln:** In VS Code Rechtsklick auf ein JPG oder PNG im Abenteuer, `Als Spielbild umrechnen`, dann die Art wählen (Ortsbild, Porträt, Gegenstand, Landkarte). Daneben entsteht ein PNG in Größe und Farben des Spiels, aus `tempel.jpg` wird `tempel.png`, aus einem PNG `<name>_spiel.png`. Ohne VS Code: `node editor/vscode/bild.js ort tempel.jpg bilder/tempel_alt.png`, oder mit Python `python abenteuer/bild.py ort …` (`pip install pillow`). Ins Spiel kommt nur PNG, das JPG darf liegen bleiben.
-2. **Eintragen:** in `allgemein/ressourcen.json` einen Namen geben: `"tempel_alt": "bilder/tempel_alt.png"`.
+1. **Umwandeln:** In VS Code Rechtsklick auf ein JPG oder PNG im Abenteuer, `Als Spielbild umrechnen`, dann die Art wählen (Ortsbild, Porträt, Gegenstand, Landkarte). Daneben entsteht ein PNG in Größe und Farben des Spiels, aus `tempel.jpg` wird `tempel.png`, aus einem PNG `<name>_spiel.png`. Ohne VS Code: `node editor/vscode/bild.js ort tempel.jpg bilder/tempel.png`, oder mit Python `python abenteuer/bild.py ort …` (`pip install pillow`). Ins Spiel kommt nur PNG, das JPG darf liegen bleiben (die Prüfung nennt es dann als ungenutzt, das stört nicht).
+2. **Eintragen:** in `allgemein/ressourcen.json` einen Namen geben: `"tempel_alt": "bilder/tempel.png"`, mit genau der Datei aus Schritt 1.
 3. **Benutzen:** im Skript `bild ressourcen.tempel_alt`.
 
 | Was | `bild.py` mit | Größe |

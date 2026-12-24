@@ -80,4 +80,4 @@ Wohin ein Wegweiser führt, steht nur beim Weg: Jeder Weg, der an diesem Wegweis
 
 52 Orte und Kreuzungen zusammen, 59 Wege, 5 Wege je Wegweiser, 15 Stellen je Weg und 150 insgesamt, 255 Meilen je Weg, 15 Dungeons, 149 Gebäudefelder je Stadt. Seewege gibt es für eigene Orte noch nicht.
 
-Geprüft durch automatisches Durchspielen: Reise, Stellen am Weg, in der Stadt und im Dungeon, `einmal`, Felder mit Namen, Kreuzung, Umkehren, Speichern und Laden, Herberge und Krämer betreten, `gebäude` mit `sonder`, Dungeon aus der Stadt betreten und über `ausgang` verlassen. Noch nicht ausprobiert: Dungeon von einer Kreuzung oder vom Weg aus, `auf_karte`, `tempo`, `begegnungen`, Einkaufen und Übernachten in eigenen Städten.
+Geprüft durch automatisches Durchspielen: Reise, Stellen am Weg, in der Stadt und im Dungeon, `einmal`, Felder mit Namen, Kreuzung, Umkehren, Speichern und Laden, Herberge und Krämer betreten, `gebäude` mit `sonder`, Dungeon aus der Stadt oder von einer Kreuzung betreten und über `ausgang` verlassen. Noch nicht ausprobiert: Dungeon vom Weg aus, `auf_karte`, `tempo`, `begegnungen`, Einkaufen und Übernachten in eigenen Städten.

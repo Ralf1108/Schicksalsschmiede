@@ -20,7 +20,7 @@ Tasten, Hilfe unter der Maus, Einstellungen und was tun, wenn etwas klemmt: alle
 
 - **Eigenes Abenteuer:** „Eigenes Abenteuer als ZIP wählen“ neben der Auswahl. Das ZIP macht VS Code mit Strg+Umschalt+P, `Als ZIP`.
 - **Bilder und Dateien:** in den Editor ziehen oder „Hochladen“. Bilder landen in `bilder/`.
-- **Sichern:** „Als ZIP herunterladen“. Der letzte Stand bleibt außerdem im Browser und steht beim nächsten Besuch als „bearbeitet“ in der Liste.
+- **Sichern:** „Als ZIP herunterladen“. Der Stand jedes bearbeiteten Abenteuers bleibt außerdem im Browser und steht beim nächsten Besuch als „bearbeitet“ in der Liste, solange du die Daten des Browsers nicht löschst.
 - **Editor ausblenden:** „Ausblenden“ oben, „Editor“ unten holt ihn zurück. Auf dem Handy liegt der Editor über dem Spiel.
 - **Prüfen:** läuft beim Öffnen und nach jedem Speichern, auch von Hand mit „Prüfen“. Fehler und Hinweise wie in VS Code, als Marke im Text und als Liste. Der Knopf zeigt das Ergebnis: ✓, ⚠ mit der Zahl der Hinweise oder ✕ mit der Zahl der Fehler.
 - **Springen:** Strg+Klick oder F12 springt zur Stelle, wo ein Name steht, auch in eine andere Datei. ◀ und ▶ (Alt+← und Alt+→, auch die Maustasten zurück und vor) gehen die Stellen zurück und wieder vor.

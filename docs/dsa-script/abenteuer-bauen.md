@@ -317,7 +317,7 @@ Mit der Zeile `abenteuer "Titel"` im Skript ist das Abenteuer eigenständig:
 - Die Handlung der Schicksalsklinge ist abgeschaltet.
 - Beim Start fragt das Spiel „Neu beginnen“ oder „Spielstand laden“. Neu beginnt die Gruppe aus `START___.GAM`, dann läuft `bei neues_spiel`. Gibt es Spielstände der Schicksalsklinge oder beendete Abenteuer, steht dort auch „Helden übernehmen“, siehe [Helden mitbringen](gegenstaende-figuren.md#helden-mitbringen).
 - `stufe 3` sagt, ab welcher Stufe das Abenteuer gedacht ist. Zu schwache Helden nennt das Spiel beim Start.
-- Spielstände liegen getrennt in `SPIELSTAND/<Ordnername>` im Spielordner.
+- Spielstände liegen je Abenteuer getrennt in `SPIELSTAND/<Ordnername>`: beim Spiel aus der Erweiterung unter `DSA-Abenteuer\Spielstaende` in deinem Benutzerordner, sonst im Spielordner oder in `DSA_SAVE_DIR`.
 - `merker name` legt eigene Merker an, die im Spielstand stehen.
 
 Einzelne Teile der Schicksalsklinge lassen sich auch ändern, statt ein neues Abenteuer zu bauen: [intern.md](intern.md).

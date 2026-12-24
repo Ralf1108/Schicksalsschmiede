@@ -38,9 +38,11 @@ Notizen aus der Entwicklung, für die Arbeit am Spiel und an der Sprache. Wer nu
 
 - **Fenster verändern ihren Text** (geprüft, 24.12.2026): `GUI_count_lines()` schreibt Umbrüche (`0x0d`) in den übergebenen Text. Wer ihn danach noch braucht, übergibt eine Kopie.
 - **`GUI_name_inflect()` liest hinter das Ende** (geprüft): Namen des Spiels haben Endungen hinter Punkten. Ohne Punkt liest es nach der ersten Null weiter, eigene Namen brauchen darum mehrere Nullen.
-- **Erst daneben schreiben, dann umbenennen** (geprüft): sonst ist nach einem Fehler beim Schreiben auch der alte Spielstand weg. Windows benennt nicht auf eine vorhandene Datei um, sie muss vorher weg.
+- **Erst daneben schreiben, dann umbenennen** (geprüft): sonst ist nach einem Fehler beim Schreiben auch der alte Spielstand weg. Unter Windows nie vorher löschen, sondern `MoveFileExA` mit Ersetzen und ein paar Versuchen: Hält ein anderes Programm die frische Datei fest (Virenscanner, Cloud-Abgleich), wäre sonst die alte weg und die neue nicht da (nachgestellt: 20 von 20 Versuchen, mit `MoveFileExA` keiner).
 - **Pfade vergleichen** immer samt Trennzeichen: `C:\Spiele\DSA` ist auch der Anfang von `C:\Spiele\DSA1`.
 - **IDBFS schreibt den ganzen Stand zurück** (geprüft): Zwei Tabs überschreiben sich gegenseitig, darum die Sperre mit `navigator.locks`.
+- **IndexedDB meldet einen vollen Speicher oft erst beim Abschluss** (gelesen): auf `transaction.oncomplete` warten, nicht nur auf die Anfrage.
+- **Emscripten nennt einen Absturz „Ende mit 0“** (nachgestellt): Ein `RuntimeError` in der Hauptschleife kommt als `onExit`, nicht als `onAbort`. `start.js` merkt ihn sich über das Ereignis `error`.
 
 - **Der Spielstand findet alles unter Name oder Nummer:** Deshalb hält `versionen.json` genau diese Namen fest, nicht Funktionen oder Texte. Eine wiederverwendete Kampfnummer ist gefährlicher als ein entfernter Kampf.
 - **Ohne Spielstand keine Helden:** Wer im eigenen Abenteuer beim Start im Lademenü „Keinen“ wählt oder abbricht, lief früher mit leerer Gruppe herum. Im Original ist das Absicht, dort stellt man die Gruppe im Tempel zusammen. Jetzt fragt das Spiel erneut (`load_game_state()` in `Quelle/seg026.c`, nur vor Spielbeginn).

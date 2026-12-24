@@ -145,6 +145,8 @@ Ein Haus kann anders aussehen als die vier Häuser des Spiels. Eigene Arten steh
 }
 ```
 
+`muehle` und `ruine` sind Ordner in `bilder/gebaeude/`. Ohne Bilder darin meldet die Prüfung einen Fehler. Zum Ausprobieren nimm ein Haus des Spiels, etwa `aussehen.blockhaus`.
+
 | Schlüssel | Bedeutung |
 |---|---|
 | `wie` | **Pflicht.** Was das Gebäude tut: eine `art` aus der Tabelle oben (nicht `tempel`, `markt`, `wegweiser`) oder `wohnhaus` für ein Haus ohne Funktion |
