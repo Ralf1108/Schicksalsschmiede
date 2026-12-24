@@ -1,6 +1,7 @@
 // Neu laden im laufenden Spiel (F9): node test/abenteuer/pruefe.mjs --neuladen
 // Spielt die alte Fassung aus umstellung/ bis zum Hebel, legt die neue Fassung in den Ordner und lädt neu. Danach muss alles
 // so sein wie nach Speichern und Laden mit der neuen Fassung (umstellung.mjs). Dazu: ein Fehler im Skript lässt die alte Fassung weiterlaufen.
+import { volle_platte } from './helden.mjs';
 import fs from 'node:fs';
 const HOCH = 0x48, LINKS = 0x4b, RECHTS = 0x4d, SYMBOL7 = 135;
 export async function neuladen(lade, laufzeitfehler, ordner_alt, ordner_neu) {
@@ -19,6 +20,10 @@ export async function neuladen(lade, laufzeitfehler, ordner_alt, ordner_neu) {
   geh(S, N); gleich('einmal gilt nach dem Neuladen weiter', wert('schluessel'), 70000);
   geh(N, N); geh(O); geh(N, N, N, N, N, W, W, W); tun(SYMBOL7); if (feld(2, 1) === 1) tun(SYMBOL7); geh(W, W, S, S, S, S);
   gleich('am Hebel', wo(), [1, 1, 5]); gleich('Wand offen, Tür offen', [feld(2, 3), feld(2, 1)], [0, 2]);
+
+  // Merker lassen sich nicht nach TEMP schreiben: nicht neu laden, sonst käme ein alter Stand zurück
+  { const auf = volle_platte(M.FS, /PHEX2\.LTX/); gleich('volle Platte: Meldung', /TEMP/.test(neu_laden()), true); auf(); for (const z of [...laufzeitfehler]) if (/TEMP|PHEX2|die Merker lassen/.test(z)) laufzeitfehler.delete(z);
+    gleich('volle Platte: Merker bleiben', [wo(), wert('schluessel'), wert('gold')], [1, 1, 5, 70000, 6]); }
 
   // Fehler im Skript: die alte Fassung läuft weiter, die Meldung nennt Datei und Zeile
   const start = fs.readFileSync(`${ordner_neu}/start.abt`, 'utf8');

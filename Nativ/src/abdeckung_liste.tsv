@@ -274,6 +274,7 @@
 273	seg026	load_game_state
 274	seg026	speichern_ohne_ap
 275	seg026	save_game_state
+275	seg026	save_game_state
 276	seg026	read_chr_temp
 277	seg026	write_chr_temp
 278	seg026	copy_chr_names

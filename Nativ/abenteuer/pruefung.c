@@ -414,12 +414,14 @@ static void gebaeudearten_pruefen(void)
 	}
 }
 /* Ordner, in dem Dateien aus ressourcen.json liegen (etwa bilder/)? Dann ist er kein Bildersatz einer Stadt. Was darin niemand nennt, ist ein Hinweis */
+static int stadtsatz(const char *u) { const struct skript_ort *o; const char *s; int i; for (i = 1; (o = skript_ort(i)); i++) if (!o->kreuzung && (s = daten_stadtbilder(o->datei)) && !strcmp(s, u)) return 1; return 0; }
 static int ressourcenordner(const char *ordner, const char *u)
 {
 	const size_t l = strlen(u); const char *r; char pfad[4400], v[300]; int i, da = 0; DIR *d, *s; struct dirent *e; struct skript_quelle q;
 
 	for (i = 0; !da && (r = skript_ressource_nr(i, NULL)); i++) da = !strncmp(r, u, l) && (r[l] == '/' || !r[l]);
-	if (!da) return 0;
+	if (stadtsatz(u)) return 0;
+	if (!da && strcmp(u, "bilder")) return 0;	/* bilder/ ist immer der Ordner fuer Bilder, auch wenn ressourcen.json nichts daraus nennt */
 	snprintf(pfad, sizeof(pfad), "%s/%s", ordner, u);
 	if (!(d = opendir(pfad))) return 1;
 	while ((e = readdir(d))) {
@@ -429,7 +431,7 @@ static int ressourcenordner(const char *ordner, const char *u)
 		if (!strcmp(v, "bilder/gebaeude")) { aussehen_pruefen(ordner); continue; }	/* eigene Aussehen von Haeusern, nicht aus ressourcen.json */
 		for (i = 0; !genannt && (r = skript_ressource_nr(i, NULL)); i++) genannt = !strcmp(r, v);
 		snprintf(pfad, sizeof(pfad), "%s/%s", ordner, v);
-		if ((s = opendir(pfad))) { closedir(s); if (genannt ? wandsatz(ordner, v) : ressourcenordner(ordner, v)) continue; }
+		if ((s = opendir(pfad))) { closedir(s); if (stadtsatz(v)) { ein_satz(ordner, v); continue; } if (genannt ? wandsatz(ordner, v) : ressourcenordner(ordner, v)) continue; }
 		else if (genannt) continue;
 		snprintf(z, sizeof(z), "%s", v); q.datei = z; q.zeile = 0; hinweis(q, "ressourcen.json nennt das nicht, es bleibt ungenutzt");
 	}

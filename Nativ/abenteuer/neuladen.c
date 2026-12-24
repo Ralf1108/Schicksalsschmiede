@@ -66,7 +66,7 @@ static int hinweis_offen; static time_t hinweis_seit;	/* "NEU GELADEN" in der Or
 
 static void ganz(const char *p, char *z, size_t n) { if (!p) { z[0] = 0; return; } if (!GANZER_PFAD(p, z, n)) snprintf(z, n, "%s", p); }
 
-/* Aenderungen im Ordner erkennen: Name, Groesse und Zeit jeder Datei, eine Ebene Unterordner (Bildersaetze der Staedte) */
+/* Aenderungen im Ordner erkennen: Name, Groesse und Zeit jeder Datei, tief Ebenen Unterordner (bilder/gebaeude/<name>/). quelle/ sind Vorlagen des Autors, das Spiel liest sie nicht */
 static unsigned long fingerabdruck(const char *o, int tief)
 {
 	DIR *d = opendir(o); struct dirent *e; unsigned long summe = 0; char p[4700]; struct stat s;
@@ -76,7 +76,7 @@ static unsigned long fingerabdruck(const char *o, int tief)
 		if (e->d_name[0] == '.') continue;
 		snprintf(p, sizeof(p), "%s/%s", o, e->d_name);
 		if (stat(p, &s)) continue;
-		if (S_ISDIR(s.st_mode)) { if (tief) summe += fingerabdruck(p, 0) * 31; continue; }
+		if (S_ISDIR(s.st_mode)) { if (tief && strcmp(e->d_name, "quelle")) summe += fingerabdruck(p, tief - 1) * 31; continue; }
 		for (c = e->d_name; *c; c++) h = h * 33 + (unsigned char)*c;
 		summe += h ^ ((unsigned long)s.st_size * 2654435761u) ^ ((unsigned long)s.st_mtime * 40503u);	/* Summe: die Reihenfolge im Ordner zaehlt nicht */
 	}
@@ -90,7 +90,7 @@ void abenteuer_neuladen_vorbereiten(const char *o, const char *u)
 	if (!anfang) anfang = abbild(0);
 	ganz(o, ordner, sizeof(ordner)); ganz(u, unten, sizeof(unten));
 	beobachten = b && *b && *b != '0';
-	if (beobachten) { stand_geladen = stand_zuletzt = fingerabdruck(ordner, 1); geprueft = time(NULL); fprintf(stderr, "Neu laden: beobachte %s\n", ordner); }
+	if (beobachten) { stand_geladen = stand_zuletzt = fingerabdruck(ordner, 3); geprueft = time(NULL); fprintf(stderr, "Neu laden: beobachte %s\n", ordner); }
 }
 
 void abenteuer_neuladen_fehler(const char *text)
@@ -120,9 +120,15 @@ int abenteuer_neu_laden(void)
 
 	meldung[0] = 0; wunsch = 0;
 	if (!anfang || !ordner[0]) { snprintf(meldung, sizeof(meldung), "kein Abenteuer aus einem Ordner geladen"); fprintf(stderr, "Neu laden: %s\n", meldung); return 0; }
-	if (beobachten) stand_geladen = stand_zuletzt = fingerabdruck(ordner, 1);	/* auch nach einem Fehler erst bei der naechsten Aenderung wieder */
+	if (beobachten) stand_geladen = stand_zuletzt = fingerabdruck(ordner, 3);	/* auch nach einem Fehler erst bei der naechsten Aenderung wieder */
 	load_area_description(0);	/* Karte, Automap und Orte des Gebiets nach TEMP */
-	abenteuer_sichern();		/* Merker, Gegenstaende, Kaempfe und Aenderungen an eigenen Karten nach TEMP/PHEX2.LTX */
+	if (!abenteuer_sichern()) {	/* sonst kaeme danach ein alter Stand der Merker zurueck */
+		snprintf(meldung, sizeof(meldung), "die Merker lassen sich nicht nach TEMP schreiben, ist die Platte voll?");
+		load_area_description(2);
+		fprintf(stderr, "Neu laden: Fehler, die alte Fassung laeuft weiter: %s\n", meldung);
+		zeigen("NEU LADEN GEHT NICHT, DIE ALTE FASSUNG L\x8e" "UFT WEITER.\x40\x40", meldung);
+		return 0;
+	}				/* Merker, Gegenstaende, Kaempfe und Aenderungen an eigenen Karten nach TEMP/PHEX2.LTX */
 	alt = abbild(1); einsetzen(anfang, 0);
 	abbruch = &sprung;
 	if (!setjmp(sprung)) gut = abenteuer_neu_einlesen(ordner, unten[0] ? unten : NULL, meldung, sizeof(meldung));
@@ -156,7 +162,7 @@ void abenteuer_neuladen_pruefen(void)
 	else if (hinweis_seit && time(NULL) - hinweis_seit >= 3) { hinweis_seit = 0; if (ruhig) g_request_refresh = 1; }
 	if (abenteuer_neuladen_taste) { abenteuer_neuladen_taste = 0; wunsch = 1; }
 	if (beobachten && time(NULL) != geprueft) {	/* hoechstens einmal je Sekunde; erst laden, wenn der Ordner eine Sekunde lang gleich bleibt */
-		const unsigned long f = fingerabdruck(ordner, 1);
+		const unsigned long f = fingerabdruck(ordner, 3);
 		geprueft = time(NULL);
 		if (f != stand_geladen && f == stand_zuletzt) wunsch = 1;
 		stand_zuletzt = f;

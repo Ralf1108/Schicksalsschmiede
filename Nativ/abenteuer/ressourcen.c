@@ -60,9 +60,18 @@ static uint8_t *lies(const char *pfad, int *b, int *h)
 }
 
 /* Ortsbild als ANIS-Daten nach ziel (mindestens 12 + 208 * 135 + 6 + 96 Bytes). 0 = Fehler in meldung */
+static void ortsbild_rahmen(uint8_t *ziel, const uint32_t *pal, int farben)	/* alles um die Bildpunkte herum, wie ein Eintrag aus ANIS */
+{
+	int i; uint32_t j = 12 + ORT_B * ORT_H; uint8_t *const p = ziel + j;
+	ziel[0] = 12; ziel[1] = ziel[2] = ziel[3] = 0;			/* Hauptbild */
+	ziel[4] = (uint8_t)j; ziel[5] = (uint8_t)(j >> 8); ziel[6] = (uint8_t)(j >> 16); ziel[7] = 0;	/* Palettenkopf */
+	ziel[8] = ORT_B; ziel[9] = 0; ziel[10] = ORT_H; ziel[11] = 0;	/* keine Bereiche, also keine Bewegung */
+	p[0] = p[1] = p[2] = p[3] = 0; p[4] = 32; p[5] = 0;	/* 32 Farben, ungepackt */
+	for (i = 0; i < 32; i++) { const uint32_t c = i < farben ? pal[i] : 0; p[6 + 3 * i] = (uint8_t)(c >> 18 & 63); p[7 + 3 * i] = (uint8_t)(c >> 10 & 63); p[8 + 3 * i] = (uint8_t)(c >> 2 & 63); }
+}
 static int ortsbild(const char *pfad, uint8_t *ziel)
 {
-	int b, h, i, j, farben = 1; uint32_t pal[32] = { 0 }; uint8_t *const bild = lies(pfad, &b, &h), *punkt = ziel + 12, *p;
+	int b, h, i, j, farben = 1; uint32_t pal[32] = { 0 }; uint8_t *const bild = lies(pfad, &b, &h), *punkt = ziel + 12;
 
 	if (!bild) return 0;
 	if (b != ORT_B || h != ORT_H) { snprintf(meldung, sizeof(meldung), "ist %d x %d groß, ein Ortsbild muss %d x %d sein", b, h, ORT_B, ORT_H); stbi_image_free(bild); return 0; }
@@ -77,11 +86,7 @@ static int ortsbild(const char *pfad, uint8_t *ziel)
 		punkt[i] = (uint8_t)j;
 	}
 	stbi_image_free(bild);
-	ziel[0] = 12; ziel[1] = ziel[2] = ziel[3] = 0;			/* Hauptbild */
-	j = 12 + ORT_B * ORT_H; ziel[4] = (uint8_t)j; ziel[5] = (uint8_t)(j >> 8); ziel[6] = (uint8_t)(j >> 16); ziel[7] = 0;	/* Palettenkopf */
-	ziel[8] = ORT_B; ziel[9] = 0; ziel[10] = ORT_H; ziel[11] = 0;	/* keine Bereiche, also keine Bewegung */
-	p = ziel + j; p[0] = p[1] = p[2] = p[3] = 0; p[4] = 32; p[5] = 0;	/* 32 Farben, ungepackt */
-	for (i = 0; i < 32; i++) { const uint32_t c = i < farben ? pal[i] : 0; p[6 + 3 * i] = (uint8_t)(c >> 18 & 63); p[7 + 3 * i] = (uint8_t)(c >> 10 & 63); p[8 + 3 * i] = (uint8_t)(c >> 2 & 63); }
+	ortsbild_rahmen(ziel, pal, farben);
 	return 1;
 }
 
@@ -310,12 +315,15 @@ static int karte(const char *pfad, uint8_t *ziel)
 }
 
 /* ---------- fuer das Spiel ---------- */
+/* Das Bild war beim Laden noch gut, der Autor hat es seitdem geaendert: melden und Ersatz zeigen, nicht das Spiel beenden */
+static void kaputt(const char *pfad) { fprintf(stderr, "Skript: %s %s\n", pfad, meldung); fflush(stderr); }
 int abenteuer_eigene_karte(uint8_t *ziel)
 {
-	uint8_t spur[3];
+	static uint8_t neu[KARTE_B * KARTE_H + 2 + 96]; uint8_t spur[3];
 	if (!karte_pfad[0]) return 0;
 	memcpy(spur, ziel + KARTE_B * KARTE_H + 2 + 3 * SPUR, 3);	/* das Rot des Spiels behalten */
-	if (!karte(karte_pfad, ziel)) { fprintf(stderr, "Skript: %s %s\n", karte_pfad, meldung); exit(1); }
+	if (!karte(karte_pfad, neu)) { kaputt(karte_pfad); return 0; }	/* dann die Karte des Spiels */
+	memcpy(ziel, neu, sizeof(neu));
 	memcpy(ziel + KARTE_B * KARTE_H + 2 + 3 * SPUR, spur, 3);
 	return 1;
 }
@@ -323,14 +331,14 @@ int abenteuer_eigenes_ortsbild(signed int nr, uint8_t *ziel)
 {
 	const char *const pfad = skript_ressource_pfad('a', nr, NULL);
 	if (!pfad) return 0;
-	if (!ortsbild(pfad, ziel)) { fprintf(stderr, "Skript: %s %s\n", pfad, meldung); exit(1); }	/* hat die Pruefung beim Start schon gesehen */
+	if (!ortsbild(pfad, ziel)) { const uint32_t schwarz = 0; kaputt(pfad); memset(ziel + 12, 0, ORT_B * ORT_H); ortsbild_rahmen(ziel, &schwarz, 1); }	/* 0 hiesse Bild des Spiels, dessen Nummern enden bei 36 */
 	return 1;
 }
 int abenteuer_eigenes_portraet(signed int nr, uint8_t *ziel)
 {
 	const char *const pfad = skript_ressource_pfad('h', nr, NULL);
 	if (!pfad) { if (nr <= 70) return 0; memset(ziel, 0x20, 1024); return 1; }	/* falsche Nummer aus einer Variablen: leer statt hinter der Datei lesen */
-	if (!kopf(pfad, ziel)) { fprintf(stderr, "Skript: %s %s\n", pfad, meldung); exit(1); }
+	if (!kopf(pfad, ziel)) { kaputt(pfad); memset(ziel, 0x20, 1024); }	/* leeres Bild */
 	return 1;
 }
 int abenteuer_ortsbild_gibt_es(signed int nr) { return (nr >= 1 && nr <= 36) || skript_ressource_pfad('a', nr, NULL); }

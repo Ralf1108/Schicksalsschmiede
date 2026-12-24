@@ -9,6 +9,12 @@ function stand(d) {   // zerlegt einen Spielstand: Zustand und die Helden
   const helden = []; for (; p + GROSS <= b.length; p += GROSS) helden.push(b.subarray(p, p + GROSS));
   return { b, helden, zustand: b.subarray(20, 20 + 5952), platz: n => helden.find(h => h[H.platz] === n) };
 }
+// Platte voll: Schreiben in passende Dateien scheitert nach so vielen Bytes. Ergebnis: Funktion, die das wieder aufhebt
+export function volle_platte(FS, muster, ab = 0) {
+  const echt = FS.write; let n = 0;
+  FS.write = (s, b, o, l, p, c) => { if (muster.test(s.path ?? '')) { if ((n += l) > ab) throw Object.assign(new FS.ErrnoError(51), { name: 'ErrnoError' }); } return echt.call(FS, s, b, o, l, p, c); };
+  return () => { FS.write = echt; return n; };
+}
 const gepaeck = h => Array.from({ length: 23 }, (_, i) => h.readInt16LE(H.gepaeck + 14 * i)).filter(Boolean);
 
 export async function helden(lade, laufzeitfehler, HIER) {
@@ -72,6 +78,18 @@ export async function helden(lade, laufzeitfehler, HIER) {
   gleich('keine eigenen Gegenstände in der Schicksalsklinge', alle.filter(i => i >= 254).length, 0);
   gleich('sie wurden zu ihrem Vorbild', gepaeck(mit.platz(1)).length, gepaeck(g[0]).length); gleich('Zahl der Plätze', mit.platz(1)[0x20], g[0][0x20]);
   { const x = Buffer.from(ohne.zustand), y = Buffer.from(mit.zustand); x.fill(0, 0xf8, 0xf8 + 800); y.fill(0, 0xf8, 0xf8 + 800); gleich('Ort, Zeit und Fortschritt wie vorher', Buffer.compare(x, y), 0); }
+
+  /* Platte voll: der alte Spielstand, seine AP und die Namensliste bleiben */
+  { const alt = sichern(), davor = Buffer.from(K.datei('TEST____.GAM')), namen = Buffer.from(K.datei('GAMES.NAM')); K.log.length = 0;
+    for (const ab of [0, 7000, 12000]) { const auf = volle_platte(K.FS, /TEST____\.NEU$/, ab); K.wahl = { ABSPEICHERN: 'TEST' }; K.M._spiel_tun(1, 0); gleich('wirklich voll', auf() > ab, true); }
+    gleich('volle Platte: gemeldet', K.log.filter(z => /SPEICHERFEHLER/.test(z)).length, 3); gleich('volle Platte: alter Spielstand', Buffer.compare(Buffer.from(K.datei('TEST____.GAM')), davor), 0);
+    gleich('volle Platte: Namensliste', Buffer.compare(Buffer.from(K.datei('GAMES.NAM')), namen), 0); gleich('volle Platte: nichts bleibt liegen', K.FS.readdir('/spiel').filter(f => /NEU$/.test(f)).join(), '');
+    const ap = s => s.platz(2).readInt32LE(H.ap), b = sichern(), c = sichern(); gleich('volle Platte: keine AP verloren', ap(alt) - ap(b), ap(b) - ap(c)); }
+  /* die Gruppe lässt sich nicht ablegen: die eines früheren Durchgangs darf nicht an ihre Stelle treten */
+  { const V = await starte(BAUSTEINE, {}); hinein(V); V.FS.mkdirTree(UEBERGABE); V.FS.writeFile(`${UEBERGABE}/${grp[0]}`, G); V.M._spiel_tun(3, 0); V.log.length = 0; const auf = volle_platte(V.FS, /GRP\.NEU$/);
+    V.M._spiel_tun(7, V.M._spiel_wert(V.M.stringToNewUTF8('gegenstände.heimkehr'))); gleich('Ablegen versucht', auf() > 0, true);
+    gleich('Ablegen scheitert: gemeldet', V.log.some(z => z.includes('NICHT FÜR ANDERE ABENTEUER')), true); gleich('Ablegen scheitert: keine alten Helden in den Spielstand', V.log.some(z => z.includes('SOLLEN DIE HELDEN')), false);
+    for (const z of [...laufzeitfehler]) if (z.includes('laesst sich nicht schreiben')) laufzeitfehler.delete(z); }
 
   /* fremde Gruppe: nichts ändert sich. Ohne Gruppen gibt es die Wahl nicht */
   for (const h of g) h.write('FREMD', 0, 'latin1'); vorher(); K.log.length = 0; K.wahl = { 'WELCHEN ALTEN': ['HELDEN ZURÜCKHOLEN', 'TEST'], 'AUS WELCHEM ABENTEUER': '' }; K.M._spiel_tun(2, 0);

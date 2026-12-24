@@ -953,6 +953,14 @@ static signed int speichern_ohne_ap(void)
 }
 #endif
 
+#if !defined(__BORLANDC__)
+/* Der Spielstand entsteht als <Name>.NEU und ersetzt den alten erst, wenn er ganz geschrieben ist. Scheitert etwas (Platte voll),
+ * raeumt save_game_state() auf: der alte Stand, sein Name in der Liste und die AP der Helden bleiben, wie sie waren. */
+static struct { char datei[24]; signed int platz; char name[9]; int32_t ap[6]; } g_neuer_stand;
+static signed int spielstand_schreiben(void);
+#define save_game_state spielstand_schreiben
+#endif
+
 /**
  * \brief   writes a game state file
  *
@@ -1067,10 +1075,19 @@ signed int save_game_state(void)
 			return 0;
 		}
 #endif
+#if !defined(__BORLANDC__)
+		g_neuer_stand.platz = slot;
+		memcpy(g_neuer_stand.name, g_savegame_names[slot], sizeof(g_neuer_stand.name));
+		for (tw_bak = 0; tw_bak < 6; tw_bak++) g_neuer_stand.ap[tw_bak] = get_hero(tw_bak)->ap;
+		prepare_sg_name(g_neuer_stand.datei, g_text_input_buf);
+		strcat(g_neuer_stand.datei, ".NEU");
+#endif
 		/* delete the previous file of that slot */
 		prepare_sg_name(g_text_output_buf, g_savegame_names[slot]);
 		strcat(g_text_output_buf, g_savegame_suffix2);
+#if defined(__BORLANDC__)
 		unlink(g_text_output_buf);
+#endif
 		strcpy(g_savegame_names[slot], g_text_input_buf);
 
 		/* create a CHR-file for each hero in TEMP */
@@ -1114,6 +1131,9 @@ signed int save_game_state(void)
 
 		prepare_sg_name(g_text_output_buf, g_savegame_names[slot]);
 		strcat(g_text_output_buf, g_savegame_suffix3);
+#if !defined(__BORLANDC__)
+		strcpy(g_text_output_buf, g_neuer_stand.datei);
+#endif
 
 		/* TODO: should be O_BINARY | O_RWONLY */
 		while ((handle_sg = _creat(g_text_output_buf, 0)) == -1) {
@@ -1196,11 +1216,19 @@ signed int save_game_state(void)
 
 		/* skip back to the start of the offset of the CHR data */
 		lseek(handle_sg, 16, 0);
+#if defined(__BORLANDC__)
 		write(handle_sg, &filepos, 4);
+#else
+		flag = write(handle_sg, &filepos, 4) != 4;
+#endif
 
 		/* write the file table */
 		lseek(handle_sg, filepos2, 0);
+#if defined(__BORLANDC__)
 		write(handle_sg, g_saved_files_buf, 286 * sizeof(uint32_t));
+#else
+		flag |= write(handle_sg, g_saved_files_buf, 286 * sizeof(uint32_t)) != (int)(286 * sizeof(uint32_t));
+#endif
 
 		/* append all CHR files */
 		lseek(handle_sg, filepos, 0);
@@ -1236,12 +1264,31 @@ signed int save_game_state(void)
 
 		} while (done == 0);
 
+#if defined(__BORLANDC__)
 		close(handle_sg);
 
 		/* rewrite GAMES.NAM */
 		handle_sg = _creat(g_fnames_v302de[207], 0);
 		write(handle_sg, &g_savegame_names[0][0], 45);
 		close(handle_sg);
+#else
+		if (close(handle_sg)) flag = 1;
+		prepare_sg_name(g_text_output_buf, g_savegame_names[slot]);
+		strcat(g_text_output_buf, g_savegame_suffix3);
+		if (flag || !datei_ersetzen(g_neuer_stand.datei, g_text_output_buf)) {
+			GUI_output(get_ttx(348)); /* "SPEICHERFEHLER!@EVENTUELL DISKETTE VOLL?@FUNKTION WIRD ABGEBROCHEN!" */
+			return 0;
+		}
+		g_neuer_stand.datei[0] = '\0';
+		/* hiess der Platz vorher anders: dessen Datei weg, aber erst wenn die Namensliste den neuen kennt */
+		prepare_sg_name(g_text_output_buf + 50, g_neuer_stand.name);
+		strcat(g_text_output_buf + 50, g_savegame_suffix2);
+		if (!datei_sicher_schreiben(g_fnames_v302de[207], &g_savegame_names[0][0], 45)) {
+			GUI_output(get_ttx(348));
+		} else if (strcmp(g_text_output_buf, g_text_output_buf + 50)) {
+			unlink(g_text_output_buf + 50);
+		}
+#endif
 
 		return 1;
 	}
@@ -1249,6 +1296,23 @@ signed int save_game_state(void)
 
 	return 0;
 }
+
+#if !defined(__BORLANDC__)
+#undef save_game_state
+signed int save_game_state(void)
+{
+	signed int i, gut;
+
+	g_neuer_stand.datei[0] = '\0';
+	gut = spielstand_schreiben();
+	if (!gut && g_neuer_stand.datei[0]) {
+		unlink(g_neuer_stand.datei);
+		memcpy(g_savegame_names[g_neuer_stand.platz], g_neuer_stand.name, sizeof(g_neuer_stand.name));
+		for (i = 0; i < 6; i++) get_hero(i)->ap = g_neuer_stand.ap[i];
+	}
+	return gut;
+}
+#endif
 
 /**
  * \brief   reads a CHR file from TEMP-dir

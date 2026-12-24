@@ -2953,21 +2953,15 @@ static signed int open_file_ci(const char *fname, int flags)
     )
     s26_txt = replace_once(
         s26_txt,
-        """		/* rewrite GAMES.NAM */
-		handle_sg = _creat(g_fnames_v302de[207], 0);
-		write(handle_sg, &g_savegame_names[0][0], 45);
-		close(handle_sg);
-
-		return 1;""",
-        """		/* rewrite GAMES.NAM */
-		handle_sg = _creat(g_fnames_v302de[207], 0);
-		write(handle_sg, &g_savegame_names[0][0], 45);
-		close(handle_sg);
+        """		for (i = 0; i < 6; i++) get_hero(i)->ap = g_neuer_stand.ap[i];
+	}
+	return gut;""",
+        """		for (i = 0; i < 6; i++) get_hero(i)->ap = g_neuer_stand.ap[i];
+	}
 #if defined(__EMSCRIPTEN__)
-		dsa_platform_sync_savegames();
+	if (gut) dsa_platform_sync_savegames();
 #endif
-
-		return 1;""",
+	return gut;""",
         "seg026.c:save_sync_savegames",
     )
     s26_txt += """

@@ -194,17 +194,24 @@ static void held_loesen(struct struct_hero *h, const struct struct_modification_
 /* Uebergabe: am Ende eines Abenteuers die Gruppe nach SPIELSTAND/UEBERGABE/<kuerzel>.GRP, ein anderes kann sie beim Start uebernehmen.
  *   DSA-GRUPPE 1 / Titel / Steckbriefe / *helden <n> / n Helden wie im Spielstand. Begleiter (Platz 7) bleiben im Abenteuer */
 /* Erst daneben als .NEU, dann umbenennen: scheitert das Schreiben (Platte voll, Datei gesperrt), bleibt die alte Datei ganz */
-static int sicher_schreiben(const char *p, const void *d, size_t l)	/* 1 = steht da */
+#if defined(_WIN32)	/* ohne windows.h, dessen Namen sich mit denen des Spiels beissen */
+__declspec(dllimport) int __stdcall MoveFileExA(const char *, const char *, unsigned long);
+__declspec(dllimport) void __stdcall Sleep(unsigned long);
+int datei_ersetzen(const char *neu, const char *ziel)	/* nie vorher loeschen: Virenscanner und Cloud-Abgleich halten frische Dateien kurz fest */
+{
+	int i;
+	for (i = 0; i < 10; i++) { if (MoveFileExA(neu, ziel, 1 | 8)) return 1; Sleep(50); }	/* REPLACE_EXISTING, WRITE_THROUGH */
+	return 0;
+}
+#else
+int datei_ersetzen(const char *neu, const char *ziel) { return !rename(neu, ziel); }
+#endif
+int datei_sicher_schreiben(const char *p, const void *d, size_t l)	/* 1 = steht da */
 {
 	char neu[4420]; FILE *f; int gut;
 	snprintf(neu, sizeof(neu), "%s.NEU", p); if (!(f = fopen(neu, "wb"))) return 0;
 	gut = fwrite(d, 1, l, f) == l; if (fclose(f)) gut = 0;
-	if (gut) {
-#if defined(_WIN32)
-		gut = access(p, 0) || (!access(p, 2) && !unlink(p));	/* Windows benennt nicht auf eine vorhandene Datei um */
-#endif
-		gut = gut && !rename(neu, p);
-	}
+	gut = gut && datei_ersetzen(neu, p);
 	if (!gut && !access(p, 0)) unlink(neu);	/* fehlt p, ist .NEU die einzige gute Fassung */
 	return gut;
 }
@@ -212,7 +219,7 @@ static int sicher_schreiben(const char *p, const void *d, size_t l)	/* 1 = steht
 static char *gruppe; static long gruppe_laenge; static int gruppe_n, gruppe_naechster, uebernommen, zuletzt_uebernommen;
 static int rueckkehr;	/* Schicksalsklinge: 1 = gruppe kehrt nach dem Laden zurueck, abenteuer_rueckkehr() */
 int abenteuer_uebernommen(void) { return zuletzt_uebernommen; }
-int abenteuer_uebergeben(void)	/* 1 = die Gruppe liegt da */
+int abenteuer_uebergeben(void)	/* 1 = die Gruppe liegt da, 0 = nichts zu uebergeben, -1 = laesst sich nicht schreiben */
 {
 	char *z = NULL, *alles; char p[4400]; size_t l; int gut, i, k, n = 0, da[SKRIPT_EIGENE_GEGENSTAENDE] = { 0 }; const struct skript_gegenstand *g;
 	if (!abenteuer_eigenstaendig()) return 0;
@@ -229,12 +236,12 @@ int abenteuer_uebergeben(void)	/* 1 = die Gruppe liegt da */
 	if (!(alles = realloc(alles, l + 40 + sizeof(struct struct_hero) * (size_t)n))) abort();
 	l += (size_t)sprintf(alles + l, "*helden %d\n", n);
 	for (i = 0; i < 6; i++) { const struct struct_hero *h = get_hero(i); if (h->typus && h->slot_pos >= 1 && h->slot_pos <= 6) { struct struct_hero k = *h; held_loesen(&k, gs_modification_timers); memcpy(alles + l, &k, sizeof(k)); l += sizeof(k); } }
-	gut = sicher_schreiben(p, alles, l); free(alles);
+	gut = datei_sicher_schreiben(p, alles, l); free(alles);
 	if (!gut) fprintf(stderr, "Skript: %s laesst sich nicht schreiben\n", p);
 #if defined(__EMSCRIPTEN__)
 	dsa_platform_sync_savegames();
 #endif
-	return gut;
+	return gut ? 1 : -1;
 }
 static int gruppe_laden(const char *p)	/* 1 = gelesen, die Helden kommen beim Laden von START.GAM an die Stelle der Startgruppe */
 {
@@ -467,7 +474,7 @@ static int stand_schreiben(const char *pfad)
 {
 	char bak[4410]; long l; int gut = 0; uint8_t *d = datei_lesen(pfad, &l); if (!d) return 0;
 	snprintf(bak, sizeof(bak), "%s", pfad); strcpy(bak + strlen(bak) - 3, "BAK");
-	if (sicher_schreiben(bak, d, (size_t)l) && stand_ersetzen(d, l)) gut = sicher_schreiben(pfad, d, (size_t)l);
+	if (datei_sicher_schreiben(bak, d, (size_t)l) && stand_ersetzen(d, l)) gut = datei_sicher_schreiben(pfad, d, (size_t)l);
 	free(d); return gut;
 }
 void abenteuer_heimkehr(void)
@@ -594,7 +601,7 @@ int abenteuer_sichern(void)	/* 0 = misslungen, dann darf der alte Spielstand nic
 	}
 	free(jetzt);
 	if (!access(STANDDATEI, 0)) chmod(STANDDATEI, 0666);
-	if (sicher_schreiben(STANDDATEI, z, n)) return 1;
+	if (datei_sicher_schreiben(STANDDATEI, z, n)) return 1;
 	fprintf(stderr, "Skript: die Merker lassen sich nicht speichern\n"); return 0;
 }
 

@@ -872,11 +872,12 @@ void daten_verweise_zaehlen(const char *ordner)
 /* Neue Sprache: die Staedte neu, ihre Haustuer und Geruechte koennen aus texte_<sprache>.json kommen. Wirkt beim naechsten Betreten */
 void daten_sprache_neu(void)
 {
-	int i; char *t; struct wert *w; const struct skript_ort *o;
+	int i; char *t; struct wert *w; const struct skript_ort *o; const char *n;
 	if (!letzter_ordner[0]) return;
 	if (setjmp(sprung)) { ersetzen = 0; fprintf(stderr, "Skript: %s\n", meldung); return; }
 	ersetzen = 1;
 	for (i = 1; (o = skript_ort(i)); i++) if (o->datei && (t = inhalt(letzter_ordner, o->datei))) { w = lies_json(t); stadt(w, o->datei, o->titel); weg(w); free(t); }
+	for (i = 1; (n = skript_dungeondatei(i)); i++) if ((t = inhalt(letzter_ordner, n))) { struct puffer dtx = { 0 }; w = lies_json(t); schrift(&dtx, muss(w, "name", TEXT)); ablegen(n, "DTX", dtx); weg(w); free(t); }	/* nur der Name, dungeon() truege die Kaempfe doppelt ein */
 	ersetzen = 0;
 }
 /* Bilder einer Stadt (oder eines Aussehens) im Unterordner rel als PNG: daraus HOUSE1.NVF ... unter rel/ */

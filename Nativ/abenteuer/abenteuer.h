@@ -180,6 +180,8 @@ void abenteuer_rueckkehr(void);
 void abenteuer_heimkehr(void);			/* nach abenteuer_uebergeben(): die Helden auf Wunsch in einen Spielstand der Schicksalsklinge schreiben */
 int abenteuer_startstand(void);
 void abenteuer_anfang(void);
+int datei_ersetzen(const char *neu, const char *ziel);	/* neu an die Stelle von ziel, 1 = gelungen. Sonst bleibt ziel, wie es war */
+int datei_sicher_schreiben(const char *pfad, const void *daten, size_t laenge);	/* erst daneben als .NEU, dann ersetzen */
 int abenteuer_sichern(void);			/* eigene Merker als Datei nach TEMP, bevor der Spielstand sie einsammelt */
 void abenteuer_lesen(void);			/* und zurueck, nachdem er sie ausgepackt hat */
 int abenteuer_passt(int stand);			/* offener Spielstand: 1 = gehoert zu diesem Abenteuer und ist nicht neuer, sonst Meldung. Vor dem Laden fragen */

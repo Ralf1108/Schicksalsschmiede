@@ -407,7 +407,12 @@ B(dungeon_verlassen)
 	else in_die_stadt(gs_travel_destination_town_id, gs_travel_destination_x, gs_travel_destination_y, gs_travel_destination_viewdir + 2);
 	return 0;
 }
-B(abenteuer_ende) { if (n && w[0]) bf_ausgabe(1, w); abenteuer_uebergeben(); abenteuer_heimkehr(); g_game_state = GAME_STATE_OUTRO; skript_ende(); return 0; }
+B(abenteuer_ende) { if (n && w[0]) bf_ausgabe(1, w);
+	switch (abenteuer_uebergeben()) {
+	case 1: abenteuer_heimkehr(); break;	/* sonst laese sie die Gruppe eines frueheren Durchgangs */
+	case -1: GUI_output((char*)"DIE HELDEN LASSEN SICH NICHT F\x9aR ANDERE ABENTEUER AUFHEBEN. IST DIE PLATTE VOLL?");
+	}
+	g_game_state = GAME_STATE_OUTRO; skript_ende(); return 0; }
 B(flucht_nach) { int i; for (i = 0; i < 4; i++) g_fig_escape_position[i] = w[0]; return 0; }
 static uint8_t *kartenplatz(int32_t x, int32_t y) { if (x < 0 || x > 15 || y < 0 || y > 15) { skript_abbruch("dieses Kartenfeld gibt es nicht"); return NULL; } return &g_dng_map[y * 16 + x]; }
 /* statt x, y auch ein Feld (Name aus felder oder feld()): es muss auf der Ebene liegen, auf der die Gruppe steht, denn nur deren Karte ist geladen */
