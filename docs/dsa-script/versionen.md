@@ -20,6 +20,10 @@ Seit dem 17.12.2026 gibt es DSA Script zum Ausprobieren, mit der [Erweiterung f�
 
 Die neueste Fassung zuerst.
 
+### 0.9.3 (24.12.2026)
+
+Nichts umzustellen, an der Sprache hat sich nichts geändert.
+
 ### 0.9.2 (24.12.2026)
 
 Nichts umzustellen. Die Prüfung meldet jetzt auch falsche Nummern bei `dungeon` (es gehen 1 bis 15), Felder neben der Karte und Würfel mit 0 Seiten.

@@ -1,6 +1,6 @@
 # Neues in DSA Script für VS Code
 
-## Noch nicht veröffentlicht
+## 0.9.3 (24.12.2026)
 
 Zweite Durchsicht. Nichts zum Umstellen.
 

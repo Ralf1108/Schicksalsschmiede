@@ -64,7 +64,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 **Grenzen** des heutigen Spiels werden Hinweis und Ersatz, nicht Fehler: [grenzen.md](docs/dsa-script/grenzen.md).
 
-**Veröffentlicht:** Erweiterung 0.9.2 als [GitHub-Release](https://github.com/Ralf1108/Schicksalsschmiede/releases), läuft unter Windows ohne Repo und Compiler. Was je Version neu war: CHANGELOG. Noch nie auf einem fremden PC erprobt, nicht im Marketplace. Fertige Programme stehen unter GPL 3 ([RECHTE.md](RECHTE.md)). Neues Release: [ENTWICKELN.md](editor/vscode/ENTWICKELN.md#ein-release-herausgeben).
+**Veröffentlicht:** Erweiterung 0.9.3 als [GitHub-Release](https://github.com/Ralf1108/Schicksalsschmiede/releases), läuft unter Windows ohne Repo und Compiler. Was je Version neu war: CHANGELOG. Noch nie auf einem fremden PC erprobt, nicht im Marketplace. Fertige Programme stehen unter GPL 3 ([RECHTE.md](RECHTE.md)). Neues Release: [ENTWICKELN.md](editor/vscode/ENTWICKELN.md#ein-release-herausgeben).
 
 **Editoren:** VS-Code-Erweiterung und Editor im Browser teilen `editor/vscode/kern.js`. Beispiele zu Befehlen in `hilfe/beispiele.txt` prüft `pruefe.mjs --sprache`. Häuser des Spiels als Vorlage (`bilder/gebaeude/vorlage_*`) sind Spieldaten: `.gitignore`, ZIP und Prüfung lassen sie aus.
 
