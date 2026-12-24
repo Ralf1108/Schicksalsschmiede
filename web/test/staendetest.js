@@ -70,7 +70,7 @@ let schlecht = 0; const pruefe = (ok, was) => { console.log((ok ? 'ok      ' : '
     const F = await seite(); F.on('dialog', d => d.accept());
     await F.evaluate(() => { const echt = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (w, k) { if (String(k).startsWith('stand:')) throw new DOMException('voll', 'QuotaExceededError'); return echt.call(this, w, k); };
       $('abenteuer').selectedIndex = ABENTEUER.findIndex(a => a.ordner === 'vorlage' && !a.gemerkt); $('abenteuer').dispatchEvent(new Event('change')); $('mit-editor').checked = true; });
-    await F.click('#los'); await F.waitForFunction(() => window.monaco?.editor.getModels().length, null, { timeout: 40000 }); await F.waitForTimeout(2000);
+    await F.click('#los'); await F.waitForFunction(() => document.querySelector('#ed-monaco .monaco-editor') && window.monaco.editor.getModels().length,   /* erst der fertige Editor: getModels() beim Laden startet Monaco zu früh */ null, { timeout: 40000 }); await F.waitForTimeout(2000);
     await F.evaluate(() => { const m = monaco.editor.getModels().find(m => /start\.abt/.test(m.uri.path)); m.setValue(m.getValue() + '\n# neu\n'); }); await F.click('#ed-speichern');
     pruefe(await F.waitForSelector('#ed-warnung', { state: 'visible', timeout: 10000 }).then(() => true, () => false), 'Editor warnt bei vollem Speicher');
     await F.click('#ed-hauptmenue'); await melde(F, 'beendet');
