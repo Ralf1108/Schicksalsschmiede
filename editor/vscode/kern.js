@@ -52,7 +52,8 @@ const finde = (m, wort, info) => { const L = m.get(ascii(wort)) || []; return L.
 
 /* --- das Abenteuer im Ordner: Fassung, nutzt intern, eigene Namen --- */
 const KOPF = new RegExp(`^(merker|variable|zahl|nenne|funktion|ort|kreuzung|weg|dungeon|gegenstand|begleiter|monster|inhalt)\\s+(${WORT})(\\s*\\([^)]*\\))?([^#]*)(#.*)?$`);
-function abenteuer(ordner, texte) {   // texte: {name: Inhalt} statt der Dateien im Ordner
+function abenteuer(ordner, texte, offen) {   // texte: {name: Inhalt} statt der Dateien im Ordner; offen: Map Name -> Text, ungespeichert im Editor
+  const lies = n => texte ? texte[n] : offen?.get(n) ?? fs.readFileSync(path.join(ordner, n), 'utf8');
   const info = { ordner, fassung: 9, intern: false, eigene: [], dateien: [], zeilen: {}, json: {}, texte: new Map(), namen: new Map(), ressourcen: new Map(), sprachen: {} };
   let namen = [], alle = [];
   try {
@@ -64,7 +65,7 @@ function abenteuer(ordner, texte) {   // texte: {name: Inhalt} statt der Dateien
     : (() => { try { return fs.readdirSync(path.join(ordner, 'bilder', 'gebaeude')).filter(d => { try { return fs.readdirSync(path.join(ordner, 'bilder', 'gebaeude', d)).some(f => /^HOUSE[1-4]_00\.png$/i.test(f)); } catch { return false; } }); } catch { return []; } })();
   for (const n of alle) {   // JSON-Dateien in orte/ und allgemein/: Zeilen für die Verweise, dazu texte_de.json, Übersetzungen und namen.json
     if (!/^(orte|allgemein)\/[^/]+\.json$/.test(n)) continue;   // nicht andere/ (Lösung, Tests) und meta/ (versionen, nutzung)
-    let roh; try { roh = texte ? texte[n] : fs.readFileSync(path.join(ordner, n), 'utf8'); } catch { continue; }
+    let roh; try { roh = lies(n); } catch { continue; }
     if (typeof roh !== 'string') continue;
     const z = roh.split(/\r?\n/); info.json[n] = z;
     const s = /^allgemein\/texte_(\w+)\.json$/.exec(n); if (!s && n !== 'allgemein/namen.json' && n !== 'allgemein/ressourcen.json') continue;
@@ -78,7 +79,7 @@ function abenteuer(ordner, texte) {   // texte: {name: Inhalt} statt der Dateien
     } catch { /* kaputtes JSON meldet die Prüfung */ }
   }
   for (const n of namen) {
-    const t = texte ? texte[n] : fs.readFileSync(path.join(ordner, n), 'utf8'), z = t.split(/\r?\n/); info.dateien.push(n); info.zeilen[n] = z;
+    const t = lies(n), z = t.split(/\r?\n/); info.dateien.push(n); info.zeilen[n] = z;
     if (n === 'start.abt') { const v = /^dsa_script\s+(\d+\.\d+)/m.exec(t); if (v) info.fassung = fassung(v[1]); info.intern = /^nutzt\s+intern\b/m.test(t); }
     z.forEach((s, i) => {
       const m = KOPF.exec(s); if (!m) return;
@@ -285,9 +286,11 @@ function eigenHilfe(e, info) {   // Kopfzeile, bei Gegenstand, Begleiter und Mon
 const CP437 = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
 let SPIEL = null;   // { b: Inhalt von SCHICK.DAT, exe: SCHICKM.EXE oder null, texte: Map Nummer -> [Text], cache }
 function spielDaten(b, exe) { SPIEL = b && b.length > 8 ? { b, exe: exe && exe.length === 556208 ? exe : null, texte: new Map(), cache: {} } : null; return !!SPIEL; }
+// Wo GOG das Spiel ablegt, dieselben Ordner wie in Nativ/platform/dsa_platform_sdl2.cpp (gog_defaults)
+const SPIELORTE = ['C:/Program Files (x86)/GOG Galaxy/Games', 'C:/Program Files/GOG Galaxy/Games', 'C:/GOG Games', 'D:/GOG Games'].map(o => o + '/Realms of Arkania');
 function spielDatenAus(ordner) {   // nur mit fs: SCHICK.DAT und SCHICKM.EXE aus dem Spielordner
   if (!fs) return false;
-  for (const o of [ordner, process.env.DSA_GAME_DIR, 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania'].filter(Boolean)) {
+  for (const o of [ordner, process.env.DSA_GAME_DIR, ...SPIELORTE].filter(Boolean)) {
     let b; try { b = fs.readFileSync(path.join(o, 'SCHICK.DAT')); } catch { continue; }
     let e = null; try { e = fs.readFileSync(path.join(o, 'SCHICKM.EXE')); } catch { /* ohne Tabellen */ }
     return spielDaten(b, e);
@@ -1008,5 +1011,5 @@ function stelleBei(zeile, spalte, info) {
   return null;
 }
 
-const KERN = { ausgabeText, stellenImText, stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonMarke, markeImPlan, planMarke, jsonVorschlaege, JSONWERTE, kartenHilfe, blockVon, BLOCKZEILEN, KARTENZEICHEN, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, SEITE, WORT };
+const KERN = { ausgabeText, stellenImText, stelleBei, ascii, fassung, liste, abenteuer, vorschlaege, signatur, aufruf, hilfe, definition, verweise, umbenennen, TABELLE, jsonWort, jsonMarke, markeImPlan, planMarke, jsonVorschlaege, JSONWERTE, kartenHilfe, blockVon, BLOCKZEILEN, KARTENZEICHEN, meldungen, ordnerVon, repoVon, spielDaten, spielDatenAus, SPIELORTE, spielBild, inhaltHilfe, textQuellen, originalTexte, STICHWORT, SEITE, WORT };
 if (typeof module !== 'undefined') module.exports = KERN; else globalThis.DSAKern = KERN;

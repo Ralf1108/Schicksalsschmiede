@@ -224,6 +224,10 @@ pruef('Umbenennen namen.: Skript, Stadtplan, Eintrag', um.length === 3 && um.eve
 const zs = vorlage.zeilen['start.abt'], a0 = um.find(a => a.datei === 'start.abt'); pruef('Umbenennen trifft nur den Namen', zs[a0.zeile - 1].substr(a0.spalte, a0.laenge) === 'haus_der_witwe', zs[a0.zeile - 1]);
 const aj = um.find(a => a.datei === 'orte/dorf.json'); pruef('Umbenennen in JSON trifft nur den Namen', vorlage.json['orte/dorf.json'][aj.zeile - 1].substr(aj.spalte, aj.laenge) === 'haus_der_witwe');
 pruef('Umbenennen mit Übersetzung', (K.umbenennen('texte.feuerauge_glueht', 'glut', bs).aenderungen || []).some(a => a.datei === 'allgemein/texte_en.json'));
+{ // ungespeicherte Zeilen im Editor: Umbenennen trifft die Zeile, die dort steht
+  const o = path.join(__dirname, '../../../abenteuer/vorlage'), t = fs.readFileSync(path.join(o, 'start.abt'), 'utf8'), a = K.umbenennen('texte.ankunft', 'willkommen', K.abenteuer(o)).aenderungen.find(x => x.datei === 'start.abt'), b = K.umbenennen('texte.ankunft', 'willkommen', K.abenteuer(o, null, new Map([['start.abt', '\n\n' + t]]))).aenderungen.find(x => x.datei === 'start.abt');
+  pruef('Umbenennen: ungespeicherter Text zählt', b.zeile === a.zeile + 2, [a, b]);
+}
 pruef('Umbenennen: Name schon da', /gibt es schon/.test(K.umbenennen('texte.ankunft', 'brunnen_gerücht', vorlage).fehler));
 pruef('Umbenennen: falsche Zeichen', /Kleinbuchstaben/.test(K.umbenennen('texte.ankunft', 'An Kunft', vorlage).fehler));
 pruef('Umbenennen: Vorsatz darf mit', (K.umbenennen('texte.ankunft', 'texte.ankommen', vorlage).aenderungen || [])[0]?.text === 'ankommen');
@@ -336,6 +340,7 @@ ht = K.hilfe('kämpfe.spinnenmutter', '', vorlage, L); pruef('Hilfe zum Kampf', 
     const g = path.join(tmp, 'abt'), v = H.vorlagenAuspacken(path.join(g, 'bilder', 'gebaeude'));
     pruef('Vorlagen: vier Ordner', v.ordner && v.ordner.join() === 'vorlage_steinhaus,vorlage_blockhaus,vorlage_fachwerk,vorlage_ziegeldach', v);
     const fw = path.join(g, 'bilder', 'gebaeude', 'vorlage_fachwerk'), orig = n => H.pngLesen(fs.readFileSync(path.join(fw, `HOUSE3_${String(n).padStart(2, '0')}.png`)));
+    fs.writeFileSync(path.join(fw, 'vorne.txt'), 'x'); const nochmal = H.vorlagenAuspacken(path.join(g, 'bilder', 'gebaeude')); pruef('Vorlagen: vorhandene bleiben unangetastet', !nochmal.ordner.length && nochmal.da.length === 4 && fs.existsSync(path.join(fw, 'vorne.txt')), nochmal); fs.unlinkSync(path.join(fw, 'vorne.txt'));
     pruef('Vorlagen: 22 Dateien je Ordner', fs.readdirSync(fw).length === 22, fs.readdirSync(fw));
     const vo = H.pngLesen(fs.readFileSync(path.join(fw, 'vorne.png'))), o0 = orig(0);
     pruef('Vorlagen: vorne.png doppelt so groß wie Bild 0', vo.w === o0.w * 2 && vo.h === o0.h * 2, [vo.w, vo.h, o0.w, o0.h]);
@@ -369,6 +374,7 @@ ht = K.hilfe('kämpfe.spinnenmutter', '', vorlage, L); pruef('Hilfe zum Kampf', 
     u = B.umrechnen('gegenstand', ding, ziel('ding_aus.png')); f = farbenVon(ziel('ding_aus.png'));
     pruef('Umrechnen: Gegenstand 16 × 16, Durchsichtiges bleibt durchsichtig', !u.fehler && f.x.w === 16 && f.x.rgba[3] === 0 && f.x.rgba[255 * 4 + 3] === 255, [u, f.x.rgba[3], f.x.rgba[255 * 4 + 3]]);
     pruef('Umrechnen: neben die Eingabe, ein PNG wird nicht überschrieben', B.umrechnen('ort', ding).ausgabe === path.join(tmp, 'ding_spiel.png'));
+    const kaputt = path.join(tmp, 'kaputt.png'); fs.writeFileSync(kaputt, fs.readFileSync(ding).subarray(0, 60)); pruef('Umrechnen: abgeschnittenes PNG, eine Meldung', /kein lesbares/.test(B.umrechnen('ort', kaputt).fehler || ''));
     pruef('Umrechnen: kein Bild, eine Meldung', /kein lesbares/.test(B.umrechnen('ort', path.join(__dirname, 'kern_test.js')).fehler || ''));
     pruef('Vorlagen: nicht im ZIP', !require('../packe').dateien(g).some(n => /vorlage_/.test(n)), require('../packe').dateien(g).length);
   }

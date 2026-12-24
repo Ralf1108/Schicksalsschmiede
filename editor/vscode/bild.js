@@ -78,6 +78,7 @@ function medianSchnitt(px, n) {
 }
 
 /* ---------- umrechnen ---------- */
+function zielVon(eingabe) { const ohne = eingabe.replace(/\.(png|jpe?g)$/i, ''); return /\.png$/i.test(eingabe) ? ohne + '_spiel.png' : ohne + '.png'; }
 function umrechnen(art, eingabe, ausgabe) {
   const A = ARTEN[art]; if (!A) return { fehler: `Art ${art} gibt es nicht: ${Object.keys(ARTEN).join(', ')}.` };
   let d; try { d = fs.readFileSync(eingabe); } catch { return { fehler: `${eingabe} lässt sich nicht öffnen.` }; }
@@ -103,12 +104,12 @@ function umrechnen(art, eingabe, ausgabe) {
     }
   }
   const tab = Buffer.alloc(pal.length * 3); pal.forEach((c, j) => { tab[j * 3] = c[0]; tab[j * 3 + 1] = c[1]; tab[j * 3 + 2] = c[2]; });
-  if (!ausgabe) { const ohne = eingabe.replace(/\.(png|jpe?g)$/i, ''); ausgabe = /\.png$/i.test(eingabe) ? ohne + '_spiel.png' : ohne + '.png'; }
+  ausgabe ||= zielVon(eingabe);
   fs.writeFileSync(ausgabe, pngSchreiben(b, h, p, tab, A.durchsichtig ? 0 : -1));
   return { ausgabe, b, h, farben: new Set(p).size, was: A.was };
 }
 
-module.exports = { bildLesen, istBild, umrechnen, ARTEN };
+module.exports = { bildLesen, istBild, umrechnen, zielVon, ARTEN };
 
 if (require.main === module) {
   const a = process.argv.slice(2);

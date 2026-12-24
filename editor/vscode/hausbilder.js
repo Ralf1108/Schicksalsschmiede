@@ -16,12 +16,11 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 
 const LEER = 128, ERSTE = 129, LETZTE = 159, TDIVERSE = 185, HOUSE = 185;   // HOUSE1.NVF ist Datei 186 von SCHICK.DAT
-const GOG = 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
 const EINGABE = ['vorne.png', 'seite.png'];
 
 /* ---------- Spieldaten: Umrisse und Farben ---------- */
 function schickDat(ordner) {
-  for (const o of [ordner, process.env.DSA_GAME_DIR, GOG].filter(Boolean)) { try { return fs.readFileSync(path.join(o, 'SCHICK.DAT')); } catch { /* weiter */ } }
+  for (const o of [ordner, process.env.DSA_GAME_DIR, ...require('./kern').SPIELORTE].filter(Boolean)) { try { return fs.readFileSync(path.join(o, 'SCHICK.DAT')); } catch { /* weiter */ } }
   return null;
 }
 const datei = (dat, nr) => dat.subarray(dat.readUInt32LE(nr * 4), dat.readUInt32LE(nr * 4 + 4));
@@ -50,7 +49,9 @@ function pngLesen(d) {
     else if (typ === 'PLTE') pal = x; else if (typ === 'tRNS') trns = x; else if (typ === 'IDAT') idat.push(x); else if (typ === 'IEND') break;
   }
   const kanaele = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[art]; if (!kanaele || (tiefe !== 8 && !(art === 3 && tiefe < 8))) return null;
-  const bpp = Math.max(1, kanaele * tiefe / 8), zeile = Math.ceil(w * kanaele * tiefe / 8), roh = zlib.inflateSync(Buffer.concat(idat)), z = Buffer.alloc(zeile * h);
+  const bpp = Math.max(1, kanaele * tiefe / 8), zeile = Math.ceil(w * kanaele * tiefe / 8), z = Buffer.alloc(zeile * h); let roh;
+  try { roh = zlib.inflateSync(Buffer.concat(idat)); } catch { return null; }   // abgeschnitten oder beschädigt
+  if (roh.length < (zeile + 1) * h) return null;
   for (let y = 0; y < h; y++) {
     const f = roh[y * (zeile + 1)], q = roh.subarray(y * (zeile + 1) + 1, (y + 1) * (zeile + 1));
     for (let x = 0; x < zeile; x++) {
@@ -187,14 +188,16 @@ const FORMEN = ['steinhaus', 'blockhaus', 'fachwerk', 'ziegeldach'], VORLAGE = '
 function doppelt(v) { const b = v.b * 2, h = v.h * 2, p = Buffer.alloc(b * h); for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) p[y * b + x] = v.p[(y >> 1) * v.b + (x >> 1)]; return { b, h, p }; }
 function vorlagenAuspacken(gebaeude, { spiel } = {}) {
   const dat = schickDat(spiel); if (!dat) return { fehler: 'SCHICK.DAT nicht gefunden: Spielordner wählen. Die Vorlagen kommen aus deinem eigenen Spiel.' };
-  const ordner = [];
+  const ordner = [], da = [];
   FORMEN.forEach((name, i) => {
-    const { bilder, pal } = vorlagen(dat, i + 1), o = path.join(gebaeude, VORLAGE + name); fs.mkdirSync(o, { recursive: true });
+    const { bilder, pal } = vorlagen(dat, i + 1), o = path.join(gebaeude, VORLAGE + name);
+    if (fs.existsSync(o)) { da.push(VORLAGE + name); return; }   // vielleicht schon übermalt
+    fs.mkdirSync(o, { recursive: true });
     bilder.slice(0, 20).forEach((v, n) => fs.writeFileSync(path.join(o, `HOUSE${i + 1}_${String(n).padStart(2, '0')}.png`), pngSchreiben(v.b, v.h, v.p, pal)));
     [[EINGABE[0], 0], [EINGABE[1], 10]].forEach(([f, n]) => { const d = doppelt(bilder[n]); fs.writeFileSync(path.join(o, f), pngSchreiben(d.b, d.h, d.p, pal)); });
     ordner.push(VORLAGE + name);
   });
-  return { ordner };
+  return { ordner, da };
 }
 
 module.exports = { bauen, pngLesen, pngSchreiben, EINGABE, vorlagenAuspacken, VORLAGE };
@@ -204,7 +207,7 @@ if (require.main === module) {
   const form = wert('form'), spiel = wert('spiel'), ausp = a.indexOf('--vorlagen'); if (ausp >= 0) a.splice(ausp, 1);
   if (ausp >= 0 && a.length === 1) {
     const r = vorlagenAuspacken(a[0], { spiel }); if (r.fehler) { console.error(r.fehler); process.exit(1); }
-    console.log(`${a[0]}: ${r.ordner.join(', ')} ausgepackt. Nur für dich, nicht weitergeben: Git und ZIP lassen vorlage_* aus.`); process.exit(0);
+    console.log(`${a[0]}: ${r.ordner.join(', ') || 'nichts'} ausgepackt${r.da.length ? `, schon da: ${r.da.join(', ')}` : ''}. Nur für dich, nicht weitergeben: Git und ZIP lassen vorlage_* aus.`); process.exit(0);
   }
   if (a.length !== 1) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(z => z.startsWith('//')).map(z => z.slice(3)).join('\n')); process.exit(1); }
   const r = bauen(a[0], { form: form && +form, spiel });

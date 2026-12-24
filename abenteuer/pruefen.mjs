@@ -5,7 +5,8 @@
 // Es ist dieselbe Prüfung wie beim Start des Spiels, dazu Hinweise auf Verdächtiges. Ende mit 1, wenn ein Abenteuer Fehler hat.
 // Braucht: python test/abenteuer/bauen.py (einmal) und eine eigene Kopie des Spiels (Ordner in DSA_GAME_DIR).
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url'; import { versionen } from './versionen.mjs'; import { nutzung } from './nutzung.mjs';
-const HIER = import.meta.dirname, BAU = path.join(HIER, '../test/abenteuer/build/spiel/spiel.mjs'), SPIEL = process.env.DSA_GAME_DIR || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
+const HIER = import.meta.dirname, BAU = path.join(HIER, '../test/abenteuer/build/spiel/spiel.mjs'), GOG = ['C:/Program Files (x86)/GOG Galaxy/Games', 'C:/Program Files/GOG Galaxy/Games', 'C:/GOG Games', 'D:/GOG Games'].map(o => o + '/Realms of Arkania'),   // wie SPIELORTE in editor/vscode/kern.js
+  SPIEL = process.env.DSA_GAME_DIR || GOG.find(o => fs.existsSync(o + '/SCHICK.DAT')) || GOG[1];
 const ende = t => { console.error(t); process.exit(2); };
 if (!fs.existsSync(BAU)) ende('Zuerst einmal bauen: python test/abenteuer/bauen.py');
 if (!fs.existsSync(SPIEL + '/SCHICK.DAT')) ende(`Das Spiel liegt nicht in ${SPIEL}. Den Ordner in der Umgebungsvariablen DSA_GAME_DIR angeben`);

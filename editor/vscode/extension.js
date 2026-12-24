@@ -4,7 +4,7 @@ const vscode = require('vscode'), path = require('path'), fs = require('fs'), { 
 const K = require('./kern'), NEU = require('./anlegen'), { packe } = require('./packe');
 
 let L, kanal, meldungen, leiste, merken, spiel = null, protokoll = '', geladenAus = null, imSpiel = null;   // imSpiel: Ordner des laufenden Abenteuers
-const infos = new Map(), laeufe = new Map(), stand = new Map();   // je Ordner: eigene Namen, laufende Prüfung, letztes Ergebnis
+const infos = new Map(), laeufe = new Map(), wartende = new Map(), stand = new Map();   // je Ordner: eigene Namen, laufende Prüfung, letztes Ergebnis
 const cfg = () => vscode.workspace.getConfiguration('dsaScript');
 const SPRACHE = { language: 'dsa-script' };
 const DOKU = 'https://github.com/Ralf1108/Schicksalsschmiede/blob/modularisierung/docs/';
@@ -12,9 +12,12 @@ const seite = s => vscode.env.openExternal(vscode.Uri.parse(DOKU + s));
 const kontext = (name, wert) => vscode.commands.executeCommand('setContext', 'dsaScript.' + name, wert);   // für "when" und die Einführung in package.json
 const WORTBEREICH = new RegExp(`[${'A-Za-z0-9_äöüÄÖÜß'}]+(?:\\.[${'A-Za-z0-9_äöüÄÖÜß'}]+)*`);
 
+// Ungespeicherte Dateien des Abenteuers: Umbenennen, Verweise und Gehe zu müssen die Zeilen treffen, die im Editor stehen
+const offeneTexte = o => new Map(vscode.workspace.textDocuments.filter(d => d.isDirty && d.uri.scheme === 'file' && /\.(abt|json)$/i.test(d.uri.fsPath) && K.ordnerVon(d.uri.fsPath) === o).map(d => [path.relative(o, d.uri.fsPath).replace(/\\/g, '/'), d.getText()]));
+const infoVeraltet = datei => { const o = K.ordnerVon(datei); if (o) infos.delete(o); };
 function info(dok) {
   const o = K.ordnerVon(dok.uri.fsPath) || path.dirname(dok.uri.fsPath);
-  if (!infos.has(o)) { const i = K.abenteuer(o); i.bildUrl = d => eigenesBild(path.join(o, d)); i.rohBildUrl = rohBildUrl; infos.set(o, i); }   // bildUrl: Vorschau in der Hilfe zu ressourcen.x
+  if (!infos.has(o)) { const i = K.abenteuer(o, null, offeneTexte(o)); i.bildUrl = d => eigenesBild(path.join(o, d)); i.rohBildUrl = rohBildUrl; infos.set(o, i); }   // bildUrl: Vorschau in der Hilfe zu ressourcen.x
   return infos.get(o);
 }
 
@@ -77,9 +80,8 @@ function spielstaende(exe) {
 }
 function spielordner() { return cfg().get('spielordner') || process.env.DSA_GAME_DIR || ''; }
 const KAUFEN = 'https://www.gog.com/game/realms_of_arkania_1_2', kaufen = () => vscode.env.openExternal(vscode.Uri.parse(KAUFEN));   // ohne das Originalspiel läuft nichts
-const GOG = 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
 const hatSpiel = o => !!o && fs.existsSync(path.join(o, 'SCHICK.DAT')) && fs.existsSync(path.join(o, 'SCHICKM.EXE'));
-function spielordnerGefunden() { return [cfg().get('spielordner'), process.env.DSA_GAME_DIR, GOG].find(hatSpiel) || null; }   // dieselbe Reihenfolge wie kern.spielDatenAus
+function spielordnerGefunden() { return [cfg().get('spielordner'), process.env.DSA_GAME_DIR, ...K.SPIELORTE].find(hatSpiel) || null; }   // dieselbe Reihenfolge wie kern.spielDatenAus
 
 /* Befehl „Spielordner wählen“: Ordner mit SCHICK.DAT und SCHICKM.EXE, landet als dsaScript.spielordner in den Benutzereinstellungen (settings.json) */
 async function spielordnerWaehlen() {
@@ -294,17 +296,19 @@ async function umbenennen(dok, pos, neu) {
 }
 
 /* ---------- Prüfung: abenteuer/pruefen.mjs, Meldungen als Markierungen ---------- */
-function pruefen(ordner, laut = false, fertig = () => {}) {   // fertig(Zahl der Fehler, oder null, wenn die Prüfung nicht läuft)
+function pruefen(ordner, laut = false, wartet) {   // wartet(Zahl der Fehler, oder null, wenn die Prüfung nicht läuft). Löst eine neue Prüfung diese ab, wartet er auf deren Ergebnis
+  if (wartet) wartende.set(ordner, [...(wartende.get(ordner) || []), wartet]);
+  const fertig = f => { const W = wartende.get(ordner) || []; wartende.delete(ordner); for (const w of W) w(f); };
   const r = pruefer(ordner);
   if (!r) { if (laut) einrichten(OHNE_TEILE); fertig(null); return; }
   laeufe.get(ordner)?.kill();
   const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };   // VS Code bringt Node mit
-  if (spielordner()) env.DSA_GAME_DIR = spielordner();
+  const so = spielordnerGefunden() || spielordner(); if (so) env.DSA_GAME_DIR = so;
   const p = spawn(process.execPath, [path.join(r, 'abenteuer', 'pruefen.mjs'), '--nutzung', ordner], { cwd: r, env }); laeufe.set(ordner, p);
   let aus = ''; p.stdout.on('data', d => aus += d); p.stderr.on('data', d => aus += d);
   leiste.text = '$(sync~spin) DSA: prüfe'; leiste.show();
   p.on('close', code => {
-    if (laeufe.get(ordner) !== p) { fertig(null); return; }   // abgelöst von einer neueren Prüfung
+    if (laeufe.get(ordner) !== p) return;   // abgelöst von einer neueren Prüfung, die meldet sich bei allen Wartenden
     laeufe.delete(ordner);
     if (code === 2 || code === null) {
       stand.set(ordner, { text: '$(warning) DSA: Prüfung geht nicht', tip: aus.trim() }); zeigeLeiste();
@@ -346,6 +350,9 @@ function ordnerJetzt() {
   return (vscode.workspace.workspaceFolders || []).map(w => w.uri.fsPath).find(p => fs.existsSync(path.join(p, 'start.abt')));
 }
 
+// Bildbefehle schreiben Dateien: schreibgeschützt, in einem anderen Programm offen, Platte voll
+const mitMeldung = f => async (...a) => { try { return await f(...a); } catch (e) { vscode.window.showErrorMessage(`DSA Script: ${/^E[A-Z]+/.test(e.code || '') ? `Die Datei ${e.path || ''} lässt sich nicht schreiben. Ist sie schreibgeschützt oder in einem anderen Programm offen?` : e.message}`); } };
+
 /* ---------- Hausbilder: aus vorne.png und seite.png die 20 Bilder eines Hauses rechnen (hausbilder.js) ---------- */
 async function hausbilder(uri) {
   let ordner = uri && uri.fsPath;
@@ -370,6 +377,7 @@ async function bildUmrechnen(uri) {   // JPG oder PNG in ein Bild des Spiels: Ar
   if (!datei) { const w = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { Bilder: ['png', 'jpg', 'jpeg'] }, defaultUri: ordnerJetzt() ? vscode.Uri.file(ordnerJetzt()) : undefined }); if (!w) return; datei = w[0].fsPath; }
   const B = require('./bild'), arten = Object.entries(B.ARTEN).map(([art, a]) => ({ label: a.was, description: `${a.b} × ${a.h}`, art }));
   const w = await vscode.window.showQuickPick(arten, { placeHolder: `${path.basename(datei)}: wofür im Spiel?` }); if (!w) return;
+  const ziel = B.zielVon(datei); if (fs.existsSync(ziel) && await vscode.window.showWarningMessage(`${path.basename(ziel)} gibt es schon. Ersetzen?`, { modal: true }, 'Ersetzen') !== 'Ersetzen') return;
   const r = B.umrechnen(w.art, datei); if (r.fehler) { vscode.window.showErrorMessage('DSA Script: ' + r.fehler); return; }
   const o = K.ordnerVon(r.ausgabe), rel = o ? path.relative(o, r.ausgabe).replace(/\\/g, '/') : path.basename(r.ausgabe);
   vscode.window.showInformationMessage(`DSA Script: ${rel} geschrieben, ${r.was} ${r.b} × ${r.h}, ${r.farben} Farben. In allgemein/ressourcen.json eintragen, etwa "${path.basename(r.ausgabe, '.png')}": "${rel}".`, 'Öffnen').then(x => { if (x) vscode.commands.executeCommand('vscode.open', vscode.Uri.file(r.ausgabe)); });
@@ -379,7 +387,9 @@ async function hausvorlagen(uri) {   // Häuser des Spiels in bilder/gebaeude/vo
   if (!g) { const o = ordnerJetzt(); if (!o) { vscode.window.showWarningMessage('DSA Script: Kein Abenteuer offen.'); return; } g = path.join(o, 'bilder', 'gebaeude'); }
   const r = require('./hausbilder').vorlagenAuspacken(g, { spiel: spielordnerGefunden() || undefined });
   if (r.fehler) { vscode.window.showErrorMessage('DSA Script: ' + r.fehler); return; }
-  vscode.window.showInformationMessage(`DSA Script: ${r.ordner.join(', ')} in bilder/gebaeude ausgepackt. Ordner kopieren, umbenennen (ohne vorlage_), vorne.png und seite.png übermalen, dann Rechtsklick „Hausbilder … rechnen“. Die Vorlagen sind Bilder des Spiels: ZIP und Git lassen sie aus.`);
+  const da = r.da.length ? ` Schon da und nicht angerührt: ${r.da.join(', ')}. Wer sie neu will, löscht sie vorher.` : '';
+  if (!r.ordner.length) { vscode.window.showInformationMessage('DSA Script:' + da); return; }
+  vscode.window.showInformationMessage(`DSA Script: ${r.ordner.join(', ')} in bilder/gebaeude ausgepackt.${da} Ordner kopieren, umbenennen (ohne vorlage_), vorne.png und seite.png übermalen, dann Rechtsklick „Hausbilder … rechnen“. Die Vorlagen sind Bilder des Spiels: ZIP und Git lassen sie aus.`);
 }
 
 /* ---------- Weitergeben: prüfen, als ZIP neben den Ordner legen ---------- */
@@ -392,6 +402,7 @@ async function alsZip() {   // -> Pfad des ZIP oder undefined
     const w = await vscode.window.showWarningMessage(`Dein Abenteuer hat ${f} Fehler und startet so nicht. Trotzdem packen?`, 'Fehler zeigen', 'Trotzdem packen');
     if (w !== 'Trotzdem packen') { if (w) vscode.commands.executeCommand('workbench.actions.view.problems'); return; }
   }
+  if (f === null && await vscode.window.showWarningMessage('Die Prüfung lief nicht, Fehler im Abenteuer fielen also nicht auf. Trotzdem packen?', 'Trotzdem packen') !== 'Trotzdem packen') return;
   let z; try { z = packe(o); } catch (e) { vscode.window.showErrorMessage('DSA Script: ' + e.message); return; }
   kontext('gepackt', true); kanal.appendLine(`ZIP: ${z.datei} (${z.anzahl} Dateien)`);
   vscode.window.showInformationMessage(`Gepackt: ${z.datei}. Auf der Webseite „Eigenes Abenteuer als ZIP wählen“ anklicken.`, 'Im Browser spielen', 'Ordner zeigen').then(w => {
@@ -415,9 +426,11 @@ async function spielStarten(klinge) {   // klinge: Ordner der Schicksalsklinge. 
     spielBeenden(); await new Promise(f => setTimeout(f, 500));
   }
   if (!spielordnerGefunden()) { spielordnerPruefen(); return; }
+  const fremd = [o, exe, spielordnerGefunden()].find(p => /[^\u0000-\u00ff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/.test(p));   // das Spiel liest Pfade in der Windows-Codepage
+  if (fremd) { vscode.window.showErrorMessage(`DSA Script: Das Spiel kommt mit diesem Pfad nicht zurecht: ${fremd}. Leg den Ordner an einen Ort ohne solche Zeichen, etwa C:\\DSA-Abenteuer. Umlaute und Leerzeichen sind in Ordnung.`); return; }
   await vscode.workspace.saveAll(false);
   const env = { ...process.env, ...(o === klinge ? {} : { DSA_BEOBACHTEN: '1' }) }; if (cfg().get('protokoll', true)) env.DSA_PROTOKOLL = '1';
-  if (spielordner()) env.DSA_GAME_DIR = spielordner();
+  env.DSA_GAME_DIR = spielordnerGefunden();
   const sp = spielstaende(exe); if (sp) { env.DSA_SAVE_DIR = sp; try { fs.mkdirSync(sp, { recursive: true }); } catch (e) { kanal.appendLine('Spielstände: ' + e.message); } }
   const args = ['--abenteuer', o, ...(cfg().get('fenster') ? ['--fenstermodus'] : [])];
   kanal.appendLine(`> ${exe} ${args.join(' ')}`); kanal.show(true);
@@ -458,10 +471,12 @@ function activate(ctx) {
     vscode.languages.registerCompletionItemProvider(JSON_DOK, { provideCompletionItems: jsonVorschlaege }, '.', '"'),
     vscode.languages.registerCodeLensProvider(JSON_DOK, { provideCodeLenses: zaehler }),
     vscode.languages.registerRenameProvider([SPRACHE, ...JSON_DOK], { prepareRename: umbenennenVorbereiten, provideRenameEdits: umbenennen }),
+    vscode.workspace.onDidChangeTextDocument(e => { if (e.contentChanges.length && /\.(abt|json)$/i.test(e.document.uri.fsPath)) infoVeraltet(e.document.uri.fsPath); }),
+    (() => { const w = vscode.workspace.createFileSystemWatcher('**/*.{abt,json,png}'), weg = u => infoVeraltet(u.fsPath); w.onDidChange(weg); w.onDidCreate(weg); w.onDidDelete(weg); return w; })(),   // von außen geändert, etwa durch Git
     vscode.workspace.onDidSaveTextDocument(d => {
       const o = K.ordnerVon(d.uri.fsPath); if (!o) return;
       if (spiel) kontext('gespeichert', true);   // Schritt „Ändere etwas“ der Einführung
-      if (/\.(abt|json)$/.test(d.uri.fsPath)) infos.delete(o);   // Skripte und JSON-Dateien: eigene Namen, Texte, Verweise
+      infos.delete(o);   // eigene Namen, Texte, Verweise
       if (cfg().get('pruefenBeimSpeichern') && /\.(abt|json|png)$/i.test(d.uri.fsPath)) pruefen(o);
     }),
     vscode.window.onDidChangeActiveTextEditor(zeigeLeiste),
@@ -475,9 +490,9 @@ function activate(ctx) {
     vscode.commands.registerCommand('dsaScript.beispielOeffnen', beispielOeffnen),
     vscode.commands.registerCommand('dsaScript.alsZip', alsZip),
     vscode.commands.registerCommand('dsaScript.einfuehrung', einfuehrung),
-    vscode.commands.registerCommand('dsaScript.hausbilder', hausbilder),
-    vscode.commands.registerCommand('dsaScript.hausvorlagen', hausvorlagen),
-    vscode.commands.registerCommand('dsaScript.bildUmrechnen', bildUmrechnen),
+    vscode.commands.registerCommand('dsaScript.hausbilder', mitMeldung(hausbilder)),
+    vscode.commands.registerCommand('dsaScript.hausvorlagen', mitMeldung(hausvorlagen)),
+    vscode.commands.registerCommand('dsaScript.bildUmrechnen', mitMeldung(bildUmrechnen)),
     vscode.commands.registerCommand('dsaScript.anleitung', () => seite('dsa-script/README.md')),
     vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('dsaScript.spielordner')) { geladenAus = null; kontext('spielGefunden', !!spielordnerGefunden()); } }),
     { dispose: spielBeenden });
