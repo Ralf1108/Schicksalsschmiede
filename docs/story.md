@@ -6,4 +6,6 @@ Die Geschichte des Projekts in zwölf Bildern, vom alten DOS-Spiel bis zum Abent
 
 Zahlen auf Bild 12: Codezeilen ohne Leerzeilen, Doku und Daten, nur was zum Fork dazugekommen ist. Bild 1 zeigt die Verpackung des Originalspiels von 1992 und eine Szene daraus.
 
+**Neu bauen:** Die Skripte liegen in `story/`, das nicht eingecheckt wird (`.git/info/exclude`). `node story/bauen.js` baut `story/fertig/*.png` (1080 x 1920, für den WhatsApp-Status), danach als JPG nach `docs/story/` kopieren. Eingecheckt sind nur die JPG.
+
 [Zurück zur Startseite](../README.md)

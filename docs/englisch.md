@@ -28,7 +28,7 @@ Geschätzt 10 bis 13 Arbeitstage (mit interner Doku und allen festen Dateinamen)
 
 ## Was beim ersten Plan vergessen war
 
-1. **Feldnamen der JSON-Dateien**: Karten (`plan`, `marken`, `gebäude`, `art`, `nummer` …), `loesung.json` und `tests.json` (`schritte`, `geh`, `hinein`, `antworte`, `erwarte` …), `ressourcen.json`, `kaempfe.json`, `versionen.json`.
+1. **Feldnamen der JSON-Dateien**: Karten (`plan`, `felder`, `gebäude`, `art`, `nummer` …), `loesung.json` und `tests.json` (`schritte`, `geh`, `hinein`, `antworte`, `erwarte` …), `ressourcen.json`, `kaempfe.json`, `versionen.json`.
 2. **Zeichen in Karten**: Buchstaben wie `H`, `K`, `T` stehen für deutsche Wörter. Entscheiden: lassen oder englische Buchstaben.
 3. **Feste Dateinamen** (beschlossen: alle Englisch): `namen.json`, `ressourcen.json`, `loesung.json`, `kaempfe.json`, `nutzung.json`, `versionen.json`, `texte_<sprache>.json`, Ordner `bilder/`, `bilder/wand/`, `quelle/`, Stadtbilder (`HOUSE1_00.png` ist schon Englisch). Vorschlag: `names.json`, `resources.json`, `solution.json`, `fights.json`, `usage.json`, `versions.json`, `texts_de.json`, `images/`, `images/walls/`, `source/`. Etappe 0 sammelt alle festen Namen aus Code und Werkzeugen (`daten.c`, `paket.c`, `ressourcen.c`, `pruefen.mjs`, `anlegen.js`, `packe.js` …). Auch Namen im Spielstandpaket (`*spielstand`, `*sprache` in `paket.c`).
 4. **Ordner `DSA-Abenteuer`** im Benutzerordner und die Einstellungen der Erweiterung (Schlüssel in `package.json`): umbenennen, alten Ordner weiter finden.

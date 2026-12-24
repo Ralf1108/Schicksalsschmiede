@@ -174,21 +174,4 @@ Entschieden: eigene kleine Sprache, Befehle deutsch (Code und Doku sind deutsch)
 
 ## Andere Gegend statt Thorwal
 
-Stand 14.12.2026, im Code gelesen, **nicht ausprobiert**. Die Thorwal-Karte ist kein Muss, aber eine andere Welt geht noch nicht allein mit Dateien und Skript.
-
-| Teil | Woher | Austauschbar |
-|---|---|---|
-| Kartenbild | `KARTE.DAT` (320 x 200 Punkte, 64.098 Bytes) | ja, Datei im Abenteuerordner |
-| gezeichnete Wege | `LROUT.DAT`, `HSROUT.DAT`, `SROUT.DAT` | ja, Dateien |
-| Ortsnamen | `MAPTEXT.LTX` | ja, Datei |
-| Stadtkarten und Texte | je Ort eine `.DAT` und `.LTX` | ja, Dateien |
-| Wegweiser und Häfen | Skript (`wegweiser`, `hafen`) | ja |
-| Lage der Orte auf der Karte | `g_town_positions`, aus `SCHICKM.EXE` | **fehlt** |
-| Landwege: welche Orte, Länge | `g_land_routes` (59), aus `SCHICKM.EXE` | **fehlt** |
-| Seewege | `g_sea_routes` (46), aus `SCHICKM.EXE` | **fehlt** |
-| Stellen der Reiseereignisse | `g_tevents_tab` (156), aus `SCHICKM.EXE` | **fehlt** |
-| Händler, Herbergen, Kneipen, Märkte | Tabellen aus `SCHICKM.EXE` | **fehlt** |
-
-`seg002.c` kopiert diese Tabellen beim Start in den Speicher. Das Abenteuer müsste sie danach überschreiben dürfen. Städte, Dungeons und Kämpfe liest das Spiel inzwischen aus JSON, siehe [daten.md](dsa-script/daten.md). Grenzen bleiben: eine Karte von einem Bildschirm, 52 Orte, 59 Landwege, 46 Seewege.
-
-Entwurf für die Umsetzung: [welt.md](welt.md).
+Fertig seit 15.12.2026: Orte, Wege, Kreuzungen, Stadtpläne und eine eigene Landkarte gehen allein mit Dateien und Skript. Offen sind Seewege und eine Karte, die größer als der Bildschirm ist. Stand und Umsetzung: [welt.md](welt.md).

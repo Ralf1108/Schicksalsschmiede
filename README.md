@@ -10,7 +10,7 @@
 
 1. **Das Spiel** installieren: [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2), deutsche Fassung.
 2. **[VS Code](https://code.visualstudio.com/)** installieren, den kostenlosen Editor.
-3. **[Die Erweiterung laden](https://github.com/Ralf1108/Schicksalsschmiede/releases/latest)** (`dsa-script-….vsix`). In VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen.
+3. **[Die Erweiterung laden](https://github.com/Ralf1108/Schicksalsschmiede/releases/latest)** (`dsa-script-….vsix`). In VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ (englisch „Extensions: Install from VSIX…“) wählen.
 
 **Abenteuer machen**
 
@@ -19,7 +19,7 @@
 
 **Im Browser spielen und weitergeben**
 
-6. **Packen:** Strg+Umschalt+P, `Als ZIP` (ab Version 0.6.1).
+6. **Packen:** Strg+Umschalt+P, `Als ZIP`.
 7. **[Webseite öffnen](https://ralf1108.github.io/Schicksalsschmiede/)**, deinen Spielordner und das ZIP wählen, starten.
 
 **Das ist alles.** Dieses Repo, Git, Python, Node oder einen Compiler brauchst du nicht. Auf der Webseite bleiben Spiel und Abenteuer in deinem Browser, nichts wird hochgeladen. Freunde brauchen nur dein ZIP, die Webseite und ihr eigenes Originalspiel.

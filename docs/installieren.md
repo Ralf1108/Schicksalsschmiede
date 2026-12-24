@@ -6,13 +6,15 @@ Für Windows. Zum Schreiben von Abenteuern brauchst du nur drei Dinge, kein Git 
 
 1. **Das Spiel:** [Realms of Arkania 1+2 bei GOG](https://www.gog.com/game/realms_of_arkania_1_2) kaufen und installieren. Nötig ist die deutsche Fassung V3.02, nicht die Neuauflage von 2013.
 2. **VS Code:** von [code.visualstudio.com](https://code.visualstudio.com/) installieren.
-3. **Die Erweiterung:** die Datei `dsa-script-….vsix` von [Releases](https://github.com/Ralf1108/Schicksalsschmiede/releases) laden. In VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ wählen und die Datei nehmen.
+3. **Die Erweiterung:** die Datei `dsa-script-….vsix` von [Releases](https://github.com/Ralf1108/Schicksalsschmiede/releases) laden. In VS Code Strg+Umschalt+P drücken, `VSIX` tippen, „Erweiterungen: Aus VSIX installieren“ (englisch „Extensions: Install from VSIX…“) wählen und die Datei nehmen.
+
+VS Code ist nach dem Einbau oft englisch. Deutsch wird es mit dem „German Language Pack“ (Strg+Umschalt+X, `German` suchen), nötig ist das nicht. Fragt es, ob du den Autoren des Ordners vertraust: Ja, sonst laufen Prüfung und Spiel nicht.
 
 VS Code bietet danach eine kurze Einführung an. Weiter geht es mit [Erste Schritte](dsa-script/erste-schritte.md). Eine neue Fassung baust du genauso ein, deine Abenteuer und Spielstände bleiben.
 
 ## Abenteuer weitergeben
 
-In VS Code Strg+Umschalt+P, `Als ZIP` (ab Erweiterung 0.6.1). Das prüft dein Abenteuer und legt die ZIP-Datei neben seinen Ordner. Von Hand geht es auch: den Ordner im Explorer als ZIP komprimieren.
+In VS Code Strg+Umschalt+P, `Als ZIP`. Das prüft dein Abenteuer und legt die ZIP-Datei neben seinen Ordner. Von Hand geht es auch: den Ordner im Explorer als ZIP komprimieren.
 
 Spielen kann es jeder, der das Originalspiel hat:
 
@@ -132,6 +134,7 @@ python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 | `Zuerst einmal bauen: python test/abenteuer/bauen.py` | Schritt 3 fehlt |
 | `Das Spiel liegt nicht in …` | `DSA_GAME_DIR` setzen, siehe oben |
 | VS Code: „Der Ordner der Schicksalsklinge ist nicht gefunden“ | „Spielordner wählen“ klicken |
+| Windows oder der Virenschutz fragt beim Start des Spiels nach | Das Programm ist nicht signiert. Der Quelltext ist offen, du kannst es auch [selbst bauen](#selbst-bauen) |
 | VS Code: „Vorlage und Prüfung fehlen“ | die fertige Erweiterung von [Releases](https://github.com/Ralf1108/Schicksalsschmiede/releases) nehmen |
 
 Linux: Der Bau steht in [Nativ/START_HIER.md](../Nativ/START_HIER.md), mit dieser Fassung ist er nicht geprüft.

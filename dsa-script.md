@@ -33,6 +33,12 @@ node test/abenteuer/pruefe.mjs --sprache
 node test/abenteuer/pruefe.mjs --daten
 node test/abenteuer/pruefe.mjs --pruefung
 node test/abenteuer/pruefe.mjs --umstellung
+node test/abenteuer/pruefe.mjs --helden
+node test/abenteuer/pruefe.mjs --neuladen
 node abenteuer/spielen.mjs test/abenteuer/bausteine     # ebenso muehle, vorlage, sonnenkoenig, suedweg
 node abenteuer/pruefen.mjs
 ```
+
+## Die Vorlage
+
+`abenteuer/vorlage/` ist das kleinste vollständige Abenteuer zum Kopieren und steht auch in [abenteuer-bauen.md](docs/dsa-script/abenteuer-bauen.md) (gleich halten). [erste-schritte.md](docs/dsa-script/erste-schritte.md) baut darauf auf: nach Änderungen an der Vorlage nachspielen. Ihr Ordner `meta/` wird beim Kopieren nicht mitgenommen. `skripte/spielressourcen.abt` darin wird geladen und gibt Namen des Spiels als `nenne` eigene Namen, zum Nachschlagen mit Farbe und Hilfe im Editor. Dateien nur mit Kommentaren meldet die Prüfung nicht als „nicht geladen“.

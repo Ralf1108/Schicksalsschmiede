@@ -16,7 +16,7 @@ Darin liegt eine Kopie der Vorlage, schon spielbar:
 | `allgemein/texte_de.json`, `allgemein/texte_en.json` | alle Texte, deutsch und englisch |
 | `allgemein/namen.json` | Namen von Orten, Häusern und Personen |
 | `andere/loesung.json`, `andere/tests.json` | zum automatischen Durchspielen |
-| `meta/` | entsteht erst, wenn du eine Version herausgibst. Die Werkzeuge schreiben ihn, hier änderst du nichts |
+| `meta/` | schreiben die Werkzeuge, nach dem ersten Speichern oder beim Herausgeben einer Version. Hier änderst du nichts |
 | `skripte/spielressourcen.abt` | Namen des Spiels zum Nachschlagen: Monster, Zauber, Talente, Gegenstände, Bilder. Darf weg, dann auch `lade "spielressourcen"` |
 
 <details><summary>Ohne VS Code: von Hand kopieren</summary>
@@ -69,7 +69,7 @@ gegenstand glücksbringer "Altes Hufeisen"
 
 ## 4. Ein Haus mit einer Figur
 
-**Im Plan:** In `orte/dorf.json` steht in Zeile 5 ein Wohnhaus `a`. Mach daraus ein `M`:
+**Im Plan:** In `orte/dorf.json` steht in der Zeile `",,,......p.a,,,,",` ein Wohnhaus `a`. Mach daraus ein `M`:
 
 ```
     ",,,......p.M,,,,",
@@ -129,7 +129,7 @@ Fehler: start.abt, Zeile 44: unbekannt: talente.feilshen. Meinst du talente.feil
 
 **„Text direkt im Skript“:** Die Vorlage sammelt ihre Texte in `allgemein/texte_de.json`, damit man sie übersetzen kann. Deine neuen Texte stehen noch im Skript, darum der Hinweis. Zum Ausprobieren ist das in Ordnung. So räumst du auf:
 
-1. In `allgemein/texte_de.json` einen Eintrag anlegen:
+1. In `allgemein/texte_de.json` einen Eintrag anlegen, am einfachsten gleich unter der ersten `{`. Zwischen zwei Einträgen steht immer ein Komma, nach dem letzten keins:
    ```
     "hufeisen": "Im Gras blinkt etwas. Ihr findet ein altes Hufeisen!",
    ```
@@ -138,7 +138,7 @@ Fehler: start.abt, Zeile 44: unbekannt: talente.feilshen. Meinst du talente.feil
     ausgabe texte.hufeisen
    ```
 
-Mit Namen geht es ebenso: `"haus_des_muellers": "Haus des Müllers"` in `allgemein/namen.json`, im Skript und in `orte/dorf.json` dann `namen.haus_des_muellers`. Danach erinnert ein Hinweis daran, dass der neue Text in `allgemein/texte_en.json` noch fehlt. Willst du keine englische Fassung, lösch diese Datei einfach. Mehr in [Texte und Sprachen](texte.md).
+Mit Namen geht es ebenso: `"haus_des_müllers": "Haus des Müllers"` in `allgemein/namen.json`. Im Skript steht dann `namen.haus_des_müllers`, in `orte/dorf.json` mit Anführungszeichen `"namen.haus_des_müllers"`. Danach erinnert ein Hinweis daran, dass der neue Text in `allgemein/texte_en.json` noch fehlt. Willst du keine englische Fassung, lösch diese Datei einfach. Mehr in [Texte und Sprachen](texte.md).
 
 ## 6. Automatisch durchspielen
 

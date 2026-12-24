@@ -21,6 +21,7 @@
 | Ein neues Release der Erweiterung herausgeben | [ENTWICKELN.md](../editor/vscode/ENTWICKELN.md#ein-release-herausgeben) |
 | Alle Bilder des Originals | [bilder-original.md](bilder-original.md) |
 | Gefundene Fehler des Originals | [originalfehler.md](originalfehler.md) |
+| Wiki auf GitHub pflegen | [wiki.md](wiki.md) |
 | Browser-Fassung | [web/CLAUDE.md](../web/CLAUDE.md) |
 | Die erste Idee, überholt | [dsa-extensions.md](dsa-extensions.md) |
 

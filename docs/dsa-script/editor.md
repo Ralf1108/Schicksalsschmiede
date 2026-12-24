@@ -52,10 +52,10 @@ Mit `DSA_BEOBACHTEN=1` lädt das Spiel neu, sobald eine Datei im Ordner gespeich
 
 ## Beispiel: eine Pistole in der Mühle
 
-Die Gruppe soll am Ende der Gasse in Schwarzbach etwas finden.
+Die Gruppe soll am Ende der Gasse in Schwarzbach etwas finden. In der mitgelieferten Mühle ist die Pistole schon eingebaut, dort kannst du das Ergebnis ansehen. Zum Nachmachen nimm dein eigenes Abenteuer.
 
-1. Das Bild auf 16 × 16 bringen: Rechtsklick auf das Bild (PNG oder JPG), `Als Spielbild umrechnen`, `Gegenstand`. Ohne VS Code: `node editor/vscode/bild.js gegenstand <Bild> bilder/pistole_klein.png`.
-2. In `allgemein/ressourcen.json` einen Namen geben: `"pistole": "bilder/pistole_klein.png"`.
+1. Das Bild auf 16 × 16 bringen: Rechtsklick auf das Bild (PNG oder JPG), `Als Spielbild umrechnen`, `Gegenstand`. Die Meldung danach nennt die neue Datei. Ohne VS Code: `node editor/vscode/bild.js gegenstand <Bild> bilder/pistole_klein.png`.
+2. In `allgemein/ressourcen.json` einen Namen geben, mit genau dieser Datei: `"pistole": "bilder/pistole_klein.png"`.
 3. Im Skript den Gegenstand anlegen und finden lassen:
 
 ```

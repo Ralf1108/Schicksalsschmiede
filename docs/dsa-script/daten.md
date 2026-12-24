@@ -302,7 +302,7 @@ Nur im Dungeon. Fehlt `feld`, beginnt den Kampf nur das Skript:
 
 | Schlüssel | Bedeutung |
 |---|---|
-| `feld` | **Pflicht.** beim Betreten beginnt der Kampf |
+| `feld` | beim Betreten beginnt der Kampf. Freiwillig |
 | `flucht` | dort steht die Gruppe nach einer Flucht. Ohne Angabe: das Feld, von dem sie kam |
 | `fluchtblick` | wohin sie dann schaut. Ohne Angabe: weg vom Kampf. Nötig nur, wenn `flucht` kein Nachbarfeld des Kampfs ist |
 | `ap` | freiwillig: Abenteuerpunkte für den Sieg. Ohne Angabe 0 |

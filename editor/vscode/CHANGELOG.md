@@ -1,5 +1,30 @@
 # Neues in DSA Script für VS Code
 
+## Noch nicht veröffentlicht
+
+Eine Durchsicht von Spiel, Erweiterung und Webseite. Nichts zum Umstellen.
+
+**Spiel**
+- Helden zurück in den Original-Spielstand: Die Sicherung `.BAK` konnte in seltenen Ordnern den neuen statt den alten Stand enthalten. Hatte ein Held dort mehr Erfahrung, etwa nach einmal Speichern, fehlte der Spielstand ohne ein Wort in der Liste. Jetzt fragt das Spiel nach.
+- Lassen sich die Merker nicht speichern, etwa weil die Platte voll ist, bleibt der alte Spielstand stehen.
+- Ein angezeigter Text war danach manchmal nicht mehr `=` demselben Text im Skript.
+- `gegenstandsname()` geht auch bei eigenen Gegenständen, ihr Name erscheint nicht mehr doppelt.
+- Ein Ort mit dem Plan des Spiels behält nach dem Laden, was erkundet ist.
+- Die Prüfung meldet `dungeon` mit falscher Nummer, Felder neben der Karte und Würfel mit 0 Seiten. Viele lange, unübersetzte Texte brachten sie zum Absturz.
+- Beim Entfernen oder Umsortieren eigener Gegenstände warnt sie nicht mehr falsch: Alte Spielstände finden sie über den Namen.
+
+**Erweiterung**
+- Umbenennen und Verweise beachten Text, der noch nicht gespeichert ist.
+- `Als Spielbild umrechnen` und die Häuser als Vorlage überschreiben nichts mehr ohne Rückfrage. Schreibfehler nennen die Datei.
+- `Als ZIP` fragt nach, wenn die Prüfung nicht laufen konnte.
+- Pfade mit Zeichen, die das Spiel nicht lesen kann (etwa „Ł“), meldet die Erweiterung vor dem Start.
+
+**Webseite**
+- Spielstände gehen nicht mehr verloren, wenn das Spiel in zwei Tabs offen ist oder der Spielordner noch einmal gewählt wird.
+- Mehrere bearbeitete Abenteuer nebeneinander, bisher merkte sich der Browser nur eines.
+- Handy: größeres Steuerkreuz, „Menü“ und „Beenden“, im Querformat ein größeres Bild, Dateiliste zum Ausblenden.
+- Editor: „Löschen“, neue Dateien kommen in den richtigen Ordner.
+
 ## 0.9.1 (24.12.2026)
 
 Helden wandern zwischen der Schicksalsklinge und eigenen Abenteuern, hin und zurück. Nichts zum Umstellen, alte Abenteuer laufen unverändert.

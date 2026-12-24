@@ -4,7 +4,7 @@ Notizen aus der Entwicklung, für die Arbeit am Spiel und an der Sprache. Wer nu
 
 ## Sprache und Namen
 
-- **Gruppen fester Namen in der Mehrzahl:** `talente.klettern`, `gegenstände.seil`, `gesichter.ritter`, auch die inneren (`orte.thorwal`, `kämpfe.…`). Eine Gruppe ist eine Aufzählung, und der Befehl `gesicht` heißt so nicht mehr wie seine Gruppe. Die alte Einzahl meldet der Übersetzer mit dem neuen Namen (Tabelle in `unbekannt()` in `skript.c`). Meldungen zeigen die Gruppe in der Schreibweise ohne Umlaute (`gegenstände.seil`), weil das Spiel Namen so vergleicht.
+- **Gruppen fester Namen in der Mehrzahl:** `talente.klettern`, `gegenstände.seil`, `gesichter.ritter`, auch die inneren (`orte.thorwal`, `kämpfe.…`). Eine Gruppe ist eine Aufzählung, und der Befehl `gesicht` heißt so nicht mehr wie seine Gruppe. Die alte Einzahl meldet der Übersetzer mit dem neuen Namen (Tabelle in `unbekannt()` in `skript.c`). Verglichen wird ohne Umlaute, gezeigt mit (`skript_mit_umlauten()`).
 - **Kein Namensraum für das Grundspiel:** `basis.talente.klettern` wäre länger und schützt vor nichts, eigene Namen dürfen feste ohnehin nicht verdecken. Ein Kürzel je Abenteuer (`muehle.dorf`) braucht es erst, wenn Abenteuer eigene Gegenstände bekommen oder eine Fortsetzung auf ein anderes zugreift.
 - **`merker` und `variable`:** Merker stehen im Spielstand, Variablen nicht. In der Schicksalsklinge ist `variable g_...` Absicht, weil das Original diese Werte auch nicht speichert.
 - **Kürzel aus dem Titel, nicht aus dem Ordner:** Zuerst kam das Kürzel aus dem Namen des Ordners. Im Browser und im Test heißt der aber immer `ABENTEUER`, so bekamen alle Abenteuer dasselbe Kürzel `abenteuer`. Der Titel steht dagegen überall gleich. Er wird erst in `vereinbarungen()` gelesen, die vollen Namen braucht es aber vorher, darum sucht `volle_namen()` die Zeile `abenteuer "…"` selbst.
@@ -35,6 +35,12 @@ Notizen aus der Entwicklung, für die Arbeit am Spiel und an der Sprache. Wer nu
 - **Fehlerausgabe der Windows-Fassung:** Meldungen kommen in UTF-8, die Texte des Spiels (etwa Namen von Talenten) in Codepage 850. Die Erweiterung liest darum je Zeile UTF-8 und nimmt nur bei ungültigem UTF-8 die Zeichen des Spiels (`kern.js`, `ausgabeText`). Vorher las sie alles als Latin-1, Umlaute in Meldungen waren kaputt.
 
 ## Spielstand
+
+- **Fenster verändern ihren Text** (geprüft, 24.12.2026): `GUI_count_lines()` schreibt Umbrüche (`0x0d`) in den übergebenen Text. Wer ihn danach noch braucht, übergibt eine Kopie.
+- **`GUI_name_inflect()` liest hinter das Ende** (geprüft): Namen des Spiels haben Endungen hinter Punkten. Ohne Punkt liest es nach der ersten Null weiter, eigene Namen brauchen darum mehrere Nullen.
+- **Erst daneben schreiben, dann umbenennen** (geprüft): sonst ist nach einem Fehler beim Schreiben auch der alte Spielstand weg. Windows benennt nicht auf eine vorhandene Datei um, sie muss vorher weg.
+- **Pfade vergleichen** immer samt Trennzeichen: `C:\Spiele\DSA` ist auch der Anfang von `C:\Spiele\DSA1`.
+- **IDBFS schreibt den ganzen Stand zurück** (geprüft): Zwei Tabs überschreiben sich gegenseitig, darum die Sperre mit `navigator.locks`.
 
 - **Der Spielstand findet alles unter Name oder Nummer:** Deshalb hält `versionen.json` genau diese Namen fest, nicht Funktionen oder Texte. Eine wiederverwendete Kampfnummer ist gefährlicher als ein entfernter Kampf.
 - **Ohne Spielstand keine Helden:** Wer im eigenen Abenteuer beim Start im Lademenü „Keinen“ wählt oder abbricht, lief früher mit leerer Gruppe herum. Im Original ist das Absicht, dort stellt man die Gruppe im Tempel zusammen. Jetzt fragt das Spiel erneut (`load_game_state()` in `Quelle/seg026.c`, nur vor Spielbeginn).

@@ -67,9 +67,9 @@ Die Dungeonwände dürfen größer sein als im Original, dafür hat das Basissys
 
 ## PNG
 
-**Gebaut für Ortsbilder, Porträts, Gegenstände, die Landkarte und die Wandbilder der Dungeons:** [Eigene Bilder und Porträts](bilder.md#eigene-bilder-und-porträts), [Wandbilder](#wandbilder-der-dungeons). Stadtbilder gehen über `abenteuer/stadtbilder.py` als PNG mit Farbtabelle, das Spiel liest dann NVF. Für alle übrigen Bildplätze ist PNG **geplant**. Die Regeln dafür stehen hier, damit Bilder von Anfang an passen:
+**Gebaut für Ortsbilder, Porträts, Gegenstände, die Landkarte und die Wandbilder der Dungeons:** [Eigene Bilder und Porträts](bilder.md#eigene-bilder-und-porträts), [Wandbilder](#wandbilder-der-dungeons). Stadtbilder sind PNG mit Farbtabelle ([Bildersatz](bilder.md#bildersatz-einer-stadt)), die Dateien im Format des Spiels baut es daraus beim Laden selbst. Für alle übrigen Bildplätze ist PNG **geplant**. Die Regeln dafür stehen hier, damit Bilder von Anfang an passen:
 
-- Name wie der Bildplatz, mit `.png`, zum Beispiel `karte.png`. Bei mehreren Bildern nummeriert: `wand_00.png` bis `wand_57.png`.
+- Einzelne Bilder heißen, wie du willst, `ressourcen.json` gibt ihnen einen Namen. Nur Sätze sind nummeriert: `wand_00.png` bis `wand_57.png`, `HOUSE1_00.png` bis `HOUSE1_19.png`.
 - Die Größe muss genau stimmen. Sonst meldet die Prüfung einen **Fehler** mit dem Sollmaß.
 - Ein Bild darf höchstens so viele verschiedene Farben haben, wie sein Bereich fasst, zum Beispiel 32 für die Landkarte. Sonst meldet die Prüfung einen **Fehler** und schlägt vor, das Bild auf diese Zahl Farben zu reduzieren. Das Spiel rechnet nicht selbst um, damit das Bild genau so aussieht, wie es geprüft wurde.
 - Völlig durchsichtige Punkte werden zur Farbe „durchsichtig“ des Bildplatzes. Halb durchsichtige Punkte sind ein **Fehler**.

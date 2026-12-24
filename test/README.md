@@ -8,6 +8,7 @@ Zwei Arten, beide brauchen die eigenen Spieldateien (`DSA_GAME_DIR`, sonst der G
 |---|---|---|
 | `test/abenteuer/` | alle Abenteuer-Ereignisse ohne Bild und Ton, in Node | rund 35 Sekunden |
 | `web/test/rauchtest.js` | Start bis in den Tempel im echten Browser, PC- und Handygröße | rund 2 Minuten |
+| `web/test/staendetest.js` | Gehen Spielstände oder bearbeitete Abenteuer verloren? Ordnerwahl, zweiter Tab, mehrere Stände | rund 30 Sekunden |
 | `web/test/editortest.js` | Editor neben dem Spiel: ZIP wählen, ändern, neu laden, Fehler an der Zeile, ZIP herunterladen | rund 1 Minute |
 
 ## Abenteuertest
@@ -30,11 +31,13 @@ node test/abenteuer/pruefe.mjs          # alle Fälle gegen referenz.tsv
 | `--helden` | Helden aus einem Spielstand der Schicksalsklinge in ein eigenes Abenteuer und zurück, Zeile `stufe` (`helden.mjs`) |
 | `--neuladen` | neu laden im laufenden Spiel (F9): neue Fassung wie nach Speichern und Laden, ein Fehler im Skript lässt die alte weiterlaufen (`neuladen.mjs`, Abenteuer aus `umstellung/`) |
 | `--sprache` | Tests der Skriptsprache: Rechnen, Schleifen, Fehlermeldungen (`sprache.mjs`) |
-| `--loesung --abenteuer abenteuer/sonnenkoenig` | spielt `andere/loesung.json` und die Tests aus `andere/tests.json` eines eigenen Abenteuers (`loesung.mjs`), dasselbe wie `abenteuer/spielen.mjs`. Ebenso `suedweg` (Stadt und Reise), `vorlage`, `test/abenteuer/bausteine` (Kräuter, Vorräte, Umkehren) und `test/abenteuer/uebergabe` (Gruppe aus einem anderen Abenteuer, eigene Gegenstände in Truhen, Spielstand über 64 KB). Nach jedem Schritt wird gespeichert und geladen, ein „SPEICHERFEHLER“ bricht ab. `--mit` zeigt jeden Text |
+| `--loesung --abenteuer abenteuer/sonnenkoenig` | spielt `andere/loesung.json` und die Tests aus `andere/tests.json` eines eigenen Abenteuers (`loesung.mjs`), dasselbe wie `abenteuer/spielen.mjs`. Ebenso `muehle`, `suedweg` (Stadt und Reise), `vorlage`, `test/abenteuer/bausteine` (Kräuter, Vorräte, Umkehren) und `test/abenteuer/uebergabe` (Gruppe aus einem anderen Abenteuer, eigene Gegenstände in Truhen, Spielstand über 64 KB). Nach jedem Schritt wird gespeichert und geladen, ein „SPEICHERFEHLER“ bricht ab. `--mit` zeigt jeden Text |
 | `--gegen c --wild --saaten 60` | Skript gegen C in seltenen Lagen: volle Rucksäcke, geteilte Gruppe, seltene Merkerwerte, Lösungswörter |
 | `--zeilen` | nennt die Skriptzeilen, die kein Fall erreicht hat |
 | `--ohne-skript` | ohne `abenteuer/schicksalsklinge/`, also die C-Fassung |
 | `--aufnehmen` | Referenz neu schreiben. Nur bei gewollter Verhaltensänderung, im Commit begründen |
+
+**Je Abenteuer** stehen die kürzeste Lösung in `andere/loesung.json`, weitere Tests in `andere/tests.json`. `node abenteuer/pruefen.mjs` prüft alle. `meta/versionen.json` schreibt nur `pruefen.mjs --version-festhalten`, bei einer herausgegebenen Version. `meta/nutzung.json` schreibt `pruefen.mjs --nutzung`, nach Änderungen an Proben neu schreiben.
 
 **So arbeitet er:** Das Spiel startet bis zum ersten Ort, dann wird der Speicher gesichert. Jeder Fall beginnt auf diesem Bild, bekommt aus einer Saat Zufallszahlen, Merker, Lebenspunkte und Gegenstände und springt direkt in ein Ereignis (`einstiege.h`). Bedienung und Orte sind Attrappen, Kämpfe nur innerhalb anderer Ereignisse (die Art `kampf` spielt alle 257 Kämpfe wirklich durch, meist mit Computerkampf) (`attrappen.c`), sie antworten wiederholbar und schreiben mit. Zum Schluss kommen alle Änderungen an Spielstand, Helden und Karte ins Protokoll. Verglichen wird dessen Prüfsumme, die Referenz enthält deshalb keine Originaltexte.
 

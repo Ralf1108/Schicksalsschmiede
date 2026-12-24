@@ -14,6 +14,7 @@ Vorbilder: [abenteuer/muehle/](../../abenteuer/muehle/) (Dorf, Weg, Kreuzung, Du
 | `allgemein/texte_de.json`, `allgemein/texte_en.json` … | freiwillig: alle Texte mit Namen, je Sprache eine Datei, siehe [Texte und Sprachen](texte.md) |
 | `allgemein/namen.json` | freiwillig: Namen von Orten, Gebäuden, Personen und Gegenständen, ohne Übersetzung, siehe [Texte und Sprachen](texte.md) |
 | `allgemein/kaempfe.json` | freiwillig: Kämpfe außerhalb von Dungeons, siehe [daten.md](daten.md#kämpfe) |
+| `allgemein/gebaeudearten.json`, `bilder/gebaeude/<name>/` | freiwillig: eigene Gebäudearten und Häuser mit eigenen Bildern, siehe [daten.md](daten.md#gebäudearten-und-aussehen) und [bilder.md](bilder.md) |
 | `bilder/wand/` mit `wand_00.png` … | freiwillig: eigene Wandbilder eines Dungeons, `wände marmor ressourcen.wand`, siehe [bilder-technik.md](bilder-technik.md#wandbilder-der-dungeons) |
 | `allgemein/ressourcen.json`, `bilder/` | freiwillig: Namen für eigene Bilder in `bilder/` (Pfade darin vom Ordner des Abenteuers aus, also `"bilder/x.png"`), im Skript `ressourcen.name` bei Ortsbild, Porträt, Gegenstand (`icon`), Landkarte (`karte`) und Wänden, siehe [bilder.md](bilder.md#eigene-bilder-und-porträts) |
 | andere Unterordner | freiwillig: je einer ist ein Bildersatz für Städte, siehe [bilder.md](bilder.md#bildersatz-einer-stadt). Ausnahme `quelle/`: Rohmaterial, kommt nicht ins Spiel |
@@ -302,7 +303,7 @@ lade "thorwal"          # skripte/thorwal.abt
 lade "flomersheim"      # skripte/flomersheim.abt
 ```
 
-- Fassung, `nutzt`, Titel, `version`, `ergänzt` und `lade` stehen hier und gelten für alle Dateien.
+- Fassung, `nutzt`, Titel, `kürzel`, `version`, `stufe`, `ergänzt` und `lade` stehen hier und gelten für alle Dateien.
 - Andere Dateien dürfen `dsa_script` wiederholen. Eine abweichende Fassung ist ein Fehler, das Abenteuer lädt dann nicht.
 - Namen aus einer Datei gelten in allen. Die Reihenfolge ist egal.
 - Liegt eine `.abt` im Ordner, die niemand lädt, meldet das Prüfwerkzeug einen Hinweis. Fehlt eine genannte, startet das Spiel nicht.

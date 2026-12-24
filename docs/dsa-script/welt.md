@@ -25,7 +25,7 @@ kreuzung galgenberg "Galgenberg", 238, 185
       dungeon_betreten grab
 
 weg salzpfad
-  von flomersheim 2 nach galgenberg         # 2 = Wegweiser Nummer 2 in Flomersheim, ohne Zahl Nummer 1
+  von flomersheim nach galgenberg       # hat eine Stadt mehrere Wegweiser: „von flomersheim 2“ beginnt am zweiten
   länge 20                              # Meilen
   über 230,178, 236,180                 # freiwillig: Punkte auf der Karte, sonst gerade Linie
   gelände hügel                         # freiwillig: setzt tempo, begegnungen und überfälle, siehe unten
