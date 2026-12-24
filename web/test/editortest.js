@@ -30,7 +30,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   const fehler = FEHLER_SEITE, ausgabe = [];
   p.on('pageerror', e => fehler.push(e.stack || e.message));
   p.on('console', m => ausgabe.push(m.text()));
-  p.on('dialog', d => d.accept());
+  let eingabe; p.on('dialog', d => d.accept(eingabe));
   let nr = 0;
   const bild = name => p.screenshot({ path: path.join(BILDER, `editor_${HANDY ? 'handy' : 'pc'}_${nr++}_${name}.png`) });
   const status = () => p.textContent('#ed-status');
@@ -234,11 +234,17 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   await p.click('#ed-dateien >> text=dorf.json');
   pruefe(await p.evaluate(() => monaco.editor.getEditors()[0].getModel().getLanguageId() === 'json'), 'dorf.json offen, als JSON');
 
+  // 6b. Neue Datei: JSON kommt in den richtigen Ordner. Löschen
+  const antworten = async (text, tun) => { eingabe = text; await tun(); await p.waitForTimeout(800); eingabe = undefined; }, inListe = n => p.$$eval('#ed-dateien button', (L, n) => L.some(b => b.title === n), n);
+  await antworten('wegdamit.json', () => p.click('#ed-neu')); pruefe(await inListe('orte/wegdamit.json'), 'Neue Datei: wegdamit.json liegt in orte/');
+  await antworten(undefined, () => p.click('#ed-loeschen')); pruefe(!(await inListe('orte/wegdamit.json')) && await inListe('start.abt'), 'Löschen: Datei ist weg, start.abt offen');
+  await p.waitForFunction(() => /^Neu geladen/.test(document.getElementById('ed-status').textContent), null, { timeout: 30000 }).catch(() => {});
+
   // 7. ZIP herunterladen und prüfen
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#ed-zip')]);
   const ziel = path.join(BILDER, `editor_${HANDY ? 'handy' : 'pc'}_vorlage.zip`); await dl.saveAs(ziel);
   const inhalt = py(`import zipfile; z=zipfile.ZipFile(r'${ziel.replace(/\\/g, '/')}'); assert z.testzip() is None; print(sorted(z.namelist())); print(z.read('vorlage/start.abt').decode('utf-8').splitlines()[-1])`).toString();
-  pruefe(dl.suggestedFilename() === 'vorlage.zip' && /vorlage\/start\.abt/.test(inhalt) && /vorlage\/pistole_klein\.png/.test(inhalt) && /vorlage\/skripte\/gezogen\.abt/.test(inhalt) && /vorlage\/orte\/keller\.json/.test(inhalt) && /vorlage\/allgemein\/namen\.json/.test(inhalt) && /Ein neuer Tag im Dorf/.test(inhalt), `ZIP heruntergeladen (${dl.suggestedFilename()}): ${inhalt.trim().replace(/\r?\n/g, ' | ')}`);
+  pruefe(dl.suggestedFilename() === 'vorlage.zip' && /vorlage\/start\.abt/.test(inhalt) && /vorlage\/bilder\/pistole_klein\.png/.test(inhalt) && /vorlage\/skripte\/gezogen\.abt/.test(inhalt) && /vorlage\/orte\/keller\.json/.test(inhalt) && /vorlage\/allgemein\/namen\.json/.test(inhalt) && /Ein neuer Tag im Dorf/.test(inhalt), `ZIP heruntergeladen (${dl.suggestedFilename()}): ${inhalt.trim().replace(/\r?\n/g, ' | ')}`);
 
   // 8. Spiel läuft noch
   if (HANDY) { await p.click('#ed-zum-spiel'); await p.waitForTimeout(500); pruefe(await p.isVisible('#canvas') && !(await p.isVisible('#editor')), 'Handy: zurück zum Spiel'); }

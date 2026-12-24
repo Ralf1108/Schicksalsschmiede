@@ -39,6 +39,7 @@ if (abenteuer) {
 }
 if (doku) lauf('prüfe --sprache', [...N, 'test/abenteuer/pruefe.mjs', '--sprache'], [T]);
 if (erweiterung) { lauf('Erweiterung: Kern', [...N, 'editor/vscode/test/kern_test.js'], []); lauf('Erweiterung: VS Code', [...N, 'editor/vscode/test/vscode_test.js'], [T]); }
+if (web) lauf('Browser: Spielstände', [...N, 'web/test/staendetest.js'], ['bau: Browser'], { seite: true });
 if (web) { lauf('Editor im Browser: PC', [...N, 'web/test/editortest.js'], ['bau: Browser'], { seite: true }); lauf('Editor im Browser: Handy', [...N, 'web/test/editortest.js', 'handy'], ['bau: Browser'], { seite: true }); }
 
 console.log(hat('alle') ? 'Alles.' : `${geaendert.length} geänderte Dateien${geaendert.length ? ': ' + geaendert.slice(0, 8).join(', ') + (geaendert.length > 8 ? ', …' : '') : ''}`);

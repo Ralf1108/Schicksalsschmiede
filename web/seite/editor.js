@@ -177,7 +177,7 @@ const Editor = (() => {
       if (alt === neu) return;
       try { M.FS.mkdir(pfad('meta')); } catch { /* gibt es schon */ } M.FS.writeFile(pfad('meta/nutzung.json'), neu);
       const e = modelle.get('meta/nutzung.json'); if (e && !geaendert('meta/nutzung.json')) { e.model.setValue(neu); e.gespeichert = e.model.getAlternativeVersionId(); }
-      liste(); optionen.veraendert?.();
+      liste();   // kein veraendert(): Nur Ansehen und Prüfen ist noch keine Bearbeitung
     } catch (e) { console.warn('nutzung.json', e); }
   }
 
@@ -186,6 +186,7 @@ const Editor = (() => {
   function infoNeu() {
     const texte = {};
     for (const n of dateien().filter(n => /^[^/]+\.abt$|^skripte\/[^/]+\.abt$|^(orte|allgemein)\/[^/]+\.json$/.test(n))) texte[n] = modelle.has(n) ? modelle.get(n).model.getValue() : new TextDecoder().decode(M.FS.readFile(pfad(n)));
+    for (const n of dateien()) if (/\/HOUSE[1-4]_00\.png$/i.test(n)) texte[n] = '';   // nur der Name: daran erkennt kern.js eigene Aussehen von Häusern
     info = DSAKern.abenteuer(ordner, texte);
     info.bildUrl = d => {   // Vorschau in der Hilfe zu ressourcen.x: das Bild als data:-Adresse
       try { const b = M.FS.readFile(pfad(d)); if (b.length > 200000) return null; let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); const w = b.length > 24 ? (b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19]) : 0, h = b.length > 24 ? (b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23]) : 0, z = w <= 32 ? 4 : w <= 100 ? 2 : 1; return 'data:image/png;base64,' + btoa(s) + (z > 1 && h ? `|width=${w * z},height=${h * z}` : ''); } catch { return null; }   // kleine Bilder vergrößert, wie in VS Code
@@ -214,21 +215,24 @@ const Editor = (() => {
   }
 
   // Dateien von der Platte: Knopf oder in den Editor ziehen. Gleiche Namen ersetzen, danach neu laden
+  function zielordner(n) {   // wo das Spiel eine Datei erwartet, wie daten_ordner() in Nativ/abenteuer/daten.c
+    if (/\.abt$/i.test(n)) return n === 'start.abt' ? '' : 'skripte/';
+    if (/^(texte_.*|namen|ressourcen|kaempfe|gebaeudearten)\.json$/i.test(n)) return 'allgemein/';
+    return /^(loesung|tests)\.json$/i.test(n) ? 'andere/' : /^(versionen|nutzung)\.json$/i.test(n) ? 'meta/' : 'orte/';
+  }
+  const ordnerAnlegen = n => { if (n.includes('/')) M.FS.mkdirTree(pfad(n.slice(0, n.lastIndexOf('/')))); };
   async function hochladen(liste) {
     const L = [...liste].filter(d => d.size || d.type);
     if (!L.length) return;
     const falsch = L.filter(d => !/^[\wäöüÄÖÜß.-]+\.[a-z0-9]+$/i.test(d.name));
     if (falsch.length) { status(`Nicht übernommen: ${falsch.map(d => d.name).join(', ')}. Nur Buchstaben, Ziffern, _ - und ein Punkt vor der Endung, keine Ordner.`, 'schlecht'); return; }
-    // wohin: in den Ordner der offenen Datei; Bilder sonst nach bilder/, wenn es den gibt
-    const istOrdner = o => { try { return M.FS.isDir(M.FS.stat(pfad(o)).mode); } catch { return false; } };
-    const hier = offen?.includes('/') ? offen.slice(0, offen.lastIndexOf('/') + 1) : '';
-    const ziel = d => /\.abt$/i.test(d.name) ? (d.name === 'start.abt' ? '' : 'skripte/') : hier || (BILD.test(d.name) && istOrdner('bilder') ? 'bilder/' : '');   // Skripte: start.abt oben, alle weiteren in skripte/
+    const hier = offen?.startsWith('bilder/') ? offen.slice(0, offen.lastIndexOf('/') + 1) : 'bilder/';   // Bilder: in den Bilderordner der offenen Datei, sonst nach bilder/
+    const ziel = d => /\.(abt|json)$/i.test(d.name) ? zielordner(d.name) : /\.(png|jpe?g)$/i.test(d.name) ? hier : '';
     const da = dateien(), ersetzt = L.filter(d => da.includes(ziel(d) + d.name)).map(d => ziel(d) + d.name);
     if (ersetzt.length && !confirm(`Ersetzen: ${ersetzt.join(', ')}?`)) return;
     for (const d of L) {
       const daten = new Uint8Array(await d.arrayBuffer()), n = ziel(d) + d.name;
-      if (n.startsWith('skripte/')) try { M.FS.mkdir(pfad('skripte')); } catch { /* gibt es schon */ }
-      M.FS.writeFile(pfad(n), daten);
+      ordnerAnlegen(n); M.FS.writeFile(pfad(n), daten);
       const e = modelle.get(n);
       if (e) { e.model.setValue(new TextDecoder().decode(daten)); e.gespeichert = e.model.getAlternativeVersionId(); }
     }
@@ -265,11 +269,19 @@ const Editor = (() => {
     const n = (prompt('Name der neuen Datei, zum Beispiel teil2.abt oder keller.json:') || '').trim();
     if (!n) return;
     if (!/^[\wäöüß-]+\.(abt|json)$/i.test(n)) { alert('Nur Buchstaben, Ziffern, _ und -, Endung .abt oder .json.'); return; }
-    const voll = n.endsWith('.abt') ? (n === 'start.abt' ? n : 'skripte/' + n) : n;   // weitere Skripte liegen in skripte/
+    const voll = zielordner(n) + n;
     if (dateien().includes(voll)) { zeigen(voll); return; }
-    if (voll.startsWith('skripte/')) try { M.FS.mkdir(pfad('skripte')); } catch { /* gibt es schon */ }
-    M.FS.writeFile(pfad(voll), n.endsWith('.json') ? '{\n}\n' : 'dsa_script 0.9\n\n'); zeigen(voll);
+    ordnerAnlegen(voll); M.FS.writeFile(pfad(voll), n.endsWith('.json') ? '{\n}\n' : 'dsa_script 0.9\n\n'); zeigen(voll);
     status(`${voll} angelegt.` + (voll.startsWith('skripte/') ? ` start.abt lädt sie mit lade "${n.replace(/\.abt$/, '')}".` : ''));
+  }
+
+  function dateiLoeschen() {
+    const n = offen; if (!n) return;
+    if (n === 'start.abt') { status('start.abt lässt sich nicht löschen, damit beginnt das Abenteuer.', 'schlecht'); return; }
+    if (!confirm(`${n} löschen? Das lässt sich nicht zurückholen.`)) return;
+    M.FS.unlink(pfad(n)); offen = null; wo = null; zeigen('start.abt');
+    const e = modelle.get(n); if (e) { e.model.dispose(); modelle.delete(n); }
+    liste(); optionen.veraendert?.(); infoNeu(); neuLaden(`${n} gelöscht.`); pruefen(false);
   }
 
   /* --- DSA Script in Monaco --- */
@@ -475,6 +487,7 @@ const Editor = (() => {
       if (wo && wo.datei === s.datei && Math.abs(s.zeile - wo.zeile) >= 10 && (e.reason === 0 || e.reason === 3) && e.source !== 'keyboard') merke(wo);
       wo = s;
     });
+    for (const n of dateien()) { const t = n.split('/'); if (t[0] === 'bilder' && t.length > 2) zu.add(t.slice(0, 2).join('/')); }   // Hausbilder und Wände: 20 Dateien je Haus, erst auf Klick
     zeigen(dateien().includes('start.abt') ? 'start.abt' : dateien().find(n => TEXT.test(n)));
     status('Ändern, dann Speichern (Strg+S). Das Spiel lädt das Abenteuer neu.');
     pruefen(false);
@@ -486,6 +499,8 @@ const Editor = (() => {
   $('ed-zip').onclick = () => zipHolen();
   $('ed-hauptmenue').onclick = () => zumHauptmenue();
   $('ed-neu').onclick = () => neueDatei();
+  $('ed-loeschen').onclick = () => dateiLoeschen();
+  $('ed-baum').onclick = () => { const weg = document.body.classList.toggle('ohne-baum'); $('ed-baum').setAttribute('aria-expanded', String(!weg)); ed?.layout(); };
   $('ed-zurueck').onclick = () => zurueck();
   $('ed-vor').onclick = () => vor();
   $('ed-pruefen').onclick = () => pruefen(true);

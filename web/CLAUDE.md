@@ -1,4 +1,4 @@
-# Browser-Fassung (Machbarkeitstest)
+# Browser-Fassung
 
 Übersetzt `Nativ/` mit Emscripten nach WebAssembly. Statische Dateien, keine Spieldaten im Ergebnis.
 
@@ -18,7 +18,9 @@ https://ralf1108.github.io/Schicksalsschmiede/ baut die Action `.github/workflow
 ## Aufbau
 
 - `bauen_web.py`: Übersetzen und Linken. `-fpack-struct=1` nur für die Spielmodule, nicht für die Plattformdateien.
-- `seite/`: Startseite. Sucht im gewählten Ordner die nötigen Dateien und legt sie im Browser ab (IDBFS, `/spiel`).
+- `seite/`: Startseite. Sucht im gewählten Ordner die nötigen Dateien und legt sie im Browser ab (IDBFS, `/spiel`). Es zählt nur die Ebene mit `SCHICK.DAT`, dazu die Musik: Unterordner wie `SPIELSTAND` oder `TEMP` überschrieben sonst Spielstände. Sind im Browser andere Spielstände oder Helden, fragt die Seite vor dem Ersetzen.
+- Ein Spiel zur Zeit: `navigator.locks` (`dsa-spielstaende`). Ein zweiter Tab startet nicht, denn beide schrieben denselben Speicher ganz zurück.
+- Knöpfe unter dem Bild auf dem Handy: Kreuz, „Menü“ (rechte Maustaste), „Beenden“ mit Rückfrage. Unter 760 Punkten Breite oder 500 Höhe liegt der Editor über dem Spiel (`SCHMAL` in `start.js`, dieselbe Grenze in `index.html`), ☰ blendet dort die Dateiliste ein und aus.
 - `Nativ/platform/dsa_platform_sdl2.cpp`, Abschnitte `__EMSCRIPTEN__`: Kontrolle an den Browser abgeben (Asyncify), keine Signalbehandlung, Touch-Knöpfe, Sichern nach dem Speichern.
 
 - `bauen_web.py` kopiert jeden Ordner aus `abenteuer/` nach `dist/abenteuer/` und schreibt `liste.json`. Die Startseite zeigt sie als Auswahl, übergeben wird `--abenteuer` (Umgebungsvariablen wirken nach dem Laden nicht mehr).
@@ -36,11 +38,11 @@ Auf der Startseite den Schalter „Live-Edit“ einschalten (daneben „Intro an
 - Einmalig: `npm install` in `web/editor/` (Monaco, MIT). `bauen_web.py` kopiert `node_modules/monaco-editor/min/vs` nach `dist/monaco/vs` (18 MB, lädt erst mit dem Editor) und `editor/vscode/kern.js` und `befehle.json` nach `dist/editor/`. Ohne Monaco baut alles, nur der Editor meldet sich ab.
 - `seite/editor.js`: Dateien als Baum (oben `start.abt`, dann `skripte/`, `orte/`, `allgemein/`, die übrigen Ordner, `meta/` zuletzt; Ordner zum Auf- und Zuklappen, zwei Ebenen wie beim Spiel, etwa `bilder/wand/`), ein Modell je Datei, PNG als Vorschau. DSA Script mit Farben, Vorschlägen, Hilfe, Signaturen und „Gehe zu“ aus `kern.js`, also wie in VS Code, auch für `texte.name`, `namen.name` und `ressourcen.name` (Hilfe mit dem Bild als data:-Adresse), mit Umschalt+F12 (alle Verweise), F2 (umbenennen in allen Dateien) und Zählern über den Einträgen in `texte_de.json`, `namen.json` und `ressourcen.json`; in JSON-Dateien Hilfe, Gehe zu und Vorschläge. Die Texte der Schicksalsklinge (`text2(14)`) liest die Hilfe aus `/spiel/SCHICK.DAT`, den Spieldateien im Browser. Ebenso die Werte und Bilder zu festen Namen (`gegenstände.schwert`, `gesichter.x`) aus `/spiel/SCHICK.DAT` und `/spiel/SCHICKM.EXE`, die Bilder per Canvas vergrößert als data:-Adresse. JSON mit der Prüfung von Monaco.
 - Speichern (Strg+S) schreibt in den Speicher des Spiels (`/abenteuer/<ordner>`) und ruft `_dsa_web_neuladen` auf, das wie F9 wirkt. Das Spiel lädt an der nächsten ruhigen Stelle neu (Ort oder Dungeon, kein Kampf). Seine Ausgabe „Neu geladen“ oder „Neu laden: Fehler …“ wird zur Statuszeile, ein Fehler mit Zeile zur roten Marke.
-- Hochladen: Knopf „Hochladen“ oder Dateien in den Editor ziehen (Bilder, Skripte, JSON). Skripte (`.abt`) gehen nach `skripte/`, nur `start.abt` nach oben, wie „Neue Datei“. Sonst ist das Ziel der Ordner der offenen Datei, sonst gehen Bilder nach `bilder/`, wenn es den gibt. Gleicher Name ersetzt nach Rückfrage, danach lädt das Spiel neu. Nur Dateien, keine Ordner. Kleine Bilder zeigt die Vorschau vergrößert in ganzen Schritten.
+- Hochladen: Knopf „Hochladen“ oder Dateien in den Editor ziehen (Bilder, Skripte, JSON). Das Ziel bestimmt `zielordner()` wie `daten_ordner()` im Spiel, ebenso bei „Neue Datei“: Skripte nach `skripte/`, Karten nach `orte/`, Texte und Namen nach `allgemein/`, Bilder nach `bilder/`, nur `start.abt` nach oben. Gleicher Name ersetzt nach Rückfrage, danach lädt das Spiel neu. Nur Dateien, keine Ordner. Kleine Bilder zeigt die Vorschau vergrößert in ganzen Schritten. „Löschen“ entfernt die offene Datei nach Rückfrage.
 - Nach jedem Neuladen steht im Spiel drei Sekunden lang „NEU GELADEN.“ in der Ortszeile, dann wieder der Ortsname (`neuladen.c`, gilt auch für F9 und das Beobachten in der Windows-Fassung).
 - „ZIP herunterladen“: der Stand im Speicher als `<ordner>.zip`, darin der Ordner.
 - „Hauptmenü“: beendet das Spiel wie Fenster schließen (`_dsa_web_beenden`, SDL_QUIT) und zeigt die Startseite, dort ein anderes Abenteuer wählen. Bei Ungespeichertem fragt ein `<dialog>`: Speichern, Nicht speichern (Editor bekommt den gespeicherten Text zurück) oder Abbrechen (auch Esc).
-- Gemerkter Stand: nach jedem Speichern oder Hochladen legt `start.js` alle Dateien des Abenteuers in IndexedDB (`dsa-editor`, Schlüssel `zuletzt`, nur ein Stand). Beim Laden der Seite steht er als „… (bearbeitet, Datum)“ in der Liste, schon gewählt, Editor an, mit Knopf „Stand verwerfen“. Er überlebt also auch versehentliches Neuladen; die Seite warnt nur noch bei ungespeicherten Änderungen im Editor.
+- Gemerkte Stände: nach jedem Speichern oder Hochladen legt `start.js` alle Dateien des Abenteuers in IndexedDB (`dsa-editor`, je bearbeitetem Abenteuer ein Schlüssel `stand:<ordner>:<zeit>`, der alte einzelne `zuletzt` wird noch gelesen). Beim Laden der Seite stehen sie als „… (bearbeitet, Datum)“ in der Liste, der neueste schon gewählt, Editor an, mit Knopf „Stand verwerfen“ für den gewählten. Sie überleben also auch versehentliches Neuladen; die Seite warnt bei ungespeicherten Änderungen und wenn das Merken misslingt.
 - Spiel beendet (auch abgestürzt): Editor zu, Ungespeichertes wird in den Speicher geschrieben, gemerkt und in der Liste als „bearbeitet“ gewählt. Die letzten Fehlerzeilen zeigt die Seite nur bei einem Ende mit Fehler. „Spiel starten“ bleibt drückbar: Emscripten läuft nach `exit` nicht wieder an, darum legt die Seite die Wahl (Abenteuer, Editor, Intro, ein gewähltes ZIP-Abenteuer samt Dateien) unter dem Schlüssel `neustart` in IndexedDB, lädt sich neu und startet dort gleich.
 - Rechts neben der Auswahl „Eigenes Abenteuer als ZIP wählen“. Ist der bearbeitete Stand gewählt, stehen darunter „Als ZIP herunterladen“ und „Stand verwerfen“ (`zipAusListe` kann auch Abenteuer vom Server packen, wird aber nur für den Stand angeboten).
 - Jeder Knopf hat einen Tooltip (`title`), der Editortest prüft das.
@@ -67,8 +69,8 @@ Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim 
 
 Rauchtest und Pfade auf diesem Rechner: [docs/bauen-und-testen.md](../docs/bauen-und-testen.md).
 
-## Stand 14.12.2026
+## Stand 24.12.2026
 
-Geprüft in Edge (ohne Fenster): Start, Laden, Speichern über Neuladen hinweg, Stadt, Generator (Anfang), Tonausgabe, Touch in simulierter Handygröße, 30 Bilder/s. Kampf: Absturz beim Tod großer Gegner (fremder Funktionstyp, `Quelle/seg032.c`) behoben. Nachgestellt mit erzwungenem Wolfskampf F122: vorher Absturz in Runde 0, danach vier volle Runden ohne Fehler, nicht bis zum Sieg gespielt. Ungeprüft: Intro, Dungeon, Reise, lange Partien, Safari, Firefox, echte Handys.
+Geprüft in Edge (ohne Fenster): Start, Laden, Speichern über Neuladen hinweg, Stadt, Generator (Anfang), Tonausgabe, Touch in simulierter Handygröße, 30 Bilder/s. Kampf: Absturz beim Tod großer Gegner (fremder Funktionstyp, `Quelle/seg032.c`) behoben. Nachgestellt mit erzwungenem Wolfskampf F122: vorher Absturz in Runde 0, danach vier volle Runden ohne Fehler, nicht bis zum Sieg gespielt. Editor und Spiel auch in Firefox (Playwright). Startseite, Spiel und Editor in fünf Größen angesehen (360 × 640 bis 1280 × 800). Ungeprüft: lange Partien, Safari, echte Handys.
 
 Es gibt bereits Browser-Fassungen: MobileEyes (Kerygma83/mobile-eyes, GPL v3, mobile Oberfläche) und die des Upstream-Projekts (Branch `gh-pages`).

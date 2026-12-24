@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>Die Schicksalsklinge im Browser (Test)</title>
+<meta name="description" content="Die Schicksalsklinge und eigene Abenteuer im Browser spielen und schreiben. Inoffizielles Fanprojekt, du brauchst dein eigenes Originalspiel.">
+<meta name="theme-color" content="#14110d">
+<title>Schicksalsschmiede: Die Schicksalsklinge im Browser</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #14110d; color: #e8dfcc; font: 16px/1.5 system-ui, sans-serif; }
@@ -33,6 +35,7 @@
   .schalter:has(input:checked) .voll { fill: #ffc84a; }
   .schalter:has(input:focus-visible) { outline: 2px solid #d8a040; outline-offset: 2px; }
   #los { background: #8a5a14; font-weight: 600; }
+  #weg { background: none; border-color: #5a4a30; color: #b8a888; font-size: .9rem; }
   input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
   input[type=file]:focus-visible + span { outline: 2px solid #f0c060; }
   ul { padding-left: 1.2rem; }
@@ -41,6 +44,7 @@
   .kann::marker { content: "– "; color: #a89a80; }
   #meldung { min-height: 1.5em; color: #f0c060; white-space: pre-wrap; }
   #spiel { position: fixed; inset: 0; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #warnung { margin: 0; padding: .4rem .75rem; background: #7a2a1a; color: #fff; font-size: .9rem; position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
   #buehne { flex: 1; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   #canvas { display: block; background: #000; outline: none; touch-action: none; image-rendering: pixelated; }
   #leiste { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; }
@@ -80,22 +84,32 @@
   #ed-treffer .fehler { color: #ff8a73; } #ed-treffer .hinweis { color: #f0c060; }
   #ed-status { min-height: 1.5em; padding: 2px 6px; font-size: .85rem; background: #2a2116; white-space: pre-wrap; }
   #ed-status.wartet { color: #f0c060; } #ed-status.gut { color: #8fce6b; } #ed-status.schlecht { color: #ff8a73; }
+  body.ohne-baum #ed-dateien { display: none; }
+  body.mit-editor #leiste [data-ende] { display: none; }   /* mit Editor steht „Hauptmenü“ dort */
   body.editor-zu #editor { display: none; }
   body.mit-editor.editor-zu #spiel { right: 0; }
-  #ed-zum-spiel .handy { display: none; }
-  @media (max-width: 760px) {
+  #editor .handy { display: none; }
+  /* Handy hoch und quer (dieselbe Grenze wie SCHMAL in start.js): Editor über dem Spiel statt daneben */
+  @media (max-width: 760px), (max-height: 500px) {
     body.mit-editor #spiel { right: 0; }
     #editor { width: 100%; border-left: 0; }
     body.mit-editor:not(.editor-zu) #spiel { visibility: hidden; }
-    #ed-zum-spiel .pc { display: none; } #ed-zum-spiel .handy { display: inline; }
-    #ed-dateien { width: 7.5rem; }
+    #editor .pc, #ed-titel { display: none; } #editor .handy { display: inline; }
+    #ed-dateien { width: 9.5rem; }
   }
-  @media (min-width: 761px) { body:not(.editor-zu) #leiste [data-editor] { display: none; } }
-  @media (max-width: 480px) { #leiste { flex-wrap: nowrap; } #leiste button { padding: 0 .5rem; font-size: .85rem; min-width: 40px; } }
+  @media (min-width: 761px) and (min-height: 501px) { body:not(.editor-zu) #leiste [data-editor] { display: none; } }
+  /* Handy hoch: Steuerkreuz unter dem Bild, groß genug für den Daumen */
+  @media (max-width: 600px) and (orientation: portrait) {
+    #leiste { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; grid-template-areas: "menue hoch enter" "links runter rechts" "esc . mehr"; }
+    #leiste button { min-height: 56px; }
+    #leiste [data-rechts] { grid-area: menue; } #leiste [data-taste="0x1C0D"] { grid-area: enter; } #leiste [data-taste="0x011B"] { grid-area: esc; }
+    #leiste [data-taste="0x4800"] { grid-area: hoch; } #leiste [data-taste="0x4B00"] { grid-area: links; } #leiste [data-taste="0x4D00"] { grid-area: rechts; } #leiste [data-taste="0x5000"] { grid-area: runter; }
+    #leiste [data-editor], #leiste [data-ende] { grid-area: mehr; }
+  }
   @media (orientation: landscape) and (max-height: 500px) {
     #spiel { flex-direction: row; }
     #leiste { flex-direction: column; flex-wrap: nowrap; justify-content: center; }
-    #leiste button { padding: 0 .5rem; font-size: .85rem; min-height: 40px; }
+    #leiste button { padding: 0 .5rem; font-size: .85rem; min-height: 40px; flex: 0 1 44px; }
   }
   .monaco-hover img { image-rendering: pixelated; }   /* kleine Bilder in der Hilfe scharf vergrößert */
 </style>
@@ -103,7 +117,8 @@
 <body>
 <main id="start">
   <h1>Die Schicksalsklinge im Browser</h1>
-  <p>Machbarkeitstest. Du brauchst deine eigene deutsche Fassung des Spiels (CD 3.02, zum Beispiel <a href="https://www.gog.com/game/realms_of_arkania_1_2" target="_blank" rel="noopener" title="„Realms of Arkania 1+2“ bei GOG, darin die deutsche Schicksalsklinge. Nicht die Neuauflage von 2013, die hat andere Dateien.">von GOG</a>). Die Dateien bleiben in diesem Browser und werden nirgendwohin hochgeladen. Die Seite zählt nur Besuche, anonym und ohne Cookies, mit <a href="https://www.goatcounter.com" target="_blank" rel="noopener" title="GoatCounter: Besucherzählung ohne Cookies und ohne persönliche Daten.">GoatCounter</a>.</p>
+  <p>Spiel das Original von 1992 oder ein eigenes Abenteuer, auch auf dem Handy. Wie du selbst eins schreibst, steht in der <a href="https://github.com/Ralf1108/Schicksalsschmiede/wiki" target="_blank" rel="noopener" title="Anleitung für Spieler und Autoren, mit Bildern.">Anleitung</a>. Inoffizielles Fanprojekt.</p>
+  <p>Du brauchst deine eigene deutsche Fassung des Spiels (CD 3.02, zum Beispiel <a href="https://www.gog.com/game/realms_of_arkania_1_2" target="_blank" rel="noopener" title="„Realms of Arkania 1+2“ bei GOG, darin die deutsche Schicksalsklinge. Nicht die Neuauflage von 2013, die hat andere Dateien.">von GOG</a>). Die Dateien bleiben in diesem Browser und werden nirgendwohin hochgeladen. Die Seite zählt nur Besuche, anonym und ohne Cookies, mit <a href="https://www.goatcounter.com" target="_blank" rel="noopener" title="GoatCounter: Besucherzählung ohne Cookies und ohne persönliche Daten.">GoatCounter</a>.</p>
   <p><label class="knopf" title="Den Ordner deines Spiels wählen (dort liegt SCHICK.DAT). Die Dateien werden in diesem Browser gespeichert, nur einmal nötig."><input type="file" id="ordner" webkitdirectory multiple><span>Spielordner wählen</span></label>
      <label class="knopf" title="Die Spieldateien einzeln wählen, falls dein Browser keine Ordner wählen kann. Fehlende stehen in der Liste darunter."><input type="file" id="dateien" multiple><span>Einzelne Dateien wählen</span></label></p>
   <ul id="liste"></ul>
@@ -117,13 +132,15 @@
     <label class="schalter" id="sprachzeile" hidden title="In welcher Sprache die Texte des Abenteuers erscheinen. Die Auswahl zeigt die Sprachen, die das Abenteuer mitbringt (texte_de.json, texte_en.json …). Was nicht übersetzt ist, bleibt deutsch. Ein Spielstand merkt sich seine Sprache."><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="linie" cx="12" cy="12" r="9"/><path class="linie" d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span>Sprache</span><select id="sprache"></select></label>
   </p>
   <p id="hinweis" hidden>Eigenes Abenteuer mit den Helden des Originals. Beim Start kannst du auch Helden aus deinen Spielständen der Schicksalsklinge mitbringen. Seine Spielstände liegen getrennt vom Hauptspiel. Deine Spieldateien brauchst du trotzdem.</p>
-  <p><button id="los" disabled title="Das gewählte Abenteuer starten, auf Wunsch mit dem Editor daneben.">Spiel starten</button> <button id="weg" title="Löscht deine Spieldateien und alle Spielstände aus diesem Browser. Ein bearbeitetes Abenteuer bleibt.">Dateien und Spielstände löschen</button></p>
+  <p><button id="los" disabled title="Das gewählte Abenteuer starten, auf Wunsch mit dem Editor daneben.">Spiel starten</button></p>
   <p id="meldung" role="status">Lade …</p>
+  <p><button id="weg" title="Löscht deine Spieldateien und alle Spielstände aus diesem Browser. Ein bearbeitetes Abenteuer bleibt.">Dateien und Spielstände löschen</button></p>
 </main>
 <section id="spiel" hidden>
+  <p id="warnung" role="alert" hidden>Der Browser konnte die Spielstände nicht sichern. Vielleicht ist sein Speicher voll oder gesperrt (privates Fenster).</p>
   <div id="buehne"><canvas id="canvas" tabindex="0" aria-label="Spielbild"></canvas></div>
   <div id="leiste">
-    <button data-rechts title="Wie die rechte Maustaste: öffnet das Menü.">Rechtsklick</button>
+    <button data-rechts title="Wie die rechte Maustaste: öffnet das Menü.">Menü</button>
     <button data-taste="0x1C0D" title="Taste Enter">Enter</button>
     <button data-taste="0x011B" title="Taste Esc">Esc</button>
     <button data-taste="0x4800" aria-label="vor" title="Pfeil nach oben: vorwärts">▲</button>
@@ -131,15 +148,17 @@
     <button data-taste="0x4D00" aria-label="rechts" title="Pfeil nach rechts: rechts drehen">▶</button>
     <button data-taste="0x5000" aria-label="zurück" title="Pfeil nach unten: zurück">▼</button>
     <button data-editor hidden title="Den Editor wieder einblenden.">Editor</button>
+    <button data-ende title="Das Spiel beenden und zurück zur Startseite. Fragt vorher nach.">Beenden</button>
   </div>
 </section>
 <section id="editor" hidden aria-label="Editor">
   <div id="ed-kopf">
     <span id="ed-titel"></span>
     <button id="ed-speichern" title="Geänderte Dateien speichern (Strg+S). Das Spiel lädt das Abenteuer danach neu, sobald die Gruppe in einem Ort oder Dungeon steht.">Speichern</button>
-    <button id="ed-neu" title="Eine neue Datei im Abenteuer anlegen, zum Beispiel ort_xyz.abt.">Neue Datei</button>
+    <button id="ed-neu" title="Eine neue Datei im Abenteuer anlegen, zum Beispiel teil2.abt oder keller.json. Sie kommt von selbst in den richtigen Ordner.">Neue Datei</button>
     <label class="knopf" title="Bilder, .abt- oder JSON-Dateien ins Abenteuer aufnehmen. Du kannst sie auch einfach in den Editor ziehen."><input type="file" id="ed-hoch" multiple><span>Hochladen</span></label>
-    <button id="ed-zip" title="Den aktuellen Stand des Abenteuers als ZIP-Datei herunterladen, auch Ungespeichertes.">ZIP herunterladen</button>
+    <button id="ed-loeschen" title="Die offene Datei aus dem Abenteuer löschen. Fragt vorher nach.">Löschen</button>
+    <button id="ed-zip" title="Den gespeicherten Stand des Abenteuers als ZIP-Datei herunterladen. Fragt bei Ungespeichertem vorher nach."><span class="pc">ZIP herunterladen</span><span class="handy">ZIP</span></button>
     <button id="ed-hauptmenue" title="Das Spiel beenden und zurück zur Startseite, dort ein anderes Abenteuer wählen. Fragt vorher, ob Ungespeichertes gespeichert werden soll. Gespeicherte Änderungen bleiben gemerkt.">Hauptmenü</button>
     <button id="ed-zum-spiel" title="Editor ausblenden, das Spiel bekommt die ganze Breite. Unten mit „Editor“ wieder einblenden."><span class="pc">Ausblenden</span><span class="handy">Zum Spiel</span></button>
   </div>
@@ -148,6 +167,7 @@
     <form method="dialog"><button value="speichern" title="Änderungen speichern, dann zur Startseite.">Speichern</button><button value="verwerfen" title="Ungespeicherte Änderungen verwerfen, dann zur Startseite.">Nicht speichern</button><button value="abbrechen" title="Im Spiel und im Editor bleiben.">Abbrechen</button></form>
   </dialog>
   <div id="ed-werkzeug">
+    <button id="ed-baum" aria-label="Dateiliste" aria-expanded="true" title="Die Liste der Dateien aus- oder einblenden, dann hat der Text mehr Platz.">☰</button>
     <button id="ed-zurueck" disabled title="Zurück zur vorigen Stelle (Alt+←), auch über Dateien hinweg.">◀</button>
     <button id="ed-vor" disabled title="Wieder vor zur nächsten Stelle (Alt+→).">▶</button>
     <input id="ed-suche" type="search" placeholder="In allen Dateien suchen" title="Text in allen Dateien des Abenteuers suchen, Enter startet (Strg+Umschalt+F). Groß und klein gelten gleich." enterkeyhint="search">
