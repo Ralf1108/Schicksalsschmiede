@@ -339,7 +339,7 @@ static struct { char name[64]; int feld, zeile; char wirkt; } marken[200]; stati
 static int lage_lesen(const char *t, int stadt_, int plaene, int *w)	/* "0,5,2", in der Stadt und im Dungeon mit einer Ebene "5,2"; 1 = eine Lage */
 {
 	int n = 0; const char *p = t;
-	for (;;) { if (*p < '0' || *p > '9') return 0; w[n] = 0; while (*p >= '0' && *p <= '9') w[n] = w[n] * 10 + *p++ - '0'; n++; if (*p != ',' || n == 3) break; p++; while (*p == ' ') p++; }
+	for (;;) { if (*p < '0' || *p > '9') return 0; w[n] = 0; while (*p >= '0' && *p <= '9') { w[n] = w[n] * 10 + *p++ - '0'; if (w[n] > 99) return 0; } n++; if (*p != ',' || n == 3) break; p++; while (*p == ' ') p++; }
 	if (*p || !(n == 2 && (stadt_ || plaene == 1)) && !(n == 3 && !stadt_)) return 0;
 	if (n == 2) { w[2] = w[1]; w[1] = w[0]; w[0] = 0; }
 	return 1;

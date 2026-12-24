@@ -53,7 +53,7 @@ B(gesicht_von) { memcpy(g_dtp2, get_hero(w[0])->pic, 0x400); return 0; }
 B(ohne_anfang) { const char *t = TXT(0), *a = TXT(1); const size_t l = strlen(a); return strncmp(t, a, l) ? w[0] : skript_text_neu(t + l); }
 B(schatzkarte) { g_abenteuer.schatzkarte(); return 0; }
 B(reiseereignis) { if (!skript_hat_genau(EV_reiseereignis, w[0])) return 0; skript_ereignis(EV_reiseereignis, w[0], 0, NULL); return 1; }
-B(gegenstandsname) { return skript_text_neu(w[0] >= 0 && w[0] < 254 ? GUI_name_inflect(INFLECT_GENDER_UNSPECIFIED | INFLECT_SINGULAR | INFLECT_1ST_CASE, g_itemsname[w[0]]) : ""); }
+B(gegenstandsname) { const struct skript_gegenstand *const g = skript_gegenstand(w[0]); return skript_text_neu(g || (w[0] >= 0 && w[0] < SKRIPT_GEGENSTAND_ERSTER) ? GUI_name_inflect(INFLECT_GENDER_UNSPECIFIED | INFLECT_SINGULAR | INFLECT_1ST_CASE, g ? g->titel : g_itemsname[w[0]]) : ""); }
 
 static char puffer[4096];
 B(entfaellt) { if (!skript_in_umstellung()) skript_abbruch("entfällt gibt es nur in umstellung"); return 0; }	/* wirkt nur in der Pruefung: abenteuer/versionen.mjs */
@@ -98,23 +98,31 @@ static int fensterbreite(const char *text, int n, const int32_t *antworten_)	/* 
 	}
 	skript_bedient(); return davor;
 }
-B(ausgabe) { const int b = fensterbreite(TXT0(0), 0, NULL); GUI_output(TXT0(0)); g_textbox_width = b; return 0; }
-B(janein) { const int b = fensterbreite(TXT(0), 2, NULL), r = GUI_bool(TXT(0)); g_textbox_width = b; return r; }
-B(eingabe) { const int b = fensterbreite(TXT(0), 1, NULL), r = GUI_input(TXT(0), w[1]); g_textbox_width = b; return r; }
+/* Den Fenstern nur Kopien geben: sie schreiben ihre Umbrueche in den Text, danach waere er nicht mehr = dem Text im Skript */
+static char *kopie_fuers_fenster(int platz, const char *t)
+{
+	static char *k[24]; size_t l; if (!t) return NULL;
+	l = strlen(t) + 1; if (!(k[platz] = realloc(k[platz], l))) abort();
+	return memcpy(k[platz], t, l);
+}
+#define KOPIE(i) kopie_fuers_fenster(20 + (i), TXT0(i))
+B(ausgabe) { const int b = fensterbreite(TXT0(0), 0, NULL); GUI_output(KOPIE(0)); g_textbox_width = b; return 0; }
+B(janein) { const int b = fensterbreite(TXT(0), 2, NULL), r = GUI_bool(kopie_fuers_fenster(20, TXT(0))); g_textbox_width = b; return r; }
+B(eingabe) { const int b = fensterbreite(TXT(0), 1, NULL), r = GUI_input(kopie_fuers_fenster(20, TXT(0)), w[1]); g_textbox_width = b; return r; }
 
 static char *antwort[20];
-static int antworten(int n, const int32_t *w) { int i; for (i = 0; i < 20; i++) antwort[i] = i < n ? TXT(i) : ""; return n > 20 ? 20 : n; }
+static int antworten(int n, const int32_t *w) { int i; for (i = 0; i < 20; i++) antwort[i] = kopie_fuers_fenster(i, i < n ? TXT(i) : ""); return n > 20 ? 20 : n; }
 #define ANTWORTEN antwort[0], antwort[1], antwort[2], antwort[3], antwort[4], antwort[5], antwort[6], antwort[7], antwort[8], antwort[9], \
 	antwort[10], antwort[11], antwort[12], antwort[13], antwort[14], antwort[15], antwort[16], antwort[17], antwort[18], antwort[19]
-B(frage) { const int k = antworten(n - 1, w + 1), b = fensterbreite(TXT0(0), k, w + 1), r = GUI_radio(TXT0(0), k, ANTWORTEN); g_textbox_width = b; return r; }
+B(frage) { const int k = antworten(n - 1, w + 1), b = fensterbreite(TXT0(0), k, w + 1), r = GUI_radio(KOPIE(0), k, ANTWORTEN); g_textbox_width = b; return r; }
 B(frage_pflicht) { int32_t a; do a = bf_frage(n, w); while (a == -1); return a; }
-B(frage_n) { antworten(n - 2, w + 2); return GUI_radio(TXT0(0), w[1], ANTWORTEN); }
-B(dialog) { const int k = antworten(n - 3, w + 3); skript_bedient(); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, TXT0(1), TXT0(2), k, ANTWORTEN); }
+B(frage_n) { antworten(n - 2, w + 2); return GUI_radio(KOPIE(0), w[1], ANTWORTEN); }
+B(dialog) { const int k = antworten(n - 3, w + 3); skript_bedient(); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, KOPIE(1), KOPIE(2), k, ANTWORTEN); }
 B(dialog_pflicht) { int32_t a; do a = bf_dialog(n, w); while (a == -1); return a; }
-B(dialog_n) { antworten(n - 4, w + 4); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, TXT0(1), TXT0(2), w[3], ANTWORTEN); }
+B(dialog_n) { antworten(n - 4, w + 4); return GUI_dialogbox(w[0] ? (unsigned char *)g_dtp2 : NULL, KOPIE(1), KOPIE(2), w[3], ANTWORTEN); }
 
 /* ---------- Zufall, Rechnen ---------- */
-B(wuerfle) { return dice_roll(w[0], w[1], 0); }
+B(wuerfle) { if (w[1] < 1) { skript_abbruch("einen Würfel mit 0 Seiten gibt es nicht"); return 0; } return dice_roll(w[0], w[1], 0); }
 B(probenlog) {
 #if FIX_PROBENLOG
 	int p[16], i; for (i = 0; i < 16; i++) p[i] = i + 2 < n ? w[i + 2] : 0; fix_probenlog(w[0], w[1] < 0 ? NULL : get_hero(w[1])->alias, n - 2, p);

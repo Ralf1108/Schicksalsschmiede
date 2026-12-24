@@ -114,7 +114,10 @@ static int antworten_lassen(const char *kopf, int n, va_list a)
 	return js_antwort(S(kopf), l);
 }
 
-void __wrap_GUI_output(char *s) { if (spielt) js_antwort(S(s), NULL); logge("GUI_output(%s)", S(s)); }
+static int umbricht;	/* wie GUI_count_lines(): Umbrueche landen im uebergebenen Text. Nur im Sprachtest, sonst traefe es auch Texte des Spiels */
+EMSCRIPTEN_KEEPALIVE void fenster_umbrechen(int an) { umbricht = an; }
+static void umbrechen(char *s) { if (umbricht && s && (s = strchr(s, ' '))) *s = 0x0d; }
+void __wrap_GUI_output(char *s) { if (spielt) js_antwort(S(s), NULL); logge("GUI_output(%s)", S(s)); umbrechen(s); }
 static int wild;
 signed int __wrap_GUI_input(char *s, const signed int digits)
 {
@@ -131,14 +134,15 @@ signed int __wrap_GUI_input(char *s, const signed int digits)
 	return r;
 }
 static int g_autofight_echt;	/* im ausgekaempften Kampf: Computerkampf ohne Magie */
-signed int __wrap_GUI_bool(char *s) { if (g_autofight_echt) { logge("GUI_bool(%s)=0 im Kampf", S(s)); return 0; } if (spielt) return js_antwort(S(s), "JA\nNEIN\n") == 1; int r = start_phase ? 1 : wuerfel(3) > 0; logge("GUI_bool(%s)=%d", S(s), r); return r; }
+static signed int bool_antwort(char *s) { if (g_autofight_echt) { logge("GUI_bool(%s)=0 im Kampf", S(s)); return 0; } if (spielt) return js_antwort(S(s), "JA\nNEIN\n") == 1; int r = start_phase ? 1 : wuerfel(3) > 0; logge("GUI_bool(%s)=%d", S(s), r); return r; }
+signed int __wrap_GUI_bool(char *s) { const int r = bool_antwort(s); umbrechen(s); return r; }
 signed int __wrap_GUI_radio(char *kopf, const signed int n, ...)
 {
 	va_list a; int i, r = start_phase ? 1 : (wuerfel(9) ? wuerfel((signed char)n) + 1 : -1);
 	if (g_autofight_echt && (signed char)n == 13) r = 11;	/* Kampfmenue: COMPUTERKAMPF */
 	else if (spielt) { va_start(a, n); r = antworten_lassen(kopf, (signed char)n, a); va_end(a); }
 	if (bilder && n == 13 && (wuerfel(5) || r == 12)) r = 11; /* Kampfmenue: meist COMPUTERKAMPF, nie VERLASSEN */
-	logge("GUI_radio(%s,%d)=%d", S(kopf), n, r);
+	logge("GUI_radio(%s,%d)=%d", S(kopf), n, r); umbrechen(kopf);
 	va_start(a, n); for (i = 0; i < (signed char)n; i++) logge("  %s", S(va_arg(a, char *))); va_end(a);
 	return r;
 }

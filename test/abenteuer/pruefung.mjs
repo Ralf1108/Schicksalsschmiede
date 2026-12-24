@@ -8,6 +8,7 @@ const V = (datei, ...tausch) => ({ von: 'vorlage', datei, tausch }), K11 = KOPF;
 const ORDNER = { namen: 'allgemein', ressourcen: 'allgemein', kaempfe: 'allgemein', gebaeudearten: 'allgemein', loesung: 'andere', tests: 'andere', versionen: 'meta', nutzung: 'meta' };
 const IM = n => n.includes('/') ? n : n.endsWith('.abt') ? (n === 'start.abt' ? n : 'skripte/' + n) : !n.endsWith('.json') ? n : `${/^texte_/.test(n) ? 'allgemein' : ORDNER[n.slice(0, -5)] ?? 'orte'}/${n}`;
 const OHNE_ORDNER = t => t?.replace(/(^|[\s(„"])(orte|allgemein|andere|meta)\//gm, '$1');   // Meldungen vergleichen wie früher, wenn die Erwartung keinen Ordner nennt
+const LANGE_TEXTE = JSON.stringify(Object.fromEntries(Array.from({ length: 25 }, (_, i) => [`ein_sehr_langer_name_fuer_einen_kurzen_text_nr_${i}`, 'Text'])), null, 1);
 const start = 'start.abt', stadt = 'flomersheim.json', grab = 'grab.json';
 const MU = (datei, ...tausch) => ({ von: 'muehle', datei, tausch });
 // grab.json mit vermauertem Gang: zur Truhe 0,8,1 führt vom Eingang kein Weg
@@ -367,6 +368,11 @@ const FAELLE = [
   ['Kampf ohne ap', V('keller.json', '      "ap": 10,\n', ''), GUT],
   ['Truhe: Geld gewürfelt', V(start, 'geld dukaten(1)', 'geld dukaten(1W6) + silber(5) + 2W6 - 1'), GUT],
   ['Truhe: zu viele Würfe', V(start, 'geld dukaten(1)', 'geld 1W6 + 1W6 + 1W6 + 1W6 + 1W6 + 1W6 + 1W6'), 'höchstens 6 verschiedene Würfe'],
+  ['Dungeon mit hoher Nummer', nur(KOPF + 'dungeon 16 "x"\n  eingang 1,1, nord\n  ausgang 1,2\n'), 'dungeon: 1 bis 15'],
+  ['Dungeon mit Riesennummer', nur(KOPF + 'dungeon 100000000 "x"\n  eingang 1,1, nord\n'), 'dungeon: 1 bis 15'],
+  ['Feld neben der Karte', V('keller.json', '"felder": {', '"felder": {"4294967295,2": "daneben", '), F + 'keller.json'],
+  ['Würfel mit 0 Seiten', zeile('wert = 1W0'), 'einen Würfel mit 0 Seiten gibt es nicht'],
+  ['viele lange Texte ohne Übersetzung', nur(KOPF, { 'texte_de.json': LANGE_TEXTE, ...Object.fromEntries(['en', 'fr', 'es', 'it', 'nl', 'da', 'sv', 'no'].map(s => [`texte_${s}.json`, '{\n}\n'])) }), '25 Texte noch nicht übersetzt'],
   ['Dungeon ohne Ausgang', V('keller.json', '{"name": "treppe", "art": "ausgang"}', '"treppe"'), 'aus diesem Dungeon führt nichts hinaus'],
 ];
 export function pruefung() {

@@ -1242,6 +1242,14 @@ signed int save_game_state(void)
 			}
 		} while (flag != 0);
 
+#if !defined(__BORLANDC__)
+		/* Erst die Merker des Abenteuers nach TEMP. Geht das nicht, bleibt der alte Spielstand stehen */
+		load_area_description(1);
+		if (!abenteuer_sichern()) {
+			GUI_output(get_ttx(348)); /* "SPEICHERFEHLER!@EVENTUELL DISKETTE VOLL?@FUNKTION WIRD ABGEBROCHEN!" */
+			return 0;
+		}
+#endif
 		/* delete the previous file of that slot */
 		prepare_sg_name(g_text_output_buf, g_savegame_names[slot]);
 		strcat(g_text_output_buf, g_savegame_suffix2);
@@ -1325,7 +1333,6 @@ signed int save_game_state(void)
 			uint8_t *status_buf = (uint8_t*)calloc(STATUS_DOS_LENGTH, 1);
 			if (status_buf != NULL) {
 				status_to_dos(status_buf);
-				abenteuer_sichern();
 				filepos += write(handle_sg, status_buf, status_length);
 				free(status_buf);
 			}

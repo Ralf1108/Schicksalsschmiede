@@ -28,6 +28,10 @@ const FAELLE = [
   R('zurück "Größe"', 'GR\x99SSE'), R('t = "x"\nfür i von 1 bis 40000\n  t = format("Runde %d", i)\nzurück t', 'RUNDE 40000'),
   R('zurück feld(2, 3, 4)', 2 << 12 | 3 << 8 | 4), R('zurück stunden(2) / minuten(1)', 120), R('zurück nord + 10 * west', 30), R('musik musikstücke.kampf\nmusik musikstücke.stadt\nzurück 5', 5), R('zurück gegenstände.silberhelm > 0', 1),
   R('# Kommentar\n\nzurück feld(0, # in Klammern darf\n  1, 2)', 258), R('a = 1 / 0\nzurück 5', 'probe.abt, Zeile 3: durch 0 geteilt'),
+  R('n = 0\nzurück würfle(1, n)', UTF('probe.abt, Zeile 4: einen Würfel mit 0 Seiten gibt es nicht')),
+  R('zurück gegenstandsname(gegenstände.blauring) + gegenstandsname(gegenstände.fackel)', 'BLAURINGFACKEL', 'abenteuer "Probe"\ngegenstand blauring "Blauring"\n  wie gegenstände.kristall'),
+  // Das Fenster schreibt Umbrüche in seinen Text (attrappen.c), der Merker behält seinen
+  R('m = "Ein langer Text"\nausgabe m\njanein(m)\nfrage(m, m, "nein")\nzurück m = "Ein langer Text"', 1, 'abenteuer "Probe"\nmerker m'),
   R('zurück "„Ja“, %3d%% Öl"', '<JA>, %3d%% \x99L'), R(`zurück "${'a'.repeat(421)}"`, UTF('probe.abt, Zeile 3: Text passt in kein Fenster: 421 Zeichen, höchstens 420')),
   R('m = m + 1\nl[2] = 9\nzurück m * 100 + l[2] + l[0]', 609, 'abenteuer "Probe"\nmerker m = 5\nmerker l[3]'), R('zurück m', UTF('probe.abt, Zeile 7: eigene Merker (m) gibt es nur in eigenständigen Abenteuern, siehe abenteuer "Titel"'), 'merker m'),
   R('zurück 1', 1, 'abenteuer "Probe"' + Array.from({ length: 32 }, (_, i) => `\nmerker m${i}[128]`).join('')),

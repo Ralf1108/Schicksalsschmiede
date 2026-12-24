@@ -162,7 +162,7 @@ static int steckbrief_lesen(const char *t, struct skript_gegenstand *s)	/* alte 
 		for (i = 0; i < s->png_n; i++) { sscanf(t + bild + 2 * i, "%2x", &b); s->png[i] = (uint8_t)b; }
 		if (ressourcen_gegenstandsbild(s->png, s->png_n, s->bild)) { free(s->png); free(s->bild); s->png = s->bild = NULL; s->png_n = 0; }	/* unlesbar: Bild des Vorbilds */
 	}
-	l = strcspn(t + weit, "\r\n"); if (l > 25) l = 25; s->titel = malloc(l + 1); memcpy(s->titel, t + weit, l); s->titel[l] = 0;
+	l = strcspn(t + weit, "\r\n"); if (l > 25) l = 25; if (!(s->titel = calloc(1, l + 4))) abort(); memcpy(s->titel, t + weit, l);	/* vier Nullen: siehe zeigname() */
 	return nr;
 }
 static void steckbriefe_lesen(const char *t)	/* alle Zeilen *gegenstand: umbau fuellen */
@@ -193,31 +193,48 @@ static void held_loesen(struct struct_hero *h, const struct struct_modification_
 
 /* Uebergabe: am Ende eines Abenteuers die Gruppe nach SPIELSTAND/UEBERGABE/<kuerzel>.GRP, ein anderes kann sie beim Start uebernehmen.
  *   DSA-GRUPPE 1 / Titel / Steckbriefe / *helden <n> / n Helden wie im Spielstand. Begleiter (Platz 7) bleiben im Abenteuer */
+/* Erst daneben als .NEU, dann umbenennen: scheitert das Schreiben (Platte voll, Datei gesperrt), bleibt die alte Datei ganz */
+static int sicher_schreiben(const char *p, const void *d, size_t l)	/* 1 = steht da */
+{
+	char neu[4420]; FILE *f; int gut;
+	snprintf(neu, sizeof(neu), "%s.NEU", p); if (!(f = fopen(neu, "wb"))) return 0;
+	gut = fwrite(d, 1, l, f) == l; if (fclose(f)) gut = 0;
+	if (gut) {
+#if defined(_WIN32)
+		gut = access(p, 0) || (!access(p, 2) && !unlink(p));	/* Windows benennt nicht auf eine vorhandene Datei um */
+#endif
+		gut = gut && !rename(neu, p);
+	}
+	if (!gut && !access(p, 0)) unlink(neu);	/* fehlt p, ist .NEU die einzige gute Fassung */
+	return gut;
+}
 #define UEBERGABE uebergabe_pfad
 static char *gruppe; static long gruppe_laenge; static int gruppe_n, gruppe_naechster, uebernommen, zuletzt_uebernommen;
 static int rueckkehr;	/* Schicksalsklinge: 1 = gruppe kehrt nach dem Laden zurueck, abenteuer_rueckkehr() */
 int abenteuer_uebernommen(void) { return zuletzt_uebernommen; }
-void abenteuer_uebergeben(void)
+int abenteuer_uebergeben(void)	/* 1 = die Gruppe liegt da */
 {
-	char *z = NULL; char p[4400]; FILE *f; int i, k, n = 0, da[SKRIPT_EIGENE_GEGENSTAENDE] = { 0 }; const struct skript_gegenstand *g;
-	if (!abenteuer_eigenstaendig()) return;
+	char *z = NULL, *alles; char p[4400]; size_t l; int gut, i, k, n = 0, da[SKRIPT_EIGENE_GEGENSTAENDE] = { 0 }; const struct skript_gegenstand *g;
+	if (!abenteuer_eigenstaendig()) return 0;
 	for (i = 0; i < 6; i++) { const struct struct_hero *h = get_hero(i); if (!h->typus || h->slot_pos < 1 || h->slot_pos > 6) continue; n++; for (k = 0; k < NR_HERO_INVENTORY_SLOTS; k++) { const int id = h->inventory[k].item_id; if (id >= SKRIPT_GEGENSTAND_ERSTER && id < SKRIPT_GEGENSTAND_ERSTER + SKRIPT_EIGENE_GEGENSTAENDE) da[id - SKRIPT_GEGENSTAND_ERSTER] = 1; } }
-	if (!n) return;
-	if (!uebergabe_pfad[0]) return;
+	if (!n || !uebergabe_pfad[0]) return 0;
 	ORDNER_NEU(UEBERGABE); snprintf(p, sizeof(p), "%s/%s.GRP", UEBERGABE, skript_kuerzel());
-	if (!(f = fopen(p, "wb"))) { fprintf(stderr, "Skript: %s laesst sich nicht schreiben\n", p); return; }
-	fprintf(f, "DSA-GRUPPE 1\n%s\n", skript_titel());
+	if (!(alles = malloc(400))) abort();
+	l = (size_t)snprintf(alles, 400, "DSA-GRUPPE 1\n%.300s\n", skript_titel());
 	for (i = 0; i < SKRIPT_EIGENE_GEGENSTAENDE; i++) if (da[i] && (g = skript_gegenstand(SKRIPT_GEGENSTAND_ERSTER + i))) {
 		const int m = 2 * g->png_n + 300; if (!(z = realloc(z, (size_t)m))) abort();
-		if (steckbrief(z, m, SKRIPT_GEGENSTAND_ERSTER + i, g)) fputs(z, f);
+		if (steckbrief(z, m, SKRIPT_GEGENSTAND_ERSTER + i, g)) { const size_t s = strlen(z); if (!(alles = realloc(alles, l + s + 1))) abort(); memcpy(alles + l, z, s + 1); l += s; }
 	}
 	free(z);
-	fprintf(f, "*helden %d\n", n);
-	for (i = 0; i < 6; i++) { const struct struct_hero *h = get_hero(i); if (h->typus && h->slot_pos >= 1 && h->slot_pos <= 6) { struct struct_hero k = *h; held_loesen(&k, gs_modification_timers); fwrite(&k, sizeof(k), 1, f); } }
-	fclose(f);
+	if (!(alles = realloc(alles, l + 40 + sizeof(struct struct_hero) * (size_t)n))) abort();
+	l += (size_t)sprintf(alles + l, "*helden %d\n", n);
+	for (i = 0; i < 6; i++) { const struct struct_hero *h = get_hero(i); if (h->typus && h->slot_pos >= 1 && h->slot_pos <= 6) { struct struct_hero k = *h; held_loesen(&k, gs_modification_timers); memcpy(alles + l, &k, sizeof(k)); l += sizeof(k); } }
+	gut = sicher_schreiben(p, alles, l); free(alles);
+	if (!gut) fprintf(stderr, "Skript: %s laesst sich nicht schreiben\n", p);
 #if defined(__EMSCRIPTEN__)
 	dsa_platform_sync_savegames();
 #endif
+	return gut;
 }
 static int gruppe_laden(const char *p)	/* 1 = gelesen, die Helden kommen beim Laden von START.GAM an die Stelle der Startgruppe */
 {
@@ -427,23 +444,20 @@ static uint8_t *datei_lesen(const char *p, long *l)
 	if (*l > 0 && *l < 16000000 && (d = malloc((size_t)*l)) && fread(d, 1, (size_t)*l, f) != (size_t)*l) { free(d); d = NULL; }
 	fclose(f); return d;
 }
-static int datei_schreiben(const char *p, const uint8_t *d, long l)
-{
-	FILE *f = fopen(p, "wb"); int gut; if (!f) return 0;
-	gut = fwrite(d, 1, (size_t)l, f) == (size_t)l; return !fclose(f) && gut;
-}
-/* Tauscht die Helden der gruppe in der Datei d. Anzahl, 0 = keiner passt, oder einer hat dort mehr Erfahrung: dann stammt die Gruppe nicht von dort (die Helden des Originals heissen ueberall gleich) */
+/* Tauscht die Helden der gruppe in der Datei d. Anzahl, 0 = keiner passt. dort_mehr: einer hat dort mehr Erfahrung. Das kann vom Speichern kommen (kostet je 1 AP),
+ * oder die Gruppe stammt nicht von dort (die Helden des Originals heissen ueberall gleich): abenteuer_heimkehr() fragt dann nach */
+static int dort_mehr;
 static int stand_ersetzen(uint8_t *d, long l)
 {
 	enum { ZUSTAND = 16 + 4, DATEIEN = ZUSTAND + 5952, INHALT = DATEIEN + 286 * 4, ZEITGEBER = ZUSTAND + 0x2e2c - 0x2d34 };
-	long p = INHALT; int i, k, n = 0; uint32_t x; struct struct_hero h; struct struct_modification_timer t[100];
+	dort_mehr = 0; long p = INHALT; int i, k, n = 0; uint32_t x; struct struct_hero h; struct struct_modification_timer t[100];
 	for (i = 0; i < 286; i++) { memcpy(&x, d + DATEIEN + 4 * i, 4); p += (long)x; }	/* stand_helden() hat die Laengen schon geprueft */
 	memcpy(t, d + ZEITGEBER, sizeof(t));
 	for (; l - p >= (long)sizeof(h); p += (long)sizeof(h)) {
 		memcpy(&h, d + p, sizeof(h)); if (h.slot_pos < 1 || h.slot_pos > 6) continue;
 		for (k = 0; k < gruppe_n; k++) {
 			const struct struct_hero neu = gruppe_held(k); if (!derselbe(&h, &neu)) continue;
-			if (h.ap > neu.ap) return 0;
+			if (h.ap > neu.ap) dort_mehr = 1;
 			held_ersetzen(&h, neu, t); memcpy(d + p, &h, sizeof(h)); n++; break;
 		}
 	}
@@ -453,7 +467,7 @@ static int stand_schreiben(const char *pfad)
 {
 	char bak[4410]; long l; int gut = 0; uint8_t *d = datei_lesen(pfad, &l); if (!d) return 0;
 	snprintf(bak, sizeof(bak), "%s", pfad); strcpy(bak + strlen(bak) - 3, "BAK");
-	if (datei_schreiben(bak, d, l) && stand_ersetzen(d, l) && !(gut = datei_schreiben(pfad, d, l))) { uint8_t *alt = datei_lesen(bak, &l); if (alt) datei_schreiben(pfad, alt, l); free(alt); }
+	if (sicher_schreiben(bak, d, (size_t)l) && stand_ersetzen(d, l)) gut = sicher_schreiben(pfad, d, (size_t)l);
 	free(d); return gut;
 }
 void abenteuer_heimkehr(void)
@@ -471,9 +485,11 @@ void abenteuer_heimkehr(void)
 		g_textbox_width = 6;
 		w = GUI_radio("SOLLEN DIE HELDEN SO, WIE SIE JETZT SIND, IN EINEN SPIELSTAND DER SCHICKSALSKLINGE? ORT UND FORTSCHRITT BLEIBEN DORT GLEICH.", (signed char)(k + 1), z[0], z[1], z[2], z[3], z[4], z[5]) - 2;
 		g_textbox_width = breite;
-		if (w >= 0 && w < k) {
+		if (w >= 0 && w < k) { long l; uint8_t *d = datei_lesen(pfade[w], &l); if (d) stand_ersetzen(d, l); free(d); }
+		if (w >= 0 && w < k && (!dort_mehr || GUI_bool("DORT HABEN DIE HELDEN MEHR ERFAHRUNG ALS JETZT. TROTZDEM ERSETZEN?"))) {
 			/* staende() nennt gleiche Dateien im Ordner fuer Spielstaende und im Spielordner nur einmal: dann beide schreiben */
-			zwilling[0] = 0; if (klinge_pfad[1][0] && !strncmp(pfade[w], klinge_pfad[0], strlen(klinge_pfad[0]))) { const char *e = strrchr(pfade[w], '/'); snprintf(zwilling, sizeof(zwilling), "%s%s", klinge_pfad[1], e ? e : "/"); if (!gleiche_datei(pfade[w], zwilling)) zwilling[0] = 0; }
+			const char *const e = strrchr(pfade[w], '/'); const size_t vorn = strlen(klinge_pfad[0]);
+			zwilling[0] = 0; if (vorn && klinge_pfad[1][0] && e == pfade[w] + vorn && !strncmp(pfade[w], klinge_pfad[0], vorn)) { snprintf(zwilling, sizeof(zwilling), "%s%s", klinge_pfad[1], e ? e : "/"); if (!gleiche_datei(pfade[w], zwilling)) zwilling[0] = 0; }
 			gut = stand_schreiben(pfade[w]); if (gut && zwilling[0]) gut = stand_schreiben(zwilling) ? 1 : 2;
 			GUI_output(gut == 1 ? "GESCHRIEBEN. DER ALTE SPIELSTAND LIEGT ALS .BAK DANEBEN." : gut ? "GESCHRIEBEN, ABER NUR IM ORDNER F\x9aR SPIELST\x8eNDE. IN DEN SPIELORDNER DARF DAS SPIEL NICHT SCHREIBEN." : "DER SPIELSTAND L\x8eSST SICH NICHT SCHREIBEN. ER IST UNVER\x8eNDERT.");
 #if defined(__EMSCRIPTEN__)
@@ -516,7 +532,7 @@ void abenteuer_anfang(void)
  *   name wert wert ...                  Merker, siehe skript.c
  *   *ort 2 flomersheim 0123a5b6...      Nummer und Name jedes Orts. Dahinter, was im Spiel am eigenen Stadtplan anders wurde:
  *                                       je 8 Ziffern Stelle, Byte im Plan, Byte jetzt
- *   *dungeon 1 grab 0123a5b6...         ebenso
+ *   *dungeon 1 grab 0123a5b6...         ebenso. Dahinter - : Plan des Spiels, die geaenderte Datei liegt selbst im Spielstand
  *   *kampf 23                           dieser eigene Kampf hat schon stattgefunden, seine Aufstellung im Spielstand gilt
  *   *sprache en                         die Sprache der Texte (texte_en.json), gewaehlt mit sprache im Skript oder beim Start
  *
@@ -547,11 +563,11 @@ static const char *gebiet(int dungeon, int i, char *p, const uint8_t **b, int *l
 static char *stand_z; static size_t stand_platz;
 static void stand_mehr(size_t n, size_t dazu) { if (n + dazu + 1 > stand_platz) { stand_platz = (n + dazu + 1) * 2; if (!(stand_z = realloc(stand_z, stand_platz))) abort(); } }
 
-void abenteuer_sichern(void)
+int abenteuer_sichern(void)	/* 0 = misslungen, dann darf der alte Spielstand nicht weg */
 {
 	char *z, p[80]; FILE *f; int i, k, l, d, nummer; size_t n; const char *name; const uint8_t *b; uint8_t *jetzt = NULL; long jl;
 
-	if (!abenteuer_eigenstaendig()) return;
+	if (!abenteuer_eigenstaendig()) return 1;
 	stand_mehr(0, 300 + (size_t)skript_sichern_platz()); z = stand_z;
 	n = (size_t)sprintf(z, "*spielstand %d %.200s\n*sprache %.7s\n", skript_version(), ordnername(), skript_sprache_jetzt());
 	n += (size_t)skript_sichern(z + n, (int)(stand_platz - n));
@@ -565,6 +581,7 @@ void abenteuer_sichern(void)
 	for (d = 0; d < 2; d++) for (i = 1; (name = gebiet(d, i, p, &b, &l)); i++) {
 		stand_mehr(n, strlen(name) + 40); z = stand_z;
 		n += (size_t)sprintf(z + n, "*%s %d %s ", d ? "dungeon" : "ort", i, name); k = 0;
+		if (!b) z[n++] = '-';	/* Plan des Spiels: seine Datei liegt selbst im Spielstand, karten_erneuern() */
 		if (b && (f = fopen(p, "rb"))) {
 			fseek(f, 0, SEEK_END); jl = ftell(f); rewind(f);
 			if (jl > 0 && (jetzt = realloc(jetzt, (size_t)jl))) {
@@ -576,8 +593,9 @@ void abenteuer_sichern(void)
 		z[n++] = '\n';
 	}
 	free(jetzt);
-	if (!(f = fopen(STANDDATEI, "wb")) || fwrite(z, 1, n, f) != n) fprintf(stderr, "Skript: die Merker lassen sich nicht speichern\n");
-	if (f) fclose(f);
+	if (!access(STANDDATEI, 0)) chmod(STANDDATEI, 0666);
+	if (sicher_schreiben(STANDDATEI, z, n)) return 1;
+	fprintf(stderr, "Skript: die Merker lassen sich nicht speichern\n"); return 0;
 }
 
 static const char *zeile_mit(const char *t, const char *anfang)	/* die Zeile hinter dem Anfang oder NULL */
@@ -592,7 +610,10 @@ static void karten_erneuern(void)
 	char p[100], kopf[100], name[100]; const char *n, *t; const uint8_t *b; int i, l, d, alt_nr, nummer, neu[2][60]; FILE *f;
 
 	for (d = 0; d < 2; d++) for (i = 0; i < 60; i++) neu[d][i] = FORT;
-	for (d = 0; d < 2; d++) for (i = 1; gebiet(d, i, p, &b, &l); i++) { chmod(p, 0666); unlink(p); }	/* was fehlt, holt das Spiel frisch */
+	for (d = 0; d < 2; d++) for (i = 1; (n = gebiet(d, i, p, &b, &l)); i++) {	/* was fehlt, holt das Spiel frisch. Ein Plan des Spiels unter derselben Nummer bleibt, mit offenen Tueren und Erkundetem */
+		if (!b) { snprintf(kopf, sizeof(kopf), "*%s %d %.60s -\n", d ? "dungeon" : "ort", i, n); if (zeile_mit(stand_text, kopf)) continue; }
+		chmod(p, 0666); unlink(p);
+	}
 	for (t = stand_text; t && *t; t = strchr(t, '\n'), t = t ? t + 1 : NULL) {
 		int weit = 0;
 		if (sscanf(t, "*ort %d %99s %n", &alt_nr, name, &weit) == 2) d = 0; else if (sscanf(t, "*dungeon %d %99s %n", &alt_nr, name, &weit) == 2) d = 1; else continue;

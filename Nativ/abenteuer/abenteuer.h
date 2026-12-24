@@ -173,14 +173,14 @@ struct struct_hero;
 int abenteuer_neu_beginnen(void);		/* 1 = mit START.GAM beginnen, dazu vielleicht eine Gruppe aus der Uebergabe */
 int abenteuer_held_lesen(int datei, struct struct_hero *held);	/* einen Helden beim Laden lesen, Gegenstaende auf heutige Nummern. 0 = keiner mehr */
 int abenteuer_uebernommen(void);		/* Helden aus der Uebergabe beim letzten Neubeginn, 0 = keine */
-void abenteuer_uebergeben(void);		/* bei abenteuer_ende: die Gruppe fuer andere Abenteuer aufheben */
+int abenteuer_uebergeben(void);		/* bei abenteuer_ende: die Gruppe fuer andere Abenteuer aufheben */
 int abenteuer_rueckkehrer(void);			/* Schicksalsklinge: Gruppen, die aus einem Abenteuer zurueckkehren koennen */
 int abenteuer_rueckkehr_waehlen(void);		/* 1 = Gruppe gewaehlt, sie ersetzt nach dem Laden die gleichen Helden */
 void abenteuer_rueckkehr(void);
 void abenteuer_heimkehr(void);			/* nach abenteuer_uebergeben(): die Helden auf Wunsch in einen Spielstand der Schicksalsklinge schreiben */
 int abenteuer_startstand(void);
 void abenteuer_anfang(void);
-void abenteuer_sichern(void);			/* eigene Merker als Datei nach TEMP, bevor der Spielstand sie einsammelt */
+int abenteuer_sichern(void);			/* eigene Merker als Datei nach TEMP, bevor der Spielstand sie einsammelt */
 void abenteuer_lesen(void);			/* und zurueck, nachdem er sie ausgepackt hat */
 int abenteuer_passt(int stand);			/* offener Spielstand: 1 = gehoert zu diesem Abenteuer und ist nicht neuer, sonst Meldung. Vor dem Laden fragen */
 void abenteuer_geladen(void);			/* nach dem Laden: Umstellung auf die heutige Version des Abenteuers */

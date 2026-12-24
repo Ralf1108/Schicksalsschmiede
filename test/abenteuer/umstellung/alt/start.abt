@@ -21,6 +21,9 @@ ort dorf "Dorf", 100, 100
     weggefallen = 9
     wort = "Tor " + 5
 
+ort fern "Fern", 150, 100             # Plan des Spiels, Nummer 2
+  plan 1
+
 dungeon keller "keller"
   eingang eingang, nord
   ausgang tor

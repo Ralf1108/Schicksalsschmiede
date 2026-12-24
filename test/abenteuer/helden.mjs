@@ -54,7 +54,10 @@ export async function helden(lade, laufzeitfehler, HIER) {
   { const x = Buffer.from(G1), y = Buffer.from(spielstand); for (const b of [x, y]) { b.fill(0, ZEITGEBER, ZEITGEBER + 800); const s = stand(b); b.fill(0, s.helden[0].byteOffset - s.b.byteOffset); } gleich('sonst Byte für Byte gleich', Buffer.compare(x, y), 0); }
   gleich('Helden im Original-Spielstand', [text(Z.platz(1), 0), Z.platz(1)[H.mut], Z.platz(1)[H.timer], Z.platz(3)[H.gruppe], Z.b.readInt32LE(ZEITGEBER)], [namen[0], mut, 0, 1, 0]);
   gleich('dort keine eigenen Gegenstände', Z.helden.flatMap(gepaeck).filter(i => i >= 254).length, 0); gleich('aber ihre Vorbilder', gepaeck(Z.platz(1)).length, gepaeck(g[0]).length);
-  { const f = stand(spielstand); f.platz(4).writeInt32LE(50000, H.ap); B.FS.writeFile(T + 'TEST____.GAM', f.b); B.log.length = 0; ende(); gleich('Spielstand mit mehr Erfahrung wird nicht angeboten', B.log.some(z => z.startsWith('SOLLEN DIE HELDEN')), false); }
+  { const f = stand(spielstand); f.platz(4).writeInt32LE(50000, H.ap); const mehr = Buffer.from(f.b), da = () => Buffer.compare(Buffer.from(B.FS.readFile(T + 'TEST____.GAM')), mehr) === 0;
+    B.FS.writeFile(T + 'TEST____.GAM', mehr); B.log.length = 0; B.wahl['DORT HABEN DIE HELDEN'] = 'NEIN'; ende(); gleich('mehr Erfahrung im Spielstand: fragt nach, NEIN schreibt nicht', [B.log.some(z => z.startsWith('DORT HABEN DIE HELDEN MEHR')), da()], [true, true]);
+    B.wahl['DORT HABEN DIE HELDEN'] = 'JA'; ende(); gleich('JA schreibt', [da(), Buffer.compare(Buffer.from(B.FS.readFile(T + 'TEST____.BAK')), mehr)], [false, 0]); delete B.wahl['DORT HABEN DIE HELDEN'];
+    gleich('keine Zwischendateien', B.FS.readdir('/spiel').concat(B.FS.readdir(UEBERGABE)).filter(f => /\.NEU$/.test(f)).join(), ''); }
 
   /* 3. zurück: im Abenteuer ist der zweite Held gestiegen */
   g[1][H.stufe] = 7; g[1].writeInt32LE(9999, H.ap);

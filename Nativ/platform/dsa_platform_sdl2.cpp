@@ -979,7 +979,8 @@ static void setup_save_dir(void) {
     if (g_save_dir_redirected) {
         seed_save_dir_from_dir(g_game_dir, g_save_dir);
         if (!g_save_dir_reported) {
-            fprintf(stderr, "[HINWEIS] Spielordner \"%s\" ist nicht beschreibbar -> Spielstaende und PROBEN.CSV werden nach \"%s\" umgeleitet.\n",
+            if (chosen_sd) fprintf(stderr, "[HINWEIS] Spielstaende liegen in \"%s\".\n", g_save_dir);
+            else fprintf(stderr, "[HINWEIS] Spielordner \"%s\" ist nicht beschreibbar -> Spielstaende und PROBEN.CSV werden nach \"%s\" umgeleitet.\n",
                     g_game_dir, g_save_dir);
             fflush(stderr);
             g_save_dir_reported = 1;

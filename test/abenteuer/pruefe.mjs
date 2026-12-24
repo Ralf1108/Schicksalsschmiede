@@ -86,7 +86,7 @@ async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript'), SKRIPTE_
     for (let i = 3; i < FS.streams.length; i++) if (FS.streams[i]) FS.close(FS.streams[i]);
   };
   if (hat('laut')) console.error('Speicherbild', ende);
-  return { M, ruecksetzen, latin, sprache(t) { ruecksetzen(); const p = M.stringToNewUTF8(t), r = Buffer.from(M.HEAPU8.slice(M._sprache(p)).subarray(0, 600)).toString('latin1').split('\0')[0]; M.stackRestore(stapel); return r; },
+  return { M, ruecksetzen, latin, sprache(t) { ruecksetzen(); M._fenster_umbrechen(1); const p = M.stringToNewUTF8(t), r = Buffer.from(M.HEAPU8.slice(M._sprache(p)).subarray(0, 600)).toString('latin1').split('\0')[0]; M.stackRestore(stapel); return r; },
   lauf(art, a, b, saat, mit) {
     ruecksetzen(); zeilen = []; let schluss = '';
     try { if (!M._fall(ARTEN.indexOf(art), a, b, saat, mit ? 1 : 0)) return null; }

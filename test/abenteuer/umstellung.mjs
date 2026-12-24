@@ -29,6 +29,10 @@ export async function umstellung(lade, laufzeitfehler) {
   B.geh(S); gleich('Rückweg aus dem alten Stand', [B.wo(), B.wert('ort')], [0, 6, 3, 2]); B.geh(S, S); gleich('einmal gilt weiter', [B.wo(), B.wert('besuche')], [0, 6, 5, 7]);
   B.speichern(); const neu = B.stand(); B.laden(); gleich('nicht noch einmal umgestellt', [B.wert('tor_offen'), B.wo()], [70001, 0, 6, 5]);
 
+  // ein Ort mit dem Plan des Spiels (plan 1): seine geänderte Datei aus dem Spielstand bleibt nach dem Laden, mit Erkundetem
+  { const f = A.M.FS.cwd() + '/TEMP/PREM.DAT', d = new Uint8Array(700).fill(77); A.M.FS.writeFile(f, d); A.speichern(); A.M.FS.unlink(f); A.laden();
+    gleich('Plan des Spiels bleibt erkundet', A.M.FS.analyzePath(f).exists && A.M.FS.readFile(f)[520], 77); }
+
   const passt_nicht = (was, X, stand, text) => { const davor = X.wo(), w = X.wert('gold'); X.nimm(stand); X.log.length = 0; X.laden(); gleich(was, X.log.some(z => z.includes(text)), true); gleich(was + ', Lage', [X.wo(), X.wert('gold')], [davor, w]); };
   passt_nicht('neuerer Stand', A, neu, 'STAMMT AUS VERSION 3');
   const fremd = new Map([...alt].map(([f, d]) => { d = Buffer.from(d); const i = d.indexOf('*spielstand 1 ABENTEUER'); if (i >= 0) d.write('X', i + 14); return [f, d]; }));

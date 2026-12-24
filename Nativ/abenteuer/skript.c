@@ -592,6 +592,7 @@ static void fehlt_sammeln(const char *spr)
 	m = fehlt_meldung[fehlt_n]; l = 0;
 	for (i = 0; i < textname_n; i++) if (textnamen[i].ordner == text_ordner && textnamen[i].art == 0 && !textnamen[i].uebersetzt) {
 		if (n++ < 20) l += snprintf(m + l, sizeof(fehlt_meldung[0]) - l, "%s%s", n > 1 ? ", " : "", textnamen[i].name);
+		if (l >= (int)sizeof(fehlt_meldung[0])) l = (int)sizeof(fehlt_meldung[0]) - 1;	/* lange Namen: abgeschnitten */
 	}
 	if (!n) return;
 	if (n > 20) snprintf(m + l, sizeof(fehlt_meldung[0]) - l, " und %d weitere", n - 20);
@@ -662,9 +663,10 @@ static void text_im_skript(int name)
 }
 int skript_texte_da(void) { return texte_da; }
 /* Der Name, den das Spiel zeigt: "Text" oder namen.x aus namen.json. Ergebnis in der Schrift des Spiels, das Wort ist noch nicht gelesen */
+/* Ergebnis: Kopie mit vier Nullen dahinter. GUI_name_inflect() sucht nach dem Namen noch Endungen ("FACKEL..N") und liest ohne Punkte ueber die erste Null hinaus */
 static const char *zeigname(const char *wofuer, int hoechstens, const char *warum)
 {
-	const char *s; int i;
+	const char *s; char *k; int i;
 	if (tok == T_NAME && !strncmp(tok_text, "namen.", 6)) {
 		if ((i = textname_suche(tok_text + 6, -1, 1)) < 0) fehler("%s steht nicht in namen.json", tok_text);
 		textnamen[i].benutzt = 1; s = texte[textnamen[i].text - SKRIPT_TEXT];
@@ -674,7 +676,8 @@ static const char *zeigname(const char *wofuer, int hoechstens, const char *waru
 		i = fester_text(tok_text); s = texte[i - SKRIPT_TEXT];	/* erst rufen: fester_text vergroessert texte */
 	}
 	if (hoechstens && (int)strlen(s) > hoechstens) fehler("%s: höchstens %d Zeichen im Namen%s", wofuer, hoechstens, warum);
-	return s;
+	if (!(k = calloc(1, strlen(s) + 4))) abort();
+	return memcpy(k, s, strlen(s));
 }
 
 static void ausdruck(void);
@@ -955,6 +958,7 @@ static void grundwert(void)
 	if (tok == T_ZAHL) { schreib(OP_ZAHL); schreib(tok_zahl); lies(); zahl_gelesen = 1; return; }
 	if (tok == T_TEXT) { text_im_skript(0); schreib(OP_ZAHL); schreib(fester_text(tok_text)); lies(); typ = 't'; return; }
 	if (tok == T_WUERFEL) {
+		if (!tok_zahl2) fehler("einen Würfel mit 0 Seiten gibt es nicht");
 		i = suche_befehl("wuerfle"); schreib(OP_ZAHL); schreib(tok_zahl); schreib(OP_ZAHL); schreib(tok_zahl2); schreib(OP_BEFEHL); schreib(i); schreib(2); lies(); return;
 	}
 	if (nimm("(")) { ausdruck(); brauche(")"); return; }
@@ -1307,7 +1311,7 @@ static int ressource_wert(const char *n, int32_t *w)
 }
 static void dungeon_block(void)
 {
-	int32_t d, w; struct skript_dungeon k = { 0 }; int eingang = 0; einzahl("dungeon", &d);
+	int32_t d, w; struct skript_dungeon k = { 0 }; int eingang = 0; einzahl("dungeon", &d); if (d < 0 || d > 15) fehler("dungeon: 1 bis 15");	/* 0 nur in der Schicksalsklinge: Truhen unterwegs */
 	if (tok == T_TEXT) lies(); else if (eigener_dungeon_n || (titel && !intern_frei)) fehler("dungeon: hier fehlt die Datei, zum Beispiel dungeon grab \"grab\"");
 	blockanfang(); k.dungeon = dungeon_hier = d; k.bilder = 2; karte_hier = eigenname(d, 1);
 	while (tok != T_AUS && tok != T_ENDE) {
@@ -1315,10 +1319,10 @@ static void dungeon_block(void)
 		else if (nimm("kampftext")) { const int e = eintrag_neu(EV_kampf_einleitung, d, 0); eintraege[e].parameter = namensliste(); eintrag_block(e); }
 		else if (nimm("truhe")) truhe_block(d);
 		else if (nimm("stelle")) {
-			int f, e; if (d < 1 || d > 15) fehler("dungeon: 1 bis 15");
+			int f, e; if (d < 1) fehler("dungeon: 1 bis 15");
 			f = feld_lesen(eigenname(d, 1)); e = eintrag_neu(EV_dungeon_stelle, d << 16 | f, 0); eigene_dungeons[d].stellen = 1; einmal(e, eigenname(d, 1), f); eintrag_block(e);
 		} else if (nimm("ausgang")) {	/* wie eine stelle, in der nur dungeon_verlassen steht */
-			int f, e; nur_eigenstaendig("ausgang"); f = feld_lesen(eigenname(d, 1)); e = eintrag_neu(EV_dungeon_stelle, d << 16 | f, 0); eigene_dungeons[d].stellen = eigene_dungeons[d].ausgang = 1;
+			int f, e; nur_eigenstaendig("ausgang"); if (d < 1) fehler("dungeon: 1 bis 15"); f = feld_lesen(eigenname(d, 1)); e = eintrag_neu(EV_dungeon_stelle, d << 16 | f, 0); eigene_dungeons[d].stellen = eigene_dungeons[d].ausgang = 1;
 			eintraege[e].start = code_n; schreib(OP_ZEILE); schreib(zeile); schreib(OP_BEFEHL); schreib(suche_befehl("dungeon_verlassen")); schreib(0); schreib(OP_ZURUECK); zeilenende();
 		}
 		else if (nimm("eingang")) {
