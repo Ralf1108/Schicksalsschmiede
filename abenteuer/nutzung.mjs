@@ -58,7 +58,7 @@ export const nutzungText = daten => JSON.stringify(daten, null, 1) + '\n';
 export function nutzung(ordner, zeilen, schreiben) {
   const daten = nutzungDaten(zeilen);
   const datei = path.join(ordner, 'meta', 'nutzung.json'), hinweise = []; let meldung = '';
-  if (schreiben) { const neu = nutzungText(daten); let alt = ''; try { alt = fs.readFileSync(datei, 'utf8'); } catch { } if (alt !== neu) { fs.mkdirSync(path.dirname(datei), { recursive: true }); fs.writeFileSync(datei, neu); } meldung = alt === neu ? 'nutzung.json unverändert' : 'nutzung.json geschrieben'; }
+  if (schreiben) { const neu = nutzungText(daten); let alt = ''; try { alt = fs.readFileSync(datei, 'utf8'); } catch { } let geht = true; if (alt !== neu) try { fs.mkdirSync(path.dirname(datei), { recursive: true }); fs.writeFileSync(datei, neu); } catch (e) { geht = false; hinweise.push(`nutzung.json lässt sich nicht schreiben (${e.code || e.message})`); } meldung = !geht ? '' : alt === neu ? 'nutzung.json unverändert' : 'nutzung.json geschrieben'; }
   else if (fs.existsSync(datei)) {
     let alt = {}; try { alt = JSON.parse(fs.readFileSync(datei, 'utf8')); } catch { }
     const kurz = d => JSON.stringify(['talente', 'zauber', 'eigenschaften'].map(a => Object.entries(d[a] ?? {}).map(([n, e]) => [n, e.anzahl])));

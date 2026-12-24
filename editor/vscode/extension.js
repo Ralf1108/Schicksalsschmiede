@@ -310,7 +310,7 @@ function pruefen(ordner, laut = false, wartet) {   // wartet(Zahl der Fehler, od
   p.on('close', code => {
     if (laeufe.get(ordner) !== p) return;   // abgelöst von einer neueren Prüfung, die meldet sich bei allen Wartenden
     laeufe.delete(ordner);
-    if (code === 2 || code === null) {
+    if (code === 2 || code === null || (code && !/^\s*Fehler:/m.test(aus))) {   // auch ein Absturz der Prüfung: nie „in Ordnung“
       stand.set(ordner, { text: '$(warning) DSA: Prüfung geht nicht', tip: aus.trim() }); zeigeLeiste();
       kanal.appendLine(aus.trim()); if (code === 2) pruefungFehlt(aus.trim(), laut);
       fertig(null); return;

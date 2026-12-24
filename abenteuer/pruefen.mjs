@@ -22,7 +22,7 @@ async function pruefe(ordner) {
   const start = path.join(ordner, 'start.abt'), unten = fs.existsSync(start) && fs.readFileSync(start, 'utf8').match(/^erg(?:ä|ae)nzt "([\w-]+)"/m)?.[1];
   if (unten && fs.existsSync(path.join(HIER, unten))) { FS.mkdirTree('/spiel/abenteuer/' + unten); hinein(path.join(HIER, unten), '/spiel/abenteuer/' + unten); }
   FS.chdir('/spiel'); let schlecht = true;
-  try { schlecht = M.callMain([]) !== 0; } catch (e) { if (e?.name !== 'ExitStatus') zeilen.push(`Fehler: Die Prüfung ist abgebrochen (${e?.message ?? JSON.stringify(e)})`); else schlecht = e.status !== 0; }
+  try { schlecht = M.callMain([]) !== 0; } catch (e) { if (e?.name !== 'ExitStatus') zeilen.push(!fs.existsSync(start) ? 'Fehler: start.abt fehlt. Dort beginnt jedes Abenteuer' : `Fehler: Die Prüfung ist abgebrochen (${e?.message ?? JSON.stringify(e)})`); else schlecht = e.status !== 0; }
   if (schlecht && !zeilen.some(z => z.startsWith('Fehler:'))) zeilen.push('Fehler: Das Spiel ließ sich nicht starten');
   const n = schlecht ? null : nutzung(ordner, genutzt, NUTZUNG);
   if (aufbau.length || n?.hinweise.length) {   // Spielstände: Vergleich mit versionen.json

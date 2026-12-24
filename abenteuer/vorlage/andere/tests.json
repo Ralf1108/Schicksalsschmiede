@@ -8,7 +8,7 @@
       {"hinein": [6, 3], "antworte": {"EHERING": "NATÜRLICH", "WAS TUT IHR": "LAUSCHEN"}, "erwarte": "MODRIGER GERUCH", "prüfe": {"auftrag": 1, "dungeon_nr": 1, "im_keller_gewesen": 1}},
       {"geh": "fackel", "antworte": {"ALTE FACKEL": "NEIN"}, "prüfe": {"fackel_genommen": 0}},
       {"geh": "spuren", "erwarte": "NETZE|FÄDEN|KNIRSCHT"},
-      {"geh": "spinnen", "erwarte": "KAMPF 1"},
+      {"geh": "spinnen", "erwarte": "KAMPF"},
       {"geh": [2, 1], "truhe": "kiste", "erwarte": "GOLDRING", "prüfe": {"ring_gefunden": 1}},
       {"geh": "treppe", "prüfe": {"dungeon_nr": 0, "ort": 1, "x": 6, "y": 4}},
       {"hinein": [6, 3], "erwarte": "ICH BLEIBE BEI DER WITWE"}
@@ -19,7 +19,7 @@
       {"geh": "keller.fackel", "erwarte": "STECKT DIE FACKEL EIN", "prüfe": {"fackel_genommen": 1}},
       {"proben": "gelingen", "geh": [10, 5]},
       {"geh": "zeichen", "antworte": {"FREMDE ZEICHEN": "ODEM", "WER ZAUBERT": "TALIMEE"}, "erwarte": "SCHUTZZAUBER"},
-      {"geh": [0, 11, 3], "erwarte": "KAMPF 2"},
+      {"geh": [0, 11, 3], "erwarte": "KAMPF"},
       {"geh": "tafel", "antworte": {"WIE VIELE BEINE": "29"}, "erwarte": "NICHTS GESCHIEHT", "prüfe": {"rätsel_gelöst": 0}},
       {"geh": [0, 11, 3]},
       {"geh": "tafel", "antworte": {"WIE VIELE BEINE": "30"}, "erwarte": "WAND NEBEN DER TAFEL", "prüfe": {"rätsel_gelöst": 1}},

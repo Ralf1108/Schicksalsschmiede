@@ -53,6 +53,7 @@ export function versionen(ordner, zeilen, festhalten) {
     try { V = JSON.parse(fs.readFileSync(datei, 'utf8')); } catch (e) { fehler.push(`versionen.json: ${e.message}. Die Datei schreibt nur pruefen.mjs --version-festhalten`); return { fehler, hinweise }; }
     if (V.abenteuer !== titel) { hinweise.push(`versionen.json: gehört zu „${V.abenteuer}“, nicht zu „${titel}“. Bei einem neuen Abenteuer aus einer Kopie die Datei löschen`); return { fehler, hinweise }; }
   }
+  V.versionen ??= {};
   const zahlen = Object.keys(V.versionen).map(Number).sort((a, b) => a - b), letzte = zahlen.at(-1), vorher = V.versionen[letzte];
   const vz = wo(ordner, /^version\s/);
   if (letzte > version) fehler.push(`${vz}version ${version}, aber Version ${letzte} ist schon herausgegeben (versionen.json). Die Version darf nur steigen`);
