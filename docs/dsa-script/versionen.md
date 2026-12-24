@@ -20,6 +20,10 @@ Seit dem 17.12.2026 gibt es DSA Script zum Ausprobieren, mit der [Erweiterung f�
 
 Die neueste Fassung zuerst.
 
+### 0.9.2 (24.12.2026)
+
+Nichts umzustellen. Die Prüfung meldet jetzt auch falsche Nummern bei `dungeon` (es gehen 1 bis 15), Felder neben der Karte und Würfel mit 0 Seiten.
+
 ### 0.9.1 (24.12.2026)
 
 Nichts umzustellen. Neu: `stufe 3` in `start.abt`, für Helden ab dieser Stufe. Dazu [Helden mitbringen](gegenstaende-figuren.md#helden-mitbringen) aus der Schicksalsklinge und zurück.

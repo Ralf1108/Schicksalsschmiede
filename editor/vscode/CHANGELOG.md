@@ -1,6 +1,6 @@
 # Neues in DSA Script für VS Code
 
-## Noch nicht veröffentlicht
+## 0.9.2 (24.12.2026)
 
 Eine Durchsicht von Spiel, Erweiterung und Webseite. Nichts zum Umstellen.
 
