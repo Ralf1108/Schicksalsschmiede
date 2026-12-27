@@ -209,6 +209,10 @@ def kopiere_abenteuer(ziel: Path) -> None:
     for p in (PORT_DIR / "abenteuer").glob("*.[ch]"):
         if not (ziel / p.name).exists() or (ziel / p.name).read_bytes() != p.read_bytes():
             shutil.copy2(p, ziel / p.name)
+    # Kopien von Dateien, die es nicht mehr gibt, wuerden sonst weiter mitgebaut
+    for p in ziel.glob("*.[ch]"):
+        if not (PORT_DIR / "src" / p.name).exists() and not (PORT_DIR / "abenteuer" / p.name).exists():
+            p.unlink()
 
 
 def skripte_dazu(fix_bugs: int, *ordner: Path) -> None:
