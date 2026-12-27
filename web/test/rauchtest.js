@@ -2,6 +2,7 @@
 //   npm install --prefix web/test playwright-core      (einmalig, Chromium aus ms-playwright oder CHROME=<Pfad>)
 //   node web/test/rauchtest.js [handy] [quer] [abenteuer=sonnenkoenig]                  Bilder: web/test/bilder/
 //   node web/test/rauchtest.js [handy] kaputt      Skriptfehler: die Startseite muss ihn nennen
+//   node web/test/rauchtest.js [handy] original    das Original in C statt des Skripts: startet ohne --abenteuer
 'use strict';
 const fs = require('fs'), path = require('path');
 const { chromium, firefox } = require('playwright-core');
@@ -24,10 +25,11 @@ const ENTER = 0x1C0D;
   await p.setInputFiles('#dateien', fs.readdirSync(SPIEL).filter(f => DATEIEN.test(f)).map(f => path.join(SPIEL, f)));
   await p.waitForFunction(() => /übernommen/.test(document.getElementById('meldung').textContent), null, { timeout: 60000 });
   let nr = 0;
-  const bild = name => p.screenshot({ path: path.join(BILDER, `${QUER ? 'quer' : HANDY ? 'handy' : 'pc'}_${nr++}_${name}.png`) });
+  const bild = name => p.screenshot({ path: path.join(BILDER, `${QUER ? 'quer' : HANDY ? 'handy' : 'pc'}${process.argv.includes('original') ? '_c' : ''}_${nr++}_${name}.png`) });
   if (EIGEN) await p.evaluate(n => { const s = document.getElementById('abenteuer'); s.selectedIndex = ABENTEUER.findIndex(a => a.ordner === n); s.dispatchEvent(new Event('change')); }, EIGEN);
   const SPRACHE = (process.argv.find(a => a.startsWith('sprache=')) || '').slice(8);   // sprache=en: Auswahl auf der Startseite, braucht texte_en.json im Abenteuer
   if (SPRACHE) await p.selectOption('#sprache', SPRACHE);
+  if (process.argv.includes('original')) await p.evaluate(() => { const f = M.callMain; M.callMain = a => { const i = a.indexOf('--abenteuer'); if (i >= 0) a.splice(i, 2); return f(a); }; });
   await bild('startseite');
   await p.click('#los'); await p.waitForTimeout(6000); await bild('schwierigkeit');
   if (KAPUTT) { const m = await p.textContent('#meldung'), gut = /dng05.*Zeile 1/.test(m) && await p.isVisible('#start'); await b.close(); console.log(gut ? 'in Ordnung: ' + m : 'FEHLER: keine Meldung'); process.exit(gut ? 0 : 1); }

@@ -19,6 +19,7 @@
 #define SKRIPT_SONST_WENN(bedingung, anweisungen)
 
 #define ITEM_ID__PLATZ 254
+#define MONSTER_ID__PLATZ 78
 #define TOWN_TEX__PLATZ 6
 #define MONSTER_GENUS(id) g_monster_name_genders[id]
 #define SPIELSTAND_SCHREIBEN save_game_state

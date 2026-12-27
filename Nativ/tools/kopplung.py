@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Misst, wo das Basissystem noch fest mit dem Abenteuer "Schicksalsklinge" verbunden ist.
+"""Misst, wo der Originalcode fest mit dem Abenteuer "Schicksalsklinge" verbunden ist.
+
+Seit dem 27.12.2026 nur noch zum Nachschlagen: Der Originalcode steht wieder ueberall in Quelle/ und wird beim Spielen von
+einem Skript umgangen (Quelle/haken.h). Die Zaehler stehen deshalb nicht mehr auf 0. Stattdessen: haken_pruefen.py
 
     python Nativ/tools/kopplung.py            Zusammenfassung
     python Nativ/tools/kopplung.py --liste    dazu jede Fundstelle (Datei:Zeile)
     python Nativ/tools/kopplung.py --api      Engine-Funktionen, die das Abenteuer benutzt
 
-Ziel des Umbaus: alle Zaehler der Zusammenfassung auf 0. Einordnung der Module: docs/modularisierung.md
+Einordnung der Module: docs/modularisierung.md
 gs_in_academy zaehlt nicht: der Wert 99 heisst fuer die Zauberregeln nur "Analues erkennt alles"."""
 import collections, re, sys
 from pathlib import Path

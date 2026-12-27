@@ -281,7 +281,7 @@ static int gruppe_laden(const char *p)	/* 1 = gelesen, die Helden kommen beim La
 	gruppe_naechster = 0; return 1;
 }
 /* ---------- Helden aus einem Spielstand der Schicksalsklinge ----------
- * Er wird nur gelesen. Aufbau (save_game_state in seg026.c, wie im Original): 16 Bytes Fassung, 4 Stelle der Helden, 5952 Zustand, 286 Laengen, diese Dateien, dann alle Helden.
+ * Er wird nur gelesen. Aufbau (save_game_state in haken.c, wie im Original): 16 Bytes Fassung, 4 Stelle der Helden, 5952 Zustand, 286 Laengen, diese Dateien, dann alle Helden.
  * In der Gruppe ist, wer einen Platz von 1 bis 6 hat, auch wenn sie sich gerade getrennt hat. */
 static int stand_helden(const char *pfad, struct struct_hero *ziel)	/* Anzahl, 0 = keiner oder kein Spielstand der Schicksalsklinge. ziel: Platz fuer 6 */
 {
@@ -591,7 +591,7 @@ static const char *gebiet(int dungeon, int i, char *p, const uint8_t **b, int *l
 	*b = eigene_karte(dungeon ? skript_dungeondatei(i) : o->datei, dungeon ? "DNG" : "DAT", l); return dungeon ? skript_dungeonname(i) : o->name;
 }
 
-/* Der Text des Spielstands waechst, so weit er muss. Seit der Spielstand Dateien ueber 64 KB aufnimmt (datei_kopieren in seg026.c), gibt es keine feste Grenze */
+/* Der Text des Spielstands waechst, so weit er muss. Seit der Spielstand Dateien ueber 64 KB aufnimmt (datei_kopieren in haken.c), gibt es keine feste Grenze */
 static char *stand_z; static size_t stand_platz;
 static void stand_mehr(size_t n, size_t dazu) { if (n + dazu + 1 > stand_platz) { stand_platz = (n + dazu + 1) * 2; if (!(stand_z = realloc(stand_z, stand_platz))) abort(); } }
 
@@ -707,7 +707,7 @@ int abenteuer_passt(int h)
 	if (!abenteuer_eigenstaendig()) return 1;
 	lseek(h, anfang, SEEK_SET);
 	if (read(h, laengen, sizeof(laengen)) == (int)sizeof(laengen) && laengen[ARCHIVE_FILE_PHEX2_LTX]) {
-		for (i = 0; i < ARCHIVE_FILE_PHEX2_LTX; i++) da += (long)laengen[i];	/* ganze 32 Bit, siehe datei_kopieren in seg026.c */
+		for (i = 0; i < ARCHIVE_FILE_PHEX2_LTX; i++) da += (long)laengen[i];	/* ganze 32 Bit, siehe datei_kopieren in haken.c */
 		lseek(h, da, SEEK_SET); n = read(h, kopf, sizeof(kopf) - 1);
 	}
 	lseek(h, 0, SEEK_SET); kopf[n > 0 ? n : 0] = 0;
