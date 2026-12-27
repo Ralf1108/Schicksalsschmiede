@@ -90,7 +90,7 @@ Kampfpalette (seg032.c:123-125): 0x00-0x1F Figuren, 0x60-0x7F Hintergrund, 0x80-
 |---|---|---|---|---|---|---|
 | KARTE.DAT (5) | **roh** (nicht PP20), 64098 Byte gelesen | 320x200 + 2 + 32 Farben | 0x00-0x1F aus der Datei (`+64000+2`); Daten 0-31; Port malt Orte in Farbe 0x1C hinein (`welt_karte`) | deckend | Reisekarte, Hafen | seg028.c:525-531, seg093.c:843, seg063.c:528; welt.c:134 |
 | OBJECTS.NVF Bild 0-9 | NVF Typ 3, PP20 | 9x9 (100 Byte Raster) | Daten 0, 200-202 (Textfarben) | Modus 0 (0 wird schwarz gemalt) | Ortsmarken auf der Reisekarte | seg094.c:240-262, seg002.c:3675-3720 |
-| SKARTE.NVF (206) | NVF Typ 3, PP20, 10 Teile, ≤30000 Byte | aus Datei; Lage fest `g_tmap_x/y` | 32 Farben am Dateiende → 0x00-0x1F; Daten 0-20 | Modus 0 | Schatzkarte (Hyggeliks Karte) | seg025.c:332-415; Port: sk_sonderfaelle.c:1022, skript_bild.c:31-66 (`teilebild`, beliebige Datei, gleiche Regeln) |
+| SKARTE.NVF (206) | NVF Typ 3, PP20, 10 Teile, ≤30000 Byte | aus Datei; Lage fest `g_tmap_x/y` | 32 Farben am Dateiende → 0x00-0x1F; Daten 0-20 | Modus 0 | Schatzkarte (Hyggeliks Karte) | seg025.c:332-415; Port: skript_bild.c:31-66 (`teilebild`, beliebige Datei, gleiche Regeln) |
 
 ## 7. Animationen / Zwischensequenzen
 

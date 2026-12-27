@@ -1,6 +1,6 @@
 # Analyse: Basissystem und Abenteuer trennen
 
-Stand 14.12.2026, Branch `modularisierung`. Grundlage ist der komplette Quelltext (110 Module `segNNN.c`, rund 91.000 Zeilen). Zahlen messbar mit `python Nativ/tools/kopplung.py` (`--liste` zeigt jede Fundstelle). Idee und Prototyp: [dsa-extensions.md](dsa-extensions.md).
+Stand 14.12.2026, Branch `modularisierung`. Grundlage ist der komplette Quelltext (110 Module `segNNN.c`, rund 91.000 Zeilen). Zahlen messbar mit `python Nativ/tools/kopplung.py` (`--liste` zeigt jede Fundstelle), seit dem [Umbau auf Haken](#haken-statt-umbau) steht er wieder auf den alten Werten. Idee und Prototyp: [dsa-extensions.md](dsa-extensions.md).
 
 Abschnitte 1 bis 6 sind die Analyse **vor** dem Umbau. Was davon umgesetzt ist, steht in Abschnitt 7.
 
@@ -18,7 +18,7 @@ Abschnitte 1 bis 6 sind die Analyse **vor** dem Umbau. Was davon umgesetzt ist, 
 |---|---|
 | Spielcode nur in `Quelle/` ändern, nie in `Nativ/src/` | `Nativ/src/` wird daraus erzeugt (nachgeprüft: exakt gleich) |
 | Danach `python Nativ/tools/quellen_neu.py` | erzeugt neu und behält die Zeilenenden, sonst gelten unter Windows 120 Dateien als geändert |
-| Änderungen in `#if !defined(__BORLANDC__)` setzen | `Quelle/` ergibt mit Borland C++ 3.1 ein bytegleiches Original. Das ist der Kern des Upstream-Projekts. 60 Module haben solche Blöcke schon |
+| Änderungen als Zeile aus `Quelle/haken.h` vor den Originalcode setzen | `Quelle/` ergibt mit Borland C++ 3.1 ein bytegleiches Original. Das ist der Kern des Upstream-Projekts. 60 Module haben solche Blöcke schon |
 | Kein Aufruf über einen fremden Funktionstyp | WebAssembly bricht ab, Windows merkt nichts |
 
 Damit ist Frage 4 aus `dsa-extensions.md` (Einhängepunkte oder eigene Quellen) beantwortbar: echte Änderungen in `Quelle/` hinter dem Schalter. Textersetzung wie im Prototyp trägt nicht bei Hunderten Stellen.
@@ -107,11 +107,38 @@ Punkt 13 ist der unscheinbarste und fehlte in der bisherigen Liste: Die Regie ei
 - Originaltexte und -grafiken kommen immer aus den Spieldateien des Spielers. Ein Skript verweist nur auf ihre Nummern.
 - Geprüft wird jeder Schritt mit [test/](../test/README.md): gleiche Eingaben, gleiches Ergebnis vor und nach dem Umbau.
 
+### Haken statt Umbau
+
+Seit dem 27.12.2026, Branch `skript-haken`. Ziel: so wenig Unterschied zum Hauptprojekt wie möglich, damit der Skriptteil dort einmal hineinpasst. **Ersetzt den Stand aus Schritt 5**, der weiter unten beschrieben ist.
+
+- **Der Originalcode bleibt überall stehen.** Davor steht je Stelle eine Zeile aus `Quelle/haken.h`, etwa `SKRIPT_STATT(g_abenteuer.weg_abzweig())`. Sie fragt beim Spielen, ob ein Skript läuft (`g_skript_da`).
+- **Umschalten beim Start:** ohne Angabe das Original in C, mit `--skript` die Schicksalsklinge als Skript, mit `--abenteuer ORDNER` ein anderes Abenteuer. Erweiterung und Webseite übergeben immer `--abenteuer`, dort läuft also weiter das Skript.
+- **Unsere Kopien des Originalcodes sind weg** (`schicksalsklinge.c`, `sk_*.c`, `module.py`, `--mit-c`). Korrekturen des Hauptprojekts wirken damit in der C-Fassung sofort. Im Skript müssen sie weiter nachgezogen werden.
+- **Längerer Code** steht in `Nativ/abenteuer/haken.c`.
+
+| Unterschied zum Hauptprojekt in `Quelle/` | vorher | jetzt |
+|---|---|---|
+| Dateien | 48 | 43 und `haken.h` |
+| neue Zeilen | 1.190 | rund 200, dazu 60 in `haken.h` |
+| ersetzte Zeilen | 13 | 76 |
+
+| Makro | Bedeutung |
+|---|---|
+| `SKRIPT_WERT(neu) alt` | anderer Wert, auch in Bedingungen |
+| `SKRIPT_STATT(x)` | statt der nächsten Anweisung |
+| `SKRIPT_DAFUER(x)` | statt des Rests der Funktion |
+| `SKRIPT_DAZU(x)` | zusätzlich |
+| `NATIV(x)`, `NATIV_WERT(x)` | in beiden Fassungen, nur nicht unter DOS |
+
+Geprüft: Skript gegen C in allen Fällen gleich (`pruefe.mjs --gegen spiel`), alle Abenteuer gelöst, Rauchtest beider Fassungen im Browser in PC- und Handygröße, Start unter Windows. `haken_pruefen.py` vergleicht, was Borland sieht: gleich, in fünf Dateien bis auf zusätzliche Klammern. Ungeprüft: der Borland-Bau selbst, Linux, Durchspielen der C-Fassung.
+
+**Dabei gelernt:** `init_game_state()` lässt zwischen Ort und Uhrzeit Zeit vergehen. Setzt ein Haken die Uhrzeit zu früh, läuft ein ganzer Tag ab und Fristen lösen aus.
+
 ### Stand
 
 | Schritt | Stand |
 |---|---|
-| 1 | **fertig** (14.12.2026): Schnittstelle in `Nativ/abenteuer/`, `kopplung.py` überall 0, leeres Abenteuer linkt ohne die 31 Module |
+| 1 | **fertig** (14.12.2026): Schnittstelle in `Nativ/abenteuer/`, `kopplung.py` damals überall 0, leeres Abenteuer linkt ohne die 31 Module |
 | 2 | **fertig** (14.12.2026): [Skriptsprache](dsa-script/sprache.md), Wolfshöhle als Skript. Gleich der C-Fassung in 115 Feldern und 3 Truhen mit je 200 Zufallsfolgen, dabei lief jede Skriptzeile |
 | 3 | **fertig** (14.12.2026): [Wüstengrab](../abenteuer/sonnenkoenig/) nur aus Daten und Skript, siehe [abenteuer-bauen.md](dsa-script/abenteuer-bauen.md). Automatisch vom Start bis zum Ende gespielt, mit zweimal Speichern und Laden. Im Browser geprüft: Start, Einleitung, Laufen. Seine drei Kämpfe liefen je 60-mal mit Computerkampf, aber nicht als Teil des Lösungswegs |
 | 4 | **fertig** (14.12.2026): Dungeons, Orte, Gespräche, Kneipen, Reise und Sonderfälle stehen in `abenteuer/schicksalsklinge/*.abt`, rund 7.800 Skriptzeilen. Siehe unten |
@@ -127,11 +154,11 @@ Punkt 13 ist der unscheinbarste und fehlte in der bisherigen Liste: Die Regie ei
 
 Zwei Fehler des Originals behoben, weil sie fremden Speicher lasen: Zauberprobe ohne Ziel (`test_spell` in `seg098.c`) und ein fehlendes Fürwort im Einhorn-Gespräch.
 
-#### Schritt 5: was sich geändert hat
+#### Schritt 5: was sich geändert hat (überholt, siehe [Haken statt Umbau](#haken-statt-umbau))
 
 | Bau | Abenteuercode | Schicksalsklinge |
 |---|---|---|
-| Stufe 2 (Standard) | keiner, Liste in `Nativ/tools/module.py` | Skripte aus `abenteuer/schicksalsklinge/` |
+| Stufe 2 (Standard) | keiner, Liste damals in `module.py` | Skripte aus `abenteuer/schicksalsklinge/` |
 | Stufe 0 und 1 | C-Code des Originals | C-Code, weil die Skripte alle Korrekturen enthalten |
 | Test `bauen.py --mit-c --ziel c` | C-Code | Vergleichsfassung für `pruefe.mjs --gegen c` |
 
@@ -150,9 +177,7 @@ Damals nicht geprüft: Windows-, Linux- und Borland-Bau. Windows läuft seit 16.
 |---|---|
 | `abenteuer.h` | alle Fragen des Basissystems an das Abenteuer, mit Bedeutung der Antworten |
 | `abenteuer.c` | Grundverhalten (`abenteuer_leer`), gemeinsame Schalter |
-| `schicksalsklinge.c` | Verteiler zu den Originalmodulen: Dungeon, Orte, Gespräche, Reise |
-| `sk_sonderfaelle.c` | Sonderfälle, die im Original mitten in den Regeln stehen: Zeit, Kampf, Stadt, Türen, Begleiter, Seereise |
-| `sk_wege.c` | Wegweiser und Häfen |
+| `haken.c` | längerer Code zu den Haken in `Quelle/`, sicheres Speichern |
 
 Geprüft: 14.449 Testfälle auf Stufe 2 unverändert, bis auf die Korrektur unten. Stufe 0 gleich dem Stand davor in 23 von 25 Arten; `gespraech` und `kneipe` hängen dort in beiden Fassungen gleich und sind deshalb nicht vergleichbar. Browser: Rauchtest PC und Handy. Ungeprüft: Windows-, Linux- und Borland-Bau (kein Compiler auf dem Rechner).
 

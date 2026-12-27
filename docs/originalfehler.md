@@ -90,9 +90,10 @@ Laut Hauptprojekt hat noch niemand die Korrekturen von Hand im Spiel getestet.
 
 ## Schon länger behoben, ohne eigene Nummer
 
-Nur im nativen Port, hinter `#if !defined(__BORLANDC__)`:
+Nur im nativen Port, hinter `#if !defined(__BORLANDC__)` oder `NATIV` aus `haken.h`:
 
 - **Zauberprobe ohne Ziel:** `test_spell` in `seg098.c` las vor dem ersten Helden.
 - **Gerüchte in Serske:** Der Wirt sucht endlos nach zwei verschiedenen Gerüchten, die Ortsdatei hat keine. Abbruch nach 200 Versuchen.
+- **Einhorn-Gespräch:** Im Text fehlte das dritte Fürwort, das Spiel las fremden Speicher (`seg030.c`).
 - **Tod großer Gegner:** Aufruf über einen fremden Funktionstyp in `seg032.c`, nur im Browser ein Absturz.
 - **Bildschirm zu klein (Port):** Kampftexte in Zeile 194 (`fight_printer` in `seg005.c`, Zaubername in `seg042.c`) sind 7 Pixel hoch und reichen bis Zeile 200. Unter DOS liegt dort der Rest des 64-KB-Segments, im Port endete `g_vga_memstart` nach 64000 Bytes, die Zeile überschrieb den nächsten Speicherblock. Jetzt 64 KB. Als PR: https://github.com/MeowMuhMuhCow/schicksalsklinge/pull/9

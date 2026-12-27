@@ -34,8 +34,8 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 - `Quelle/`: der Spielcode, einzige Stelle für Änderungen.
 - `Nativ/src/`: daraus erzeugt, **nie von Hand ändern**. `Nativ/platform/`: SDL2-Schicht, von Hand gepflegt.
-- `Nativ/abenteuer/`: Schnittstelle zum Abenteuer und die Schicksalsklinge dahinter, von Hand gepflegt. Neue Sonderfälle nie ins Basissystem, sondern als Frage in `abenteuer.h`.
-- `abenteuer/schicksalsklinge/*.abt`: die Schicksalsklinge als Skript. Der Standardbau (Stufe 2) enthält ihren C-Code nicht mehr, Stufe 0 und 1 nutzen nur ihn. Liste: `Nativ/tools/module.py`.
+- `Nativ/abenteuer/`: Schnittstelle zum Abenteuer und der Interpreter, von Hand gepflegt. Neue Sonderfälle nie ins Basissystem, sondern als Frage in `abenteuer.h`.
+- **Zwei Fassungen der Schicksalsklinge in einem Programm:** das Original in C (Standard, `Quelle/`) und als Skript (`abenteuer/schicksalsklinge/*.abt`, Schalter `--skript`). Erweiterung und Webseite starten immer das Skript. Siehe [modularisierung.md](docs/modularisierung.md#haken-statt-umbau).
 - `abenteuer/sonnenkoenig/`: eigenständiges Abenteuer, ein Dungeon.
 - **Feste Ordner je Abenteuer:** oben nur `start.abt`, dazu `skripte/`, `orte/`, `allgemein/`, `andere/`, `meta/`, `bilder/`. Zuordnung einmal in `daten_ordner()` (`Nativ/abenteuer/daten.c`), die Werkzeuge in JS folgen ihr.
 - `abenteuer/vorlage/`: kleinstes vollständiges Abenteuer zum Kopieren. Nach Änderungen daran `abenteuer-bauen.md` angleichen und `erste-schritte.md` nachspielen, siehe [dsa-script.md](dsa-script.md#die-vorlage).
@@ -47,11 +47,11 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 ## Regeln
 
 - Arbeit nur im Branch `modularisierung`. `main` bleibt gleich dem Upstream, weil ein Pull Request möglich sein soll: kleine, thematische Commits. Seit 15.12.2026 liegt `modularisierung` auf `origin` (Ralf1108/Schicksalsschmiede) und ist dort Standardbranch, seit 16.12. ist das README unsere Startseite, das des Hauptprojekts liegt in `README_HAUPTPROJEKT.md`. Pushen und Releases weiter nur mit Freigabe.
-- Spielcode in `Quelle/` hinter `#if !defined(__BORLANDC__)` ändern, danach `python Nativ/tools/quellen_neu.py`. Der Borland-Build muss bytegleich bleiben.
+- **So wenig Änderungen am Original wie möglich**, damit der Skriptteil einmal zum Hauptprojekt kann: In `Quelle/` den Originalcode stehen lassen und davor eine Zeile aus `Quelle/haken.h` setzen, längeren Code nach `Nativ/abenteuer/haken.c`. Danach `python Nativ/tools/quellen_neu.py` und `python Nativ/tools/haken_pruefen.py`: „für Borland anders“ muss 0 bleiben.
 - **Tests:** `node test/alles.mjs` baut und testet parallel, was die Änderungen betreffen.
 - Nach jeder Änderung am Spielcode muss `node test/alles.mjs` BESTANDEN melden, vor einem Release mit `--alle`. Einzelne Läufe, Lösungen je Abenteuer, `--version-festhalten` und `--nutzung`: [test/README.md](test/README.md).
 - Nach jedem größeren Schritt: Browser-Build, Rauchtest in PC- und Handygröße. WebAssembly bricht bei falschem Funktionstyp ab, Windows nicht.
-- Fortschritt der Trennung messen: `python Nativ/tools/kopplung.py`, steht seit 18.12.2026 überall auf 0 und muss dort bleiben. Größen wie `MONSTER_ID__PLATZ` (zwei Unterstriche) zählt es nicht.
+- Neue Haken immer in beiden Fassungen prüfen: `pruefe.mjs --gegen spiel` vergleicht Skript und C, `rauchtest.js original` startet die C-Fassung im Browser.
 - Neue Fehler des Originals: Schalter `FIX_nnnn` in `Quelle/s_fix.h` wie im Hauptprojekt, Eintrag in `docs/originalfehler.md`.
 - Keine Originaldaten einchecken. Nicht pushen oder veröffentlichen ohne Freigabe.
 - Alles Gelernte hier oder in `docs/` festhalten, dabei Geprüftes von Vermutetem trennen.
@@ -60,7 +60,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 **Hauptprojekt:** auf dessen Version 1.5w mit nativ 1.9, per echtem Merge. `Browser/` ist seine Browserfassung und bleibt unverändert, unsere ist `web/`. Wie man Neues holt: [bauen-und-testen.md](docs/bauen-und-testen.md#neues-vom-hauptprojekt-holen).
 
-**Trennung:** fertig ([docs/modularisierung.md](docs/modularisierung.md#7-fünf-schritte)). Das Basissystem baut ohne Abenteuercode und lädt die Schicksalsklinge wie jedes andere Abenteuer. Windows-Bau mit MinGW geht (startet, nicht durchgespielt). Ungeprüft: Linux- und Borland-Bau, Stufe 0 und 1.
+**Trennung:** seit 27.12.2026 als Haken vor dem Originalcode, im Branch `skript-haken`, noch nicht in `modularisierung` und nicht gepusht. `Quelle/` weicht vom Hauptprojekt nur noch um rund 200 neue und 76 ersetzte Zeilen ab (vorher 1.190). Windows-Bau mit MinGW startet in beiden Fassungen, nicht durchgespielt. Ungeprüft: Linux- und Borland-Bau, Stufe 0 und 1.
 
 **DSA Script 0.9:** Vorabfassung, nicht festgeschrieben. Ändert sich ohne Rücksicht auf Altes: alte Formen fliegen raus, alle Abenteuer im Repo werden mit umgestellt, Brüche stehen in [versionen.md](docs/dsa-script/versionen.md) und im [CHANGELOG](editor/vscode/CHANGELOG.md). **1.0 erst festschreiben, wenn der Nutzer es ausdrücklich sagt.** Namen und Beispiele immer mit Umlauten schreiben.
 

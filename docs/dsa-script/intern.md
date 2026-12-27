@@ -21,7 +21,7 @@ Ihre Texte gehören zum Originalspiel und liegen nicht im Repo. Das Skript nennt
 | Ort, Sondergebäude | Textdatei der Stadt (`CITY.LTX` + Ort) | `THORWAL1/2.LTX`, `PHEX1/2.LTX` je nach Haus, siehe `bei sondergebäude` in `handlung.abt` |
 | sonst | das letzte `lade_text` oder `lade_text2` davor, auch in einer gerufenen Funktion wie `pause_traveling` | ebenso |
 
-Die Editoren zeigen den Text, wenn die Maus über `text2(14)` steht. Sie lesen ihn aus der `SCHICK.DAT` des Spielers und raten die Datei mit diesen Regeln aus dem Skript (`textQuellen` in `editor/vscode/kern.js`). Geprüft am 16.12.2026: Von 2.088 Stellen ergeben 2.050 genau eine Datei, eine Stelle zwei, 35 keine (Gespräche und Ereignisse, deren Datei das Spiel selbst lädt). Stichproben passen zum Inhalt, etwa `text2(70)` beim Hjaldingard-Turm, wie der Kommentar in `schicksalsklinge.c`. Ungeprüft: alle anderen Stellen einzeln.
+Die Editoren zeigen den Text, wenn die Maus über `text2(14)` steht. Sie lesen ihn aus der `SCHICK.DAT` des Spielers und raten die Datei mit diesen Regeln aus dem Skript (`textQuellen` in `editor/vscode/kern.js`). Geprüft am 16.12.2026: Von 2.088 Stellen ergeben 2.050 genau eine Datei, eine Stelle zwei, 35 keine (Gespräche und Ereignisse, deren Datei das Spiel selbst lädt). Stichproben passen zum Inhalt, etwa `text2(70)` beim Hjaldingard-Turm, wie ein Kommentar im C-Code. Ungeprüft: alle anderen Stellen einzeln.
 
 ## Die Schnittstelle ändern
 
@@ -73,7 +73,7 @@ Diese Datei hat unten einen erzeugten Teil, eigene Abschnitte gehören über die
 
 - `skript.c` übersetzt in einfache Anweisungen für einen Stapelrechner. Das Laden dauert Millisekunden.
 - Was sich ohne neue Fassung ändern darf: [versionen.md](versionen.md).
-- Ordner: `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner, sonst `abenteuer/schicksalsklinge`. Was im Skript fehlt, beantwortet bei `ergänzt` das untere Abenteuer, sonst das Grundverhalten.
+- Ordner: `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner. Ohne alles startet die Schicksalsklinge in C, mit `--skript` aus `abenteuer/schicksalsklinge`. Was im Skript fehlt, beantwortet bei `ergänzt` das untere Abenteuer, sonst das Grundverhalten.
 - Ein Fehler beim Laden beendet das Spiel mit einer Meldung. Ein Fehler im Lauf beendet nur das laufende Ereignis.
 
 Beim Ereignis `reiseereignis` gilt: Gibt es einen Block ohne Nummer, läuft immer nur der und startet das einzelne mit dem Befehl `reiseereignis`.

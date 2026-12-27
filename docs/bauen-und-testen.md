@@ -24,6 +24,7 @@ npm install --prefix web/test playwright-core      # einmalig
 $env:CHROME = "$env:LOCALAPPDATA/ms-playwright/chromium-1234/chrome-win64/chrome.exe"
 node web/test/rauchtest.js
 node web/test/rauchtest.js handy
+node web/test/rauchtest.js original  # die C-Fassung statt des Skripts
 node web/test/rauchtest.js quer      # dazu abenteuer=sonnenkoenig für das Wüstengrab
 ```
 
@@ -50,9 +51,9 @@ Linux und Borland: weiter ungeprüft.
 
 ## Spielcode ändern
 
-1. In `Quelle/` ändern, hinter `#if !defined(__BORLANDC__)`. Dateien sind Latin-1 oder CP437, mit Python und `encoding='latin-1', newline=''` bearbeiten.
+1. In `Quelle/` den Originalcode stehen lassen und eine Zeile aus `haken.h` davorsetzen, siehe [modularisierung.md](modularisierung.md#haken-statt-umbau). Dateien sind Latin-1 oder CP437, mit Python und `encoding='latin-1', newline=''` bearbeiten.
 2. `python Nativ/tools/quellen_neu.py` erzeugt `Nativ/src/` neu. Nicht `prepare_sources.py` direkt aufrufen, das ändert unter Windows alle Zeilenenden.
-3. `node test/alles.mjs` (baut und testet, siehe unten), Rauchtest, `python Nativ/tools/kopplung.py`.
+3. `node test/alles.mjs` (baut und testet, siehe unten), Rauchtest, `python Nativ/tools/haken_pruefen.py` (sieht Borland dasselbe wie beim Hauptprojekt?).
 
 ## Alle Tests auf einmal
 
@@ -80,7 +81,7 @@ Geprüft am 16.12.2026 mit dem Spielstand über 64 KB: Arbeiten zwei Sitzungen g
 1. Anlegen: `git worktree add -b <branch> ../Schicksalsschmiede_<name> modularisierung`.
 2. Was Git nicht verfolgt, fehlt dort: private Abenteuer wie `abenteuer/al_anfa/` und `web/test/node_modules` mit `web/test/package.json` hinüberkopieren. `.git/info/exclude` gilt für alle Worktrees, private Ordner bleiben also auch dort draußen.
 3. Bauten landen im eigenen Ordner (`test/abenteuer/build/`, `web/build/`, `web/dist/`) und stören den anderen nicht. Nur der Desktop-Bau legt seine Zwischendateien außerhalb ab: dafür ein eigenes `SCHICK_BUILD_DIR` setzen.
-4. Fertig: im Worktree auf den neuesten Stand setzen (`git rebase modularisierung`), dann neu bauen (`bauen.py` und `bauen.py --mit-c --ziel c`, sonst prüfen die Tests den alten Bau) und alle Tests laufen lassen, dann im Hauptordner `git merge --ff-only <branch>`. Weil der Branch auf `modularisierung` aufsetzt, ist das ein reines Vorspulen ohne Merge-Commit.
+4. Fertig: im Worktree auf den neuesten Stand setzen (`git rebase modularisierung`), dann neu bauen (`bauen.py`, sonst prüfen die Tests den alten Bau) und alle Tests laufen lassen, dann im Hauptordner `git merge --ff-only <branch>`. Weil der Branch auf `modularisierung` aufsetzt, ist das ein reines Vorspulen ohne Merge-Commit.
 5. Aufräumen: `git worktree remove ../Schicksalsschmiede_<name>`, dann `git branch -d <branch>`.
 
 Das Vorspulen ändert die Dateien im Hauptordner. Arbeitet dort gerade eine andere Sitzung, vorher fragen.
@@ -90,8 +91,8 @@ Das Vorspulen ändert die Dateien im Hauptordner. Arbeitet dort gerade eine ande
 Zuletzt am 27.12.2026: Version 1.5w mit nativ 1.9 (`a116518`).
 
 1. `git fetch https://github.com/MeowMuhMuhCow/schicksalsklinge main:refs/remotes/upstream/main`, dann `git merge --no-ff --no-commit upstream/main`. **Nie als Squash:** nur ein echter Merge-Commit lässt GitHub „0 commits behind“ zeigen.
-2. Konflikte in `Quelle/`: seine Korrekturen nehmen, unsere Fragen aus `abenteuer.h` behalten. `README.md` bleibt unseres, sein README kommt nach `README_HAUPTPROJEKT.md`. Danach `quellen_neu.py`.
-3. **Abenteuercode** (Liste in `Nativ/tools/module.py`): Jede Änderung dort muss auch ins Skript unter `abenteuer/schicksalsklinge/`. Beweis: `python test/abenteuer/bauen.py --mit-c --ziel c`, dann `node test/abenteuer/pruefe.mjs --gegen c --saaten 3`.
+2. Konflikte in `Quelle/`: seine Korrekturen nehmen, unsere Zeilen aus `haken.h` behalten. `README.md` bleibt unseres, sein README kommt nach `README_HAUPTPROJEKT.md`. Danach `quellen_neu.py`.
+3. **Abenteuercode** (Orte, Gespräche, Dungeons, Reiseereignisse): Die C-Fassung hat jede Änderung sofort, das Skript unter `abenteuer/schicksalsklinge/` braucht sie von Hand. Beweis: `python test/abenteuer/bauen.py`, dann `node test/abenteuer/pruefe.mjs --gegen spiel --saaten 3`.
 4. `node test/alles.mjs --alle`. Weicht nur „prüfe Standard“ ab, den alten Stand in einem Worktree bauen und beide vergleichen. Erst wenn jeder Unterschied erklärt ist: `pruefe.mjs --aufnehmen`. Fälle, die es nicht mehr gibt, von Hand aus `referenz.tsv` nehmen.
 
 Aus 1.5w dabei gelernt (geprüft):
