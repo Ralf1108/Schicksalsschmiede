@@ -21,6 +21,7 @@ Stand dieses Pakets: **20.10.2026**. Rechte am Spiel bei den Rechteinhabern, sie
 | Ich will … | dann … | Ergebnis |
 |---|---|---|
 | **die EXE aus dem Quelltext bauen** | `Bauen\BAUEN.bat` doppelklicken | nach etwa einer halben bis zwei Minuten **„BYTEGLEICH mit dem Original“**. Die EXE liegt dann in `Build\BLADEM.EXE`, das Protokoll in `Build\bau.log`. |
+| **die Heldenerschaffung `GEN.EXE` bauen** | `Bauen\BAUEN.bat gen` in der Eingabeaufforderung | `Build\GEN.EXE`, bytegleich mit Version 1.05 der CD-Fassung. Herkunft: `Quelle\GEN\HERKUNFT.md` |
 | **das Spiel aus dem Quelltext spielen** | danach `BLADEM_STARTEN.bat` doppelklicken | Das Spiel startet mit der selbst gebauten EXE und den GOG-Daten. Das Original wird nicht angefasst. |
 | **eine Fassung mit behobenen Fehlern bauen** | `Bauen\BAUEN.bat wichtig` oder `Bauen\BAUEN.bat alles` | erst der bytegleiche Bau, dann zusätzlich `Build\BLADEM_FIX_WICHTIG.EXE` (kritisch + mittel) bzw. `BLADEM_FIX_ALLES.EXE`. Welcher Fehler wie behoben ist: `Bauen\FIXES.md` |
 | **die Fassung mit behobenen Fehlern spielen** | `BLADEM_FIX_WICHTIG_STARTEN.bat` oder `BLADEM_FIX_ALLES_STARTEN.bat` | eigene Spielstand-Ordner `Build\Testspielstaende_Fix_*`. **276 von 314 Korrekturen von einem Menschen im Spiel getestet, 30 nicht gezielt prüfbar, 8 offen** (Teststand in `BUGFIXES.md`), Prüfliste in `Analyse\Bericht_Fehler_Patches.md` |

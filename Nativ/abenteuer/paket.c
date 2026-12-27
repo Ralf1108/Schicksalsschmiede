@@ -14,7 +14,7 @@
 #pragma pack(pop)
 #include <dirent.h>
 #if defined(__EMSCRIPTEN__)
-int dsa_platform_sync_savegames(void);	/* Browser: Spielstaende dauerhaft ablegen */
+void dsa_platform_sync_savegames(void);	/* Browser: Spielstaende dauerhaft ablegen */
 #endif
 #if defined(_WIN32)
 #include <direct.h>

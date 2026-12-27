@@ -87,7 +87,7 @@ LEER(dsa_platform_set_fast_replay, (int e))
 int dsa_platform_is_fast_replay(void) { return 1; }
 LEER(dsa_platform_save_screenshot_bmp, (const char *p))
 NULLWERT(int, dsa_run_original_intro, (void))
-NULLWERT(int, dsa_platform_sync_savegames, (void))
+void dsa_platform_sync_savegames(void) {}
 /* Heldenerschaffung und deren Vorspann fehlen im Testprogramm */
 int ngen_run_intro(void) { return 0; }
 int ngen_run(int a, int b) { return 0; }

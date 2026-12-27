@@ -1,6 +1,6 @@
 # Realms of Arkania: Blade of Destiny (Das Schwarze Auge: Die Schicksalsklinge) — Native Port (V3.02de)
 
-**Native 1.8 · Fan patch 1.5w.** Keep SCHICK.DAT.ndp next to the programs. WICHTIG and ALLES create and verify SCHICK_FIX.DAT in the save directory. A missing patch, incompatible data or write failure leaves the game using the original archive. ORIGINAL always reads the original. The herb bonus works as in DOS at all levels.
+**Native 1.9 · Fan patch 1.5w.** Character creation now rolls and calculates like the original at every fix level. Heroes rolled with “Neue Werte” used to be slightly too good. Existing heroes still load. Keep SCHICK.DAT.ndp next to the programs. WICHTIG and ALLES create and verify SCHICK_FIX.DAT in the save directory. A missing patch, incompatible data or write failure leaves the game using the original archive. ORIGINAL always reads the original. The herb bonus works as in DOS at all levels.
 
 Native 32-bit/64-bit C/C++ and SDL2 port of **Das Schwarze Auge: Die Schicksalsklinge** (German version V3.02de, 1992/1993 Attic Entertainment Software).
 Runs natively on Windows and Linux **without DOSBox**, featuring integrated **character generation (`ngen`)**, **100% binary-compatible `.GAM` and `.CHR` savegames** with the original DOS release, **CD audio (OGG or CUE/BIN)**, **General MIDI**, and **DOSBox OPL2/AdLib synthesis**.

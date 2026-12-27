@@ -46,3 +46,7 @@ test/ausgabe/
 
 # Häuser des Spiels, ausgepackt als Vorlage (hausbilder.js --vorlagen): Spieldaten
 **/bilder/gebaeude/vorlage_*/
+
+# Browserfassung: Bauergebnis
+Browser/dist/
+Browser/pages/

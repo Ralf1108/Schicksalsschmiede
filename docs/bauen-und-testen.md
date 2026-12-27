@@ -87,7 +87,7 @@ Das Vorspulen ändert die Dateien im Hauptordner. Arbeitet dort gerade eine ande
 
 ## Neues vom Hauptprojekt holen
 
-Zuletzt am 27.12.2026: Version 1.5w (`dd9e398`).
+Zuletzt am 27.12.2026: Version 1.5w mit nativ 1.9 (`a116518`).
 
 1. `git fetch https://github.com/MeowMuhMuhCow/schicksalsklinge main:refs/remotes/upstream/main`, dann `git merge --no-ff --no-commit upstream/main`. **Nie als Squash:** nur ein echter Merge-Commit lässt GitHub „0 commits behind“ zeigen.
 2. Konflikte in `Quelle/`: seine Korrekturen nehmen, unsere Fragen aus `abenteuer.h` behalten. `README.md` bleibt unseres, sein README kommt nach `README_HAUPTPROJEKT.md`. Danach `quellen_neu.py`.
@@ -98,6 +98,11 @@ Aus 1.5w dabei gelernt (geprüft):
 - **Datenpatch:** Beim Start entsteht aus `SCHICK.DAT` und `SCHICK.DAT.ndp` (neben der EXE, im Browser eingebettet) eine `SCHICK_FIX.DAT` mit Textkorrekturen, Magieresistenz der Gegner und der berichtigten Karte des Totenschiffs. Fehlt der Patch, nimmt das Spiel das Original.
 - **Spielstandordner:** Das Hauptprojekt schreibt nie mehr in den Spielordner. Im Browser bleibt es bei uns bei `/spiel`, das ist schon eine eigene Kopie. Unter Windows nimmt `staende_mitnehmen()` in `paket.c` alte Stände eigener Abenteuer mit.
 - **`struct stat` und `-fpack-struct`:** Das Spiel wird gepackt übersetzt, unter Windows las `stat()` deshalb falsche Größen und Zeiten. `sys/stat.h` steht darum in `#pragma pack(push, 8)`.
+
+Aus nativ 1.9 dabei gelernt (geprüft):
+- **`dsa_platform_sync_savegames`** steht jetzt im Kopf des Hauptprojekts und liefert dort `void`. Unsere Plattformdatei, `paket.c` und `test/abenteuer/plattform.c` folgen dem, sonst bricht der Bau oder WebAssembly ab.
+- **`Browser/`** (Browserfassung des Hauptprojekts) und `Quelle/GEN/` liegen nur daneben. Unsere Seite ganz dorthin umzuziehen lohnt nicht: Ihre sichert keine Stände eigener Abenteuer, hat keine Abenteuerauswahl und pflegt eine eigene Kopie der Plattformdatei.
+- Zwei Läufe von `test/alles.mjs` nie zugleich starten: Der zweite baut `web/dist` neu, während der erste daraus testet.
 
 ## Weitere Fundstellen
 

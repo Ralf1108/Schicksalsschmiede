@@ -23,6 +23,17 @@ Die Spielstände der Bugfix-Fassung liegen in eigenen Ordnern unter `Build\`. Al
 | **ORIGINAL MIT PROBENLOG** | nichts: das unveränderte Original, nur mit Probenlog. Würfelt genau wie das Original (zum Vergleichen). Start: `BLADEM_ORIGINAL_MIT_PROBENLOG_STARTEN.bat`, Linux `bash Linux/starten.sh original` |
 | **TEST** (nur zum Prüfen, nicht zum Spielen) | wie ALLES, aber seltene Ereignisse gezielt erreichbar: Straßenhändler etwa 1:9 je Schritt statt 1:900 (Nr. 65, 332), Olvir/Treborn-Begegnung jeden Reisetag, davon 3 von 4 Treborn Kolberg (Nr. 338, 341), in der Alten Zwingfeste auf Ebene 1, Feld (1,2) Kampf `DTHO05` mit Druide (Spruchbuch 1: Böser Blick, Nr. 31) und Priester (Spruchbuch 8: Balsam, Nr. 36) sowie auf der Route Phexcaer–Skelellen die Olimone-Begegnung sofort bei Meile 1 (Nr. 171), seit 1.5q zusätzlich der Taschendieb etwa 1:9 je Schritt (Nr. 64), seit 1.5r in der Speisekammer der Alten Zwingfeste (Ebene 1, Feld 7,6) zuerst eine Testtruhe mit langen Gegenstandsnamen (Nr. 216). Sonst unverändert. Start: `BLADEM_TEST_CHANCEN_STARTEN.bat`, Linux `bash Linux/starten.sh test` |
 
+## Neu in nativ 1.9, Linux 1.0.8 und im Browser (27.12.2026): Heldenerschaffung wie das Original
+
+Danke an kurisuke (GitHub, Issue 16) und dsrys (auf GitHub gitrys, Issue 13) für die Hinweise und an Henne und alle Mitwirkenden von Bright-Eyes für den Quelltext der `GEN.EXE`. **Die DOS-Fassung bleibt bei 1.5w, dort war die Heldenerschaffung nie betroffen.** Vorhandene Helden und Spielstände laden weiter.
+
+- Nur nativ und im Browser, alle Stufen: Mit „Neue Werte“ gewürfelte Helden waren bisher etwas zu gut. Statt sieben Würfen gab es acht, und ein meist niedriger Wurf entfiel. Im Mittel hatte ein solcher Held gut zwei Eigenschaftspunkte zu viel. „Typus frei wählen“ war nicht betroffen. Außerdem gelang jede Zaubersteigerung. Jetzt würfelt und rechnet die Heldenerschaffung wie die `GEN.EXE` des Originals.
+- Nur nativ und im Browser, alle Stufen: Die Tasten 6 und 7 gab es im Original nicht, sie sind entfallen. Meldungen, Zauberseiten und Anzeige verhalten sich wie im Original.
+- WICHTIG und ALLES, nur nativ und im Browser: Zwei Fehler der `GEN.EXE` bleiben behoben. „Neue Werte“ überschreibt bei Namen ab elf Zeichen nicht mehr das zwölfte Zeichen, und ein sehr seltener Wurf außerhalb des Bereichs kommt nicht mehr vor. ORIGINAL verhält sich wie das Original.
+- Browser: W, A, S und D bewegen die Gruppe in Stadt und Dungeon, wie nativ seit 1.3 (Issue 13).
+- Neu im Repository: der Quelltext der `GEN.EXE` in `Quelle/GEN` (baut bytegleich) und der Quelltext der Browserfassung in `Browser`.
+- `SELBER_BAUEN.bat` baut jetzt auch den Starter wieder. Bisher brach das ab, die Spielprogramme waren trotzdem fertig.
+
 ## Neu in Version 1.5w: Texte und Musikwechsel
 
 Danke an dsrys (auf GitHub gitrys) für beide Punkte und an Obi-Wahn für die gründlichen Linux-Tests.

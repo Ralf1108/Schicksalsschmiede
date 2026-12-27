@@ -1,7 +1,15 @@
 ===========================================================================
 Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
-Version 1.0.7 (25.12.2026)
+Version 1.0.8 (27.12.2026)
 ===========================================================================
+
+NEU IN 1.0.8
+------------
+- Die Heldenerschaffung wuerfelt und rechnet jetzt in allen Stufen wie das
+  Original. Bisher waren mit "Neue Werte" gewuerfelte Helden etwas zu gut, und
+  jede Zaubersteigerung gelang. Vorhandene Helden und Spielstaende laden weiter.
+- Danke an kurisuke und gitrys auf GitHub fuer die Hinweise und an Henne und
+  alle Mitwirkenden von Bright-Eyes fuer den Quelltext.
 
 NEU IN 1.0.7
 ------------

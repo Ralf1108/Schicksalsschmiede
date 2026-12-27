@@ -4410,8 +4410,8 @@ extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_sprache(const char *s) { setenv("DS
 /* Editor der Seite: Tasten nur am Spielbild, sonst liest das Spiel mit, was im Editor getippt wird. Vor main(), ENV liest Emscripten schon beim Laden */
 extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_tasten_am_bild(void) { SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT, "#canvas"); }
 /* Spielstand geschrieben: Seite soll ihn in den Browserspeicher uebernehmen */
-/* int, weil das Spiel sie ohne Deklaration aufruft und WASM die Signatur prueft */
-extern "C" int dsa_platform_sync_savegames(void) { EM_ASM({ if (Module.sichern) Module.sichern(); }); return 0; }
+/* void wie in dsa_platform.h (Hauptprojekt) und in paket.c: WASM prueft die Signatur */
+extern "C" void dsa_platform_sync_savegames(void) { EM_ASM({ if (Module.sichern) Module.sichern(); }); }
 /* Fuer Tests: Zeitpunkt des letzten Bildes */
 extern "C" EMSCRIPTEN_KEEPALIVE unsigned dsa_web_letztes_bild_ms(void) { return g_last_present_ms; }
 /* Knopf Hauptmenue im Editor und Tests: Spiel beenden wie beim Schliessen des Fensters (SDL_QUIT, siehe oben: exit(0)) */

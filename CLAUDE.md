@@ -58,7 +58,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 
 ## Stand 27.12.2026
 
-**Hauptprojekt:** auf dessen Version 1.5w, per echtem Merge. Wie man Neues holt: [bauen-und-testen.md](docs/bauen-und-testen.md#neues-vom-hauptprojekt-holen).
+**Hauptprojekt:** auf dessen Version 1.5w mit nativ 1.9, per echtem Merge. `Browser/` ist seine Browserfassung und bleibt unverändert, unsere ist `web/`. Wie man Neues holt: [bauen-und-testen.md](docs/bauen-und-testen.md#neues-vom-hauptprojekt-holen).
 
 **Trennung:** fertig ([docs/modularisierung.md](docs/modularisierung.md#7-fünf-schritte)). Das Basissystem baut ohne Abenteuercode und lädt die Schicksalsklinge wie jedes andere Abenteuer. Windows-Bau mit MinGW geht (startet, nicht durchgespielt). Ungeprüft: Linux- und Borland-Bau, Stufe 0 und 1.
 

@@ -4469,9 +4469,6 @@ static signed short get_bioskey(const int cmd)
 	} else if (cmd == 0) {
 		if (dsa_platform_key_ready()) {
 			unsigned short k = dsa_platform_key_read();
-			if ((k & 0xff) == 'y' || (k & 0xff) == 'Y' || (k & 0xff) == 'z' || (k & 0xff) == 'Z') {
-				k = (KEY_Y << 8) | (k & 0xff);
-			}
 			return (signed short)k;
 		}
 		return 0;
@@ -4680,6 +4677,9 @@ int ngen_run(int init_level, int called_from_game)
 {
 	int l_level = (init_level == 1 || init_level == 2) ? init_level : -1;
 	g_called_with_args = called_from_game ? 1 : 0;
+	/* wie jeder Start von GEN.EXE */
+	g_random_gen_seed = 0x327b;
+	g_random_gen_seed2 = 0;
 	g_sdl_quit_event = 0;
 	g_mouse_leftclick_event = 0;
 	g_mouse_rightclick_event = 0;
