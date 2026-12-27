@@ -21,6 +21,9 @@ https://ralf1108.github.io/Schicksalsschmiede/ baut die Action `.github/workflow
 - `seite/`: Startseite. Sucht im gewählten Ordner die nötigen Dateien und legt sie im Browser ab (IDBFS, `/spiel`). Es zählt nur die Ebene mit `SCHICK.DAT`, dazu die Musik: Unterordner wie `SPIELSTAND` oder `TEMP` überschrieben sonst Spielstände. Sind im Browser andere Spielstände oder Helden, fragt die Seite vor dem Ersetzen.
 - Ein Spiel zur Zeit: `navigator.locks` (`dsa-spielstaende`). Ein zweiter Tab startet nicht, denn beide schrieben denselben Speicher ganz zurück.
 - Knöpfe unter dem Bild auf dem Handy: Kreuz, „Menü“ (rechte Maustaste), „Beenden“ mit Rückfrage. Breiter, aber hochkant (Tablet): Editor oben, Spiel darunter, damit die Bildschirmtastatur das Spiel verdeckt und nicht den Text. Unter 760 Punkten Breite oder 500 Höhe liegt der Editor über dem Spiel (`SCHMAL` in `start.js`, dieselbe Grenze in `index.html`), ☰ blendet dort die Dateiliste ein und aus.
+- `seite/extras.js` (nach dem Vorbild der Browserfassung des Hauptprojekts in `Browser/`): Lautstärke (`_dsa_web_set_volume`, `localStorage` `dsa-laut`), Vollbild (fehlt auf dem iPhone), Probenlog, Spielstände sichern und einspielen, Ziehen auf die Startseite. Am PC stehen die Knöpfe in der Leiste, auf dem Handy hinter „Mehr“.
+- Probenlog: Das Spiel hängt jede Probe an `/spiel/PROBEN.CSV` an, sobald die Datei da ist; die Seite legt sie bei jedem Start leer an. Die Deutung schneidet `bauen_web.py` aus `Browser/src_web/index.html` nach `dist/proben_kern.js`, also **keine Kopie pflegen**. Baut das Hauptprojekt die Stelle um, bricht der Bau mit Hinweis ab. Namen von Kämpfen gelten nur für die Schicksalsklinge, bei eigenen Abenteuern steht nur „Kampf“.
+- Spielstände als ZIP: `GAMES.NAM`, `*.GAM`, `*.CHR` oben und `SPIELSTAND/<abenteuer>/…`. Einspielen ersetzt je Abenteuer den ganzen Satz, sonst passten Plätze und Namen nicht zusammen, fragt vorher und stellt bei vollem Speicher den alten Stand wieder her. ZIPs der Browserfassung des Hauptprojekts haben dieselbe Form (im Code verglichen, nicht ausprobiert).
 - `Nativ/platform/dsa_platform_sdl2.cpp`, Abschnitte `__EMSCRIPTEN__`: Kontrolle an den Browser abgeben (Asyncify), keine Signalbehandlung, Touch-Knöpfe, Sichern nach dem Speichern.
 
 - `bauen_web.py` kopiert jeden Ordner aus `abenteuer/` nach `dist/abenteuer/` und schreibt `liste.json`. Die Startseite zeigt sie als Auswahl, übergeben wird `--abenteuer` (Umgebungsvariablen wirken nach dem Laden nicht mehr).
@@ -67,10 +70,10 @@ Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim 
 - Funktionen ohne Deklaration müssen `int` liefern: WebAssembly bricht bei falscher Signatur ab.
 - Oberfläche immer auch in Handygröße prüfen (hoch und quer).
 
-Rauchtest und Pfade auf diesem Rechner: [docs/bauen-und-testen.md](../docs/bauen-und-testen.md).
+Test der Knöpfe und ZIPs: `node web/test/bedientest.js [handy|quer|tablet]`. Rauchtest und Pfade auf diesem Rechner: [docs/bauen-und-testen.md](../docs/bauen-und-testen.md).
 
 ## Stand 24.12.2026
 
 Geprüft in Edge (ohne Fenster): Start, Laden, Speichern über Neuladen hinweg, Stadt, Generator (Anfang), Tonausgabe, Touch in simulierter Handygröße, 30 Bilder/s. Kampf: Absturz beim Tod großer Gegner (fremder Funktionstyp, `Quelle/seg032.c`) behoben. Nachgestellt mit erzwungenem Wolfskampf F122: vorher Absturz in Runde 0, danach vier volle Runden ohne Fehler, nicht bis zum Sieg gespielt. Editor und Spiel auch in Firefox (Playwright). Startseite, Spiel und Editor in fünf Größen angesehen (360 × 640 bis 1280 × 800). Ungeprüft: lange Partien, Safari, echte Handys.
 
-Es gibt bereits Browser-Fassungen: MobileEyes (Kerygma83/mobile-eyes, GPL v3, mobile Oberfläche) und die des Upstream-Projekts (Branch `gh-pages`).
+Andere Browser-Fassungen: MobileEyes (Kerygma83/mobile-eyes, GPL v3, mobile Oberfläche) und die des Hauptprojekts (`Browser/`, dort nichts ändern).

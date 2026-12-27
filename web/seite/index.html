@@ -49,6 +49,28 @@
   #canvas { display: block; background: #000; outline: none; touch-action: none; image-rendering: pixelated; }
   #leiste { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; }
   #leiste button { margin: 0; padding: 0 .75rem; }
+  #start.ziehen { outline: 3px dashed #f0c060; outline-offset: -6px; }
+  /* Mehr: am PC stehen Lautstärke, Probenlog und Vollbild gleich in der Leiste, auf dem Handy klappt „Mehr“ sie auf */
+  #mehr { display: none; } #extras { display: contents; }
+  #lautzeile { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 .6rem; border: 1px solid #5a4a30; border-radius: 6px; } #laut { width: 6.5rem; accent-color: #d8a040; }
+  #lautzeile svg { width: 22px; height: 22px; flex: none; } #lautzeile .voll { fill: #a89a80; } #lautzeile .linie { fill: none; stroke: #a89a80; stroke-width: 1.8; stroke-linecap: round; }
+  /* Probenlog: neben dem Bild, mit Editor oder hochkant darunter, auf dem Handy über dem Bild */
+  #mitte { flex: 1; min-height: 0; min-width: 0; display: flex; position: relative; }
+  #proben { flex: 0 0 min(24rem, 45%); min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #1e1810; border-left: 2px solid #8a6d3b; font-size: .9rem; }
+  #proben-kopf { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 8px; background: #2a2116; } #proben-anzahl { flex: 1; color: #a89a80; }
+  #proben-kopf button { margin: 0; min-height: 36px; padding: 0 .6rem; font-size: .9rem; }
+  #proben-filter { display: flex; gap: 4px; padding: 4px; } #proben-filter > * { flex: 1 1 0; min-width: 0; width: auto; min-height: 36px; padding: 0 .4rem; font: inherit; background: #14110d; color: inherit; border: 1px solid #5a4a30; border-radius: 4px; }
+  #proben-liste { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; }
+  #proben-liste li { padding: 4px 8px; border-top: 1px solid #33291a; overflow-wrap: anywhere; line-height: 1.35; }
+  #proben-liste small { color: #a89a80; } #proben-liste .gut { color: #8fce6b; } #proben-liste .schlecht { color: #ff8a73; } #proben-liste .patzer { color: #ffc84a; font-weight: 600; }
+  body.mit-editor:not(.editor-zu) #mitte { flex-direction: column; } body.mit-editor:not(.editor-zu) #proben { flex-basis: 45%; border-left: 0; border-top: 2px solid #8a6d3b; }
+  @media (orientation: portrait) { #mitte { flex-direction: column; } #proben { flex-basis: 45%; border-left: 0; border-top: 2px solid #8a6d3b; } }
+  @media (max-width: 760px), (max-height: 500px) {
+    #mehr { display: inline-flex; }
+    #extras { display: none; } #extras.auf { display: flex; flex-direction: column; gap: 6px; position: absolute; right: 6px; bottom: 6px; z-index: 6; padding: 8px; background: #2a2116; border: 1px solid #8a6d3b; border-radius: 8px; box-shadow: 0 4px 16px #000a; }
+    #laut { flex: 1; width: 9rem; min-height: 32px; }
+    #proben { position: absolute; inset: 0; z-index: 4; border: 0; }
+  }
   /* Editor rechts neben dem Spiel, auf schmalen Bildschirmen statt des Spiels */
   body.mit-editor #spiel { right: min(55vw, calc(100vw - 340px)); }
   #editor { position: fixed; top: 0; right: 0; bottom: 0; width: min(55vw, calc(100vw - 340px)); display: flex; flex-direction: column; background: #1e1e1e; border-left: 2px solid #8a6d3b; }
@@ -106,7 +128,8 @@
   }
   /* Handy hoch: Steuerkreuz unter dem Bild, groß genug für den Daumen */
   @media (max-width: 600px) and (orientation: portrait) {
-    #leiste { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; grid-template-areas: "menue hoch enter" "links runter rechts" "esc . mehr"; }
+    #leiste { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; position: relative; grid-template-areas: "menue hoch enter" "links runter rechts" "esc extras mehr"; } #mehr { grid-area: extras; }
+    #extras.auf { bottom: 70px; right: 6px; left: 6px; }
     #leiste button { min-height: 56px; }
     #leiste [data-rechts] { grid-area: menue; } #leiste [data-taste="0x1C0D"] { grid-area: enter; } #leiste [data-taste="0x011B"] { grid-area: esc; }
     #leiste [data-taste="0x4800"] { grid-area: hoch; } #leiste [data-taste="0x4B00"] { grid-area: links; } #leiste [data-taste="0x4D00"] { grid-area: rechts; } #leiste [data-taste="0x5000"] { grid-area: runter; }
@@ -115,7 +138,8 @@
   @media (orientation: landscape) and (max-height: 500px) {
     #spiel { flex-direction: row; }
     #leiste { flex-direction: column; flex-wrap: nowrap; justify-content: center; }
-    #leiste button { padding: 0 .5rem; font-size: .85rem; min-height: 40px; flex: 0 1 44px; }
+    #leiste button { padding: 0 .5rem; font-size: .85rem; min-height: 0; flex: 0 1 44px; }
+    #extras.auf { right: 5.5rem; } #leiste #extras.auf button { flex: none; min-height: 44px; }
   }
   .monaco-hover img { image-rendering: pixelated; }   /* kleine Bilder in der Hilfe scharf vergrößert */
 </style>
@@ -126,7 +150,7 @@
   <p>Spiel das Original von 1992 oder ein eigenes Abenteuer, auch auf dem Handy. Wie du selbst eins schreibst, steht in der <a href="https://github.com/Ralf1108/Schicksalsschmiede/wiki" target="_blank" rel="noopener" title="Anleitung für Spieler und Autoren, mit Bildern.">Anleitung</a>. Inoffizielles Fanprojekt.</p>
   <p>Du brauchst deine eigene deutsche Fassung des Spiels (CD 3.02, zum Beispiel <a href="https://www.gog.com/game/realms_of_arkania_1_2" target="_blank" rel="noopener" title="„Realms of Arkania 1+2“ bei GOG, darin die deutsche Schicksalsklinge. Nicht die Neuauflage von 2013, die hat andere Dateien.">von GOG</a>). Die Dateien bleiben in diesem Browser und werden nirgendwohin hochgeladen. Die Seite zählt nur Besuche, anonym und ohne Cookies, mit <a href="https://www.goatcounter.com" target="_blank" rel="noopener" title="GoatCounter: Besucherzählung ohne Cookies und ohne persönliche Daten.">GoatCounter</a>.</p>
   <p><label class="knopf" title="Den Ordner deines Spiels wählen (dort liegt SCHICK.DAT). Die Dateien werden in diesem Browser gespeichert, nur einmal nötig."><input type="file" id="ordner" webkitdirectory multiple><span>Spielordner wählen</span></label>
-     <label class="knopf" title="Die Spieldateien einzeln wählen, falls dein Browser keine Ordner wählen kann. Fehlende stehen in der Liste darunter."><input type="file" id="dateien" multiple><span>Einzelne Dateien wählen</span></label></p>
+     <label class="knopf" title="Die Spieldateien einzeln oder als ZIP-Datei wählen, falls dein Browser keine Ordner wählen kann. Fehlende stehen in der Liste darunter. Am PC kannst du Ordner und ZIP-Dateien auch auf die Seite ziehen."><input type="file" id="dateien" multiple><span>Dateien oder ZIP wählen</span></label></p>
   <ul id="liste"></ul>
   <p><label for="abenteuer">Abenteuer</label><br><span id="wahlzeile"><select id="abenteuer"></select> <label class="knopf" title="Ein Abenteuer aus einer ZIP-Datei in die Liste aufnehmen und wählen. Darin muss eine start.abt liegen, gern auch in einem Unterordner."><input type="file" id="zipwahl" accept=".zip,application/zip"><span>Eigenes Abenteuer als ZIP wählen</span></label></span></p>
   <div id="gemerkt" hidden><p id="gemerkt-text"></p><p><button id="zip-holen" title="Den bearbeiteten Stand mit allen Änderungen als ZIP-Datei herunterladen. Die ZIP lässt sich später wieder wählen.">Als ZIP herunterladen</button> <button id="gemerkt-weg" title="Den bearbeiteten Stand aus diesem Browser löschen. Vorher als ZIP herunterladen, wenn du ihn behalten willst.">Stand verwerfen</button></p></div>
@@ -140,11 +164,20 @@
   <p id="hinweis" hidden>Eigenes Abenteuer mit den Helden des Originals. Beim Start kannst du auch Helden aus deinen Spielständen der Schicksalsklinge mitbringen. Seine Spielstände liegen getrennt vom Hauptspiel. Deine Spieldateien brauchst du trotzdem.</p>
   <p><button id="los" disabled title="Das gewählte Abenteuer starten, auf Wunsch mit dem Editor daneben.">Spiel starten</button></p>
   <p id="meldung" role="status">Lade …</p>
+  <p id="staende"><button id="staende-holen" title="Alle Spielstände aus diesem Browser als ZIP-Datei herunterladen: die der Schicksalsklinge und die eigener Abenteuer. Als Sicherung oder für ein anderes Gerät.">Spielstände sichern</button>
+     <label class="knopf" title="Eine ZIP-Datei mit Spielständen in diesen Browser übernehmen, zum Beispiel vom PC aufs Handy. Fragt, bevor sie vorhandene ersetzt."><input type="file" id="staende-wahl" accept=".zip,application/zip"><span>Spielstände einspielen</span></label></p>
   <p><button id="weg" title="Löscht deine Spieldateien und alle Spielstände aus diesem Browser. Ein bearbeitetes Abenteuer bleibt.">Dateien und Spielstände löschen</button></p>
 </main>
 <section id="spiel" hidden>
   <p id="warnung" role="alert" hidden>Der Browser konnte die Spielstände nicht sichern. Vielleicht ist sein Speicher voll oder gesperrt (privates Fenster).</p>
-  <div id="buehne"><canvas id="canvas" tabindex="0" aria-label="Spielbild"></canvas></div>
+  <div id="mitte">
+    <div id="buehne"><canvas id="canvas" tabindex="0" aria-label="Spielbild"></canvas></div>
+    <aside id="proben" hidden aria-label="Probenlog">
+      <div id="proben-kopf"><strong>Probenlog</strong> <span id="proben-anzahl"></span><button id="proben-csv" title="Das Probenlog dieser Sitzung als PROBEN.CSV herunterladen, für eine Tabelle oder das Probenlog-Fenster des Hauptprojekts.">CSV</button><button id="proben-leeren" title="Die bisherigen Einträge löschen und von vorn beginnen.">Leeren</button><button id="proben-zu" aria-label="Probenlog schließen" title="Probenlog schließen. Es schreibt im Hintergrund weiter mit.">✕</button></div>
+      <div id="proben-filter"><select id="proben-held" aria-label="Held" title="Nur die Proben eines Helden zeigen."></select><select id="proben-art" aria-label="Art der Probe" title="Nur eine Art von Proben zeigen."><option value="">Alles</option><option value="eig">Eigenschaften</option><option value="tal">Talente</option><option value="zau">Zauber</option><option value="kampf">Kampf</option><option value="stg">Stufenanstieg</option><option value="erg">Ereignisse</option></select><input type="search" id="proben-suche" placeholder="Suchen" aria-label="Im Probenlog suchen" title="Nur Einträge mit diesem Text zeigen, zum Beispiel Schleichen."></div>
+      <ol id="proben-liste"></ol>
+    </aside>
+  </div>
   <div id="leiste">
     <button data-rechts title="Wie die rechte Maustaste: öffnet das Menü.">Menü</button>
     <button data-taste="0x1C0D" title="Taste Enter">Enter</button>
@@ -153,6 +186,12 @@
     <button data-taste="0x4B00" aria-label="links" title="Pfeil nach links: links drehen">◀</button>
     <button data-taste="0x4D00" aria-label="rechts" title="Pfeil nach rechts: rechts drehen">▶</button>
     <button data-taste="0x5000" aria-label="zurück" title="Pfeil nach unten: zurück">▼</button>
+    <button id="mehr" aria-expanded="false" aria-controls="extras" title="Lautstärke, Probenlog und Vollbild.">Mehr</button>
+    <div id="extras">
+      <label id="lautzeile" title="Lautstärke von Musik und Geräuschen. Der Browser merkt sie sich."><svg viewBox="0 0 24 24" aria-hidden="true"><path class="voll" d="M3 9v6h4l5 4V5L7 9z"/><path class="linie" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg><input type="range" id="laut" min="0" max="100" step="5" aria-label="Lautstärke" title="Lautstärke von Musik und Geräuschen."></label>
+      <button id="proben-auf" title="Jede Probe, die das Spiel würfelt, mit allen Würfeln neben dem Spiel zeigen.">Probenlog</button>
+      <button id="vollbild" title="Das Spiel auf dem ganzen Bildschirm zeigen. Zurück mit demselben Knopf.">Vollbild</button>
+    </div>
     <button data-editor hidden title="Den Editor wieder einblenden.">Editor</button>
     <button data-ende title="Das Spiel beenden und zurück zur Startseite. Fragt vorher nach.">Beenden</button>
   </div>
@@ -195,7 +234,9 @@
 <script src="zip.js"></script>
 <script src="editor/kern.js"></script>
 <script src="editor.js"></script>
+<script src="proben_kern.js"></script>
 <script src="start.js"></script>
+<script src="extras.js"></script>
 <!-- Besucherzählung (GoatCounter, ohne Cookies, Konto ralf1108). Läuft für sich: Sperrt ein Werbeblocker sie, startet das Spiel trotzdem. Lokal (127.0.0.1) und in den Tests (Playwright) zählt sie nicht. -->
 <script data-goatcounter="https://ralf1108.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

@@ -9,8 +9,8 @@ const Zip = (() => {
   const dosName = d => Array.from(d, c => c < 128 ? String.fromCharCode(c) : DOS[c] ?? '_').join('');
   const entpacken = async d => new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
 
-  // [{name, daten}] aus einer ZIP-Datei. Ordner fallen weg, Namen mit / als Trenner
-  async function lesen(buf) {
+  // [{name, daten}] aus einer ZIP-Datei. Ordner fallen weg, Namen mit / als Trenner. nur(name): was gebraucht wird, der Rest bleibt gepackt
+  async function lesen(buf, nur = () => true) {
     const d = new Uint8Array(buf), v = new DataView(d.buffer, d.byteOffset, d.byteLength);
     let e = d.length - 22;
     while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
@@ -25,7 +25,7 @@ const Zip = (() => {
       try { name = streng.decode(roh_name); } catch { name = dosName(roh_name); }
       name = name.replace(/\\/g, '/');
       p += 46 + nl + xl + kl;
-      if (name.endsWith('/')) continue;
+      if (name.endsWith('/') || !nur(name)) continue;
       const anfang = lokal + 30 + v.getUint16(lokal + 26, true) + v.getUint16(lokal + 28, true), roh = d.subarray(anfang, anfang + gepackt);
       if (kennung & 1) throw new Error(`${name} ist mit einem Passwort geschützt, bitte ohne Passwort packen`);
       if (art !== 0 && art !== 8) throw new Error(`${name}: Packverfahren ${art} geht nicht, bitte als normales ZIP speichern`);
@@ -56,5 +56,7 @@ const Zip = (() => {
   }
   const zusammen = L => { const r = new Uint8Array(L.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of L) { r.set(x, o); o += x.length; } return r; };
 
-  return { lesen, schreiben, crc32 };
+  const namen = async buf => { const L = []; await lesen(buf, n => { L.push(n); return false; }); return L; };
+
+  return { lesen, namen, schreiben, crc32 };
 })();

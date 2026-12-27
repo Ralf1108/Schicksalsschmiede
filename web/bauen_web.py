@@ -52,6 +52,10 @@ rc, aus = emcc(*LINK, f'@{rsp.as_posix()}', '-o', DIST / 'schick.js', cxx=True)
 print(aus[:6000])
 if rc: sys.exit('Linken fehlgeschlagen')
 for p in (WEB / 'seite').iterdir(): shutil.copy(p, DIST / p.name)
+# Probenlog: die Deutung der PROBEN.CSV kommt unverändert aus der Browserfassung des Hauptprojekts, so bleibt sie ohne Kopie auf dessen Stand
+q = (ROOT / 'Browser' / 'src_web' / 'index.html').read_text(encoding='utf-8'); von, bis = q.find('const PROBEN_STAMMDATEN = {'), q.find('const probenFensterEl = ')
+if not 0 <= von < bis or 'function parsiereProbenCsv(' not in q[von:bis]: sys.exit('Browser/src_web/index.html ist umgebaut: Stelle mit parsiereProbenCsv in bauen_web.py anpassen')
+(DIST / 'proben_kern.js').write_text("// Aus Browser/src_web/index.html des Hauptprojekts (MeowMuhMuhCow/schicksalsklinge), GPL 3. Nicht von Hand ändern\n'use strict';\nconst ProbenKern = (() => {\n" + q[von:bis] + '\nreturn { lesen: parsiereProbenCsv };\n})();\n', encoding='utf-8')
 # Editor neben dem Spiel: Monaco (web/editor, npm install), Kern und Befehlsliste der Erweiterung für VS Code
 MONACO = WEB / 'editor' / 'node_modules' / 'monaco-editor' / 'min' / 'vs'
 if MONACO.exists(): shutil.copytree(MONACO, DIST / 'monaco' / 'vs', dirs_exist_ok=True)

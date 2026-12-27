@@ -8,7 +8,7 @@ Stand 1686ed1), das unter der **GNU General Public License v3** steht. Dieser St
 deshalb ebenfalls unter der GPL (siehe `LICENSE`). Der unveränderte Bright-Eyes-Stand liegt zum Vergleich in `Referenz/`.
 
 **GPL 2 oder 3?** `LICENSE` ist die Fassung 2 aus dem Hauptprojekt und bleibt unverändert. Die Windows- und Browser-Fassung (`Nativ/`, `web/`) enthält
-Teile von MobileEyes unter der **GPL 3** (siehe `Nativ/COPYING`). Fertige Programme daraus, auch die Erweiterung für VS Code, geben wir deshalb
+Teile von MobileEyes unter der **GPL 3** (siehe `Nativ/COPYING`), die Webseite dazu das Probenlog aus der Browserfassung des Hauptprojekts (`Browser/`, GPL 3). Fertige Programme daraus, auch die Erweiterung für VS Code, geben wir deshalb
 unter der GPL 3 weiter (`editor/vscode/LICENSE.txt`).
 
 Dieses Repository enthält **kein** Originalprogramm, **keine** Spieldaten und **keinen** Compiler. Wer bauen oder spielen

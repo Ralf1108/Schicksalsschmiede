@@ -9,6 +9,7 @@ Zwei Arten, beide brauchen die eigenen Spieldateien (`DSA_GAME_DIR`, sonst der G
 | `test/abenteuer/` | alle Abenteuer-Ereignisse ohne Bild und Ton, in Node | rund 35 Sekunden |
 | `web/test/rauchtest.js` | Start bis in den Tempel im echten Browser, PC- und Handygröße | rund 2 Minuten |
 | `web/test/staendetest.js` | Gehen Spielstände oder bearbeitete Abenteuer verloren? Ordnerwahl, zweiter Tab, mehrere Stände | rund 30 Sekunden |
+| `web/test/bedientest.js [handy, quer, tablet]` | Lautstärke, Probenlog, Vollbild, Spieldateien und Spielstände als ZIP, Ziehen auf die Seite | rund 20 Sekunden |
 | `web/test/editortest.js` | Editor neben dem Spiel: ZIP wählen, ändern, neu laden, Fehler an der Zeile, ZIP herunterladen | rund 1 Minute |
 
 ## Abenteuertest

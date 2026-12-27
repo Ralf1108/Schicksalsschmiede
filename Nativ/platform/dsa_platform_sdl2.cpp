@@ -4412,6 +4412,8 @@ extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_tasten_am_bild(void) { SDL_SetHint(
 /* Spielstand geschrieben: Seite soll ihn in den Browserspeicher uebernehmen */
 /* void wie in dsa_platform.h (Hauptprojekt) und in paket.c: WASM prueft die Signatur */
 extern "C" void dsa_platform_sync_savegames(void) { EM_ASM({ if (Module.sichern) Module.sichern(); }); }
+/* Regler der Seite: Musik und Geraeusche zusammen, auch schon vor dem Start (Name wie in Browser/ des Hauptprojekts) */
+extern "C" EMSCRIPTEN_KEEPALIVE void dsa_web_set_volume(int v) { v = v < 0 ? 0 : v > 100 ? 100 : v; dsa_platform_set_music_volume(v * 127 / 100); dsa_platform_set_sfx_volume(v * 127 / 100); }
 /* Fuer Tests: Zeitpunkt des letzten Bildes */
 extern "C" EMSCRIPTEN_KEEPALIVE unsigned dsa_web_letztes_bild_ms(void) { return g_last_present_ms; }
 /* Knopf Hauptmenue im Editor und Tests: Spiel beenden wie beim Schliessen des Fensters (SDL_QUIT, siehe oben: exit(0)) */

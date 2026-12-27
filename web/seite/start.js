@@ -43,9 +43,20 @@ function ausSpielordner(dateien) {
 }
 const gleich = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
+// ZIP-Dateien unter den gewählten auspacken, nur was das Spiel braucht
+async function auspacken(dateien) {
+  const R = [];
+  for (const d of dateien) {
+    if (!/\.zip$/i.test(d.name)) { R.push(d); continue; }
+    melde(`Entpacke ${d.name} …`);
+    for (const { name, daten } of await Zip.lesen(await d.arrayBuffer(), n => NUTZEN.test(n.split('/').pop().toUpperCase()))) R.push({ name: name.split('/').pop(), webkitRelativePath: name, arrayBuffer: async () => daten });
+  }
+  return R;
+}
+
 async function einlesen(dateien) {
   if (!await sperren()) { melde(BELEGT); return; }
-  try { await einlesenGesperrt(ausSpielordner(dateien)); } finally { entsperren(); }
+  try { await einlesenGesperrt(ausSpielordner(await auspacken(dateien))); } finally { entsperren(); }
 }
 async function einlesenGesperrt(dateien) {
   let n = 0, behalten = 0;
@@ -150,6 +161,7 @@ async function starten() {
   setInterval(sichern, 5000);
   document.addEventListener('visibilitychange', sichern);
   if (!$('sprachzeile').hidden) { M.ccall('dsa_web_sprache', null, ['string'], [$('sprache').value]); localStorage.setItem('dsa-sprache-' + (a?.ordner || ''), $('sprache').value); }
+  Extras.starten(a);
   try { M.callMain(['--gamedir', ORDNER, ...wahl, '--music=cd', $('intro').checked && !a?.eigen ? '--intro' : '--kein-intro']); groesse(); }
   catch (e) { if (e?.name !== 'ExitStatus') throw e; }
 }
@@ -181,11 +193,14 @@ function abenteuerDateien(p, vor = '') {
   }
   return R;
 }
+function herunterladen(name, daten, art) {
+  const url = URL.createObjectURL(new Blob([daten], { type: art })), l = document.createElement('a');
+  l.href = url; l.download = name; document.body.append(l); l.click(); l.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
 function zipHerunterladen(a) {
   const daten = Zip.schreiben(abenteuerDateien('/abenteuer/' + a.ordner).map(d => ({ name: `${a.ordner}/${d.name}`, daten: d.daten })));
-  const url = URL.createObjectURL(new Blob([daten], { type: 'application/zip' })), l = document.createElement('a');
-  l.href = url; l.download = a.ordner + '.zip'; document.body.append(l); l.click(); l.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  herunterladen(a.ordner + '.zip', daten, 'application/zip');
 }
 
 // Spiel beendet oder abgestürzt: Editor zu, Ungespeichertes merken, Startseite mit ZIP und Neustart
@@ -196,7 +211,7 @@ async function spielZu() {
     catch (e) { console.warn('Stand nicht gemerkt', e); NICHT_GEMERKT = true; standAufnehmen({ ...standJetzt(AKTIV), schluessel: AKTIV.schluessel, ungesichert: true }); }
     document.body.classList.remove('mit-editor', 'editor-zu'); $('editor').hidden = true;
   }
-  scrollTo(0, 0);
+  Extras.beenden(); scrollTo(0, 0);
 }
 const SCHMAL = '(max-width: 760px), (max-height: 500px)';   // Handy hoch oder quer: Editor über dem Spiel, wie in index.html
 let NICHT_GEMERKT = false;
@@ -225,9 +240,7 @@ async function zipAusListe(a) {
   let L = a.zip;
   if (!L) L = await Promise.all(a.dateien.map(async n => { const r = await fetch(`abenteuer/${a.ordner}/${n}`); if (!r.ok) throw new Error(`${n} fehlt auf dem Server (${r.status})`); return { name: n, daten: new Uint8Array(await r.arrayBuffer()) }; }));
   const daten = Zip.schreiben(L.map(d => ({ name: `${a.ordner}/${d.name}`, daten: d.daten })));
-  const url = URL.createObjectURL(new Blob([daten], { type: 'application/zip' })), l = document.createElement('a');
-  l.href = url; l.download = a.ordner + '.zip'; document.body.append(l); l.click(); l.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  herunterladen(a.ordner + '.zip', daten, 'application/zip');
 }
 
 function editorStarten(a) {
@@ -282,6 +295,7 @@ $('weg').addEventListener('click', async () => {
 $('canvas').addEventListener('contextmenu', e => e.preventDefault());
 $('leiste').addEventListener('pointerdown', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.id) return;   // Mehr, Probenlog, Vollbild: extras.js
   e.preventDefault();
   if ('editor' in b.dataset || 'ende' in b.dataset) return;
   if ('rechts' in b.dataset) M._dsa_web_rechtsklick(); else M._dsa_web_taste(Number(b.dataset.taste));

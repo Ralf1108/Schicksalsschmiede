@@ -5,7 +5,7 @@ name: Browser-Fassung
 on:
   push:
     branches: [modularisierung]
-    paths: ['Nativ/**', 'abenteuer/**', 'editor/vscode/**', 'web/**', '.github/workflows/pages.yml']
+    paths: ['Nativ/**', 'abenteuer/**', 'editor/vscode/**', 'web/**', 'Browser/src_web/index.html', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
