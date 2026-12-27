@@ -40,18 +40,13 @@
 #include "seg103.h"
 #include "seg104.h"
 #include "seg105.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
-#if defined(__BORLANDC__)
 static const signed int g_campfights[4] = {
 	FIGHT_ID_CAMPFIGHT1,
 	FIGHT_ID_CAMPFIGHT2,
 	FIGHT_ID_CAMPFIGHT3,
 	FIGHT_ID_CAMPFIGHT4
 }; // ds:0x6694
-#endif
 
 struct gather_herbs g_gather_herbs_table[13]; // ds:0x669c
 int8_t g_gather_herbs_special = -1; 			// ds:0x66d0	/* REMARK: should be signed int */ /* item ID of a herb with better chances at this place, -1 = none */
@@ -430,14 +425,8 @@ void do_wildcamp(void)
 					g_fig_discard = 1;
 
 					/* pick a random campfight out of 4 possibilities */
-#if !defined(__BORLANDC__)
-					{
-						const signed int lagerkampf = g_abenteuer.lagerkampf(0);
-						if (lagerkampf) do_fight(lagerkampf);
-					}
-#else
+					SKRIPT_STATT(skript_lagerkampf(0))
 					do_fight(g_campfights[random_schick(4) - 1]);
-#endif
 #if FIX_0313
 					/* Fix 313: erst nach dem Kampf loeschen, FIG_init_heroes() weckt die Wache */
 					gs_camp_incident = -1;

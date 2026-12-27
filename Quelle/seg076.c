@@ -65,11 +65,7 @@
 #include "seg097.h"
 #include "seg098.h"
 #include "seg103.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
-#if defined(__BORLANDC__)
 static signed int (*g_dng_handlers[15])(void) = {
 	DNG01_handler,
 	DNG02_handler,
@@ -87,7 +83,6 @@ static signed int (*g_dng_handlers[15])(void) = {
 	DNG14_handler,
 	DNG15_handler
 }; // ds:0x92d6
-#endif
 signed int g_dng_level_changed = 0; // ds:0x9312
 
 signed int g_dng_refresh_direction;	// ds:0xe482
@@ -157,15 +152,8 @@ void DNG_door(const signed int action)
 					/* the door with the nailed skeleton in Hyggelik's ruin cannot be opened or closed.
 					 * gs_dng15_door_nailed is 1 from the start and never cleared; only DNG15_riddle() (seg088)
 					 * opens this door by changing the map directly. */
-#if !defined(__BORLANDC__)
-					const signed int tuer = g_abenteuer.tuer(x, y);
-
-					if (tuer == TUER_ERLEDIGT) {
-						/* das Abenteuer hat geantwortet */
-					} else if (tuer == TUER_FREI)
-					{
-#else
-					if (gs_dungeon_id == DUNGEON_ID_HYGGELIKS_RUINE && pos == DNG_POS(1,9,3) && gs_dng15_door_nailed)
+					NATIV(const signed int tuer = g_skript_da ? g_abenteuer.tuer(x, y) : TUER_FREI; if (tuer == TUER_ERLEDIGT) { } else)
+					if (SKRIPT_WERT(0) gs_dungeon_id == DUNGEON_ID_HYGGELIKS_RUINE && pos == DNG_POS(1,9,3) && gs_dng15_door_nailed)
 					{
 						GUI_output(get_tx(18)); /* FINAL.DTX: "IHR STEHT VOR EINER TÜR, AN DIE MIT SCHWEREN KRAMPEN..." */
 
@@ -176,7 +164,7 @@ void DNG_door(const signed int action)
 #else
 					/* Fix 432: die Schatzkammertuer der Manrek-Piratenhoehle steht laut F131.DDT auf (0,12,7), nicht auf (0,12,8): Sperre bis Hebelstellung 4 und Eisenschluessel wirken erst damit */
 					/* Fix 354: die Daspota-Tuer (0,11,1) ist nur gesperrt, solange die Falltuer per Stein gesichert ist (Bit 0 von gs_dng06_pitdoor_flag) */
-					} else if (!(gs_dungeon_id == DUNGEON_ID_PIRATENHOEHLE &&
+					} else if (SKRIPT_WERT(tuer == TUER_FREI) !(gs_dungeon_id == DUNGEON_ID_PIRATENHOEHLE &&
 #if FIX_0432
 							pos == DNG_POS(0,12,7) &&
 #else
@@ -198,6 +186,7 @@ void DNG_door(const signed int action)
 						if (gs_dungeon_id == DUNGEON_ID_PIRATENHOEHLE && pos == DNG_POS(0,12,8) && get_first_hero_with_item(ITEM_ID_EISENSCHLUESSEL__1) != -1)
 #else
 						/* Fix 432: Eisenschluessel fuer die Tuer auf (0,12,7) */
+						SKRIPT_STATT((void)0)
 						if (gs_dungeon_id == DUNGEON_ID_PIRATENHOEHLE && pos == DNG_POS(0,12,7) && get_first_hero_with_item(ITEM_ID_EISENSCHLUESSEL__1) != -1)
 #endif
 						{
@@ -205,7 +194,6 @@ void DNG_door(const signed int action)
 							/* effect: ......1. i.e. door is unlocked */
 						}
 
-#endif
 						if (div16(*(g_dng_map_ptr + MAP_POS(x,y))) == DNG_TILE_CLOSED_DOOR) /* if 0001.... door is closed */
 						{
 							/* ASSERT */
@@ -639,9 +627,7 @@ signed int DNG_step(void)
 		/* Original-Bug: missing parentheses. The test for Hyggelik's ruin only covers the first
 		 * position, so on square (1,8,5) of every dungeon "merge groups" shows the mirror text
 		 * and sets gs_dng15_reached_hands instead of merging the groups. */
-#if !defined(__BORLANDC__)
-		if (g_abenteuer.gruppen_vereinen()) {
-#else
+		SKRIPT_STATT(if (!g_abenteuer.gruppen_vereinen()) { GRP_merge(); g_can_merge_group = -1; })
 #if FIX_0088
 		/* Fix 88: beide Felder nur in Hyggeliks Ruine */
 		if (gs_dungeon_id == DUNGEON_ID_HYGGELIKS_RUINE && (pos == DNG_POS(1,8,1) || pos == DNG_POS(1,8,5)))
@@ -652,7 +638,6 @@ signed int DNG_step(void)
 			GUI_output(get_tx(33)); /* FINAL.DTX: "IHR KÖNNT EUCH DURCH DIE BEIDEN SPIEGEL DIE HÄNDE REICHEN..." */
 
 			gs_dng15_reached_hands = 1;
-#endif
 		} else {
 			GRP_merge();
 #if FIX_0089
@@ -780,17 +765,10 @@ signed int DNG_step(void)
 				*(g_dng_map_ptr + MAP_POS(x,y)) |= (0x02);
 				/* set bit 1, for a chest: 'opened' (see DNG_TILE_CHEST) */
 			}
-#if !defined(__BORLANDC__)
-		} else if (g_action_id == ACTION_ID_ICON_7)
-#else
-		} else if (g_action_id == ACTION_ID_ICON_7 && (!gs_dng15_lever_south || !gs_dng15_lever_north))
-#endif
+		} else if (SKRIPT_WERT(g_action_id == ACTION_ID_ICON_7) g_action_id == ACTION_ID_ICON_7 && (!gs_dng15_lever_south || !gs_dng15_lever_north))
 		{
-#if !defined(__BORLANDC__)
-			g_abenteuer.hebel();
-#else
+			SKRIPT_STATT(g_abenteuer.hebel())
 			DNG15_riddle();
-#endif
 		}
 	}
 
@@ -801,13 +779,9 @@ signed int DNG_step(void)
 		DNG_see_chest();
 		DNG_see_lever();
 
-#if !defined(__BORLANDC__)
-		g_abenteuer.dungeon_schritt();
-#else
-		dungeon_handler = g_dng_handlers[gs_dungeon_id - 1];
+		dungeon_handler = SKRIPT_WERT(skript_dungeon_schritt) g_dng_handlers[gs_dungeon_id - 1];
 
 		retval = dungeon_handler();
-#endif
 	}
 
 	return 0;
@@ -943,10 +917,7 @@ void do_dungeon(void)
 {
 	signed int tw_bak;
 
-#if !defined(__BORLANDC__)
-	/* der Block bilder des Dungeons nennt einen anderen Satz, etwa auf einer anderen Ebene: neu vorbereiten */
-	if ((g_dng_loaded_dungeon_id == gs_dungeon_id) && (g_area_prepared == AREA_TYPE_DUNGEON) && (g_abenteuer.dungeon(gs_dungeon_id)->bilder != gs_dungeon_gfx_style)) g_area_prepared = AREA_TYPE_NONE;
-#endif
+	SKRIPT_DAZU(skript_dungeonbilder_pruefen())
 	if ((g_dng_loaded_dungeon_id != gs_dungeon_id) || g_area_prepared || g_dng_init_flag)
 	{
 		g_dng_map_ptr = g_dng_map;
@@ -1005,15 +976,8 @@ void DNG_fight(void)
 	struct dungeon_fight *fight_ptr = (struct dungeon_fight*)g_dungeon_fights_buf;
 
 	target_pos = DNG_POS(gs_dungeon_level, gs_x, gs_y);
+	NATIV(if (fight_ptr->pos == -1 || !gs_dungeon_id) return;)	/* keine Kaempfe, oder die Gruppe ist schon draussen und der Puffer enthaelt anderes */
 
-#if !defined(__BORLANDC__)
-	/* eigene Dungeons ohne feste Kaempfe: die Liste besteht nur aus dem Endezeichen.
-	 * Die Schleife unten schaut erst danach auf das Ende und liest dann, was zuvor im Puffer stand */
-	if (fight_ptr->pos == -1) return;
-	/* Die Gruppe hat den Dungeon gerade verlassen (leave_dungeon): DNG_step() laeuft noch einmal mit den Koordinaten
-	 * der Stadt, der Puffer enthaelt da schon anderes. Ohne Endezeichen liest die Schleife ueber den Puffer hinaus */
-	if (!gs_dungeon_id) return;
-#endif
 	do {
 		if (fight_ptr->pos == target_pos)
 		{
@@ -1022,25 +986,7 @@ void DNG_fight(void)
 			g_fig_escape_position[EAST] = fight_ptr->flee_east;
 			g_fig_escape_position[SOUTH] = fight_ptr->flee_south;
 			g_fig_escape_position[WEST] = fight_ptr->flee_west;
-#if !defined(__BORLANDC__)
-			/* Abenteuer ohne Angabe "flucht" (alle vier -1): zurueck auf das Feld, von dem die Gruppe kam, sonst auf ein
-			 * Nachbarfeld mit Gang. gs_x_bak ist hier noch das Feld vor dem Schritt (DNG_step setzt es erst danach) */
-			if (fight_ptr->flee_north == -1) {
-				static const signed char dx[4] = { 0, 1, 0, -1 }, dy[4] = { -1, 0, 1, 0 };
-				signed int r, ziel = -1, art;
-				for (r = 0; r < 4; r++) {
-					const signed int x = gs_x + dx[r], y = gs_y + dy[r];
-					if (x < 0 || x > 15 || y < 0 || y > 15) continue;
-					art = g_dng_map[y * 16 + x] >> 4;
-					if (art != 0 && art != 2) continue;	/* Gang oder offene Tuer */
-					if (x == gs_x_bak && y == gs_y_bak) { ziel = r; break; }
-					if (ziel < 0) ziel = r;
-				}
-				r = ziel < 0 ? DNG_POS_DIR(gs_dungeon_level, gs_x, gs_y, (gs_viewdir + 2) & 3)
-					: DNG_POS_DIR(gs_dungeon_level, gs_x + dx[ziel], gs_y + dy[ziel], ziel);
-				g_fig_escape_position[NORTH] = g_fig_escape_position[EAST] = g_fig_escape_position[SOUTH] = g_fig_escape_position[WEST] = r;
-			}
-#endif
+			SKRIPT_DAZU(if (fight_ptr->flee_north == -1) skript_fluchtfelder())
 
 			/* execute the fight */
 			if (!do_fight(fight_ptr->fight_id))
@@ -1229,13 +1175,9 @@ void DNG_see_lever(void)
 
 	target_pos = DNG_POS(gs_dungeon_level, gs_x, gs_y);
 
-#if !defined(__BORLANDC__)
-	if (g_abenteuer.hebel_da())
-#else
-	if (gs_dungeon_id == DUNGEON_ID_HYGGELIKS_RUINE &&
+	if (SKRIPT_WERT(g_abenteuer.hebel_da()) gs_dungeon_id == DUNGEON_ID_HYGGELIKS_RUINE &&
 		(target_pos == DNG_POS(1,8,1) || target_pos == DNG_POS(1,8,5)) &&
 		(!gs_dng15_lever_south || !gs_dng15_lever_north))
-#endif
 	{
 		if (g_new_menu_icons[6] == MENU_ICON_NONE)
 		{

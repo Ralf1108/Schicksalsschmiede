@@ -154,7 +154,7 @@ void abenteuer_start(void)
 {
 	const char *ordner = abenteuer_gewaehlt(), *unten = NULL; char ergaenzt[64];
 
-	g_skript_da = 0; abenteuer_setzen(&abenteuer_schicksalsklinge);
+	g_skript_da = 0; abenteuer_setzen(&abenteuer_leer);	/* das Original fragt nicht, sein Code steht in Quelle/ */
 	if (!strcmp(ordner, "ABENTEUER") && !skript_ordner(ordner, ergaenzt, sizeof(ergaenzt))) {	/* nichts gewaehlt */
 #if defined(SKRIPT_PRUEFUNG)
 		if (getenv("DSA_FASSUNG") && !strcmp(getenv("DSA_FASSUNG"), "leer")) { g_skript_da = 1; abenteuer_setzen(&abenteuer_leer); return; }	/* Tests: Basissystem ohne Abenteuer */
@@ -192,75 +192,4 @@ const struct abenteuer_zustand *abenteuer_zustand(void)
 {
 	static const struct abenteuer_zustand z[] = { ZUSTAND(g_abenteuer), ZUSTAND_ENDE };
 	return z;
-}
-
-/* ---------- Schalter, die Basissystem und Abenteuer teilen ---------- */
-uint8_t g_trv_journey_random_encounter_stats[14][7];	/* liest das Basissystem aus der Spieldatei, benutzt seg117 */
-signed int g_combo_mode;			/* 0 = einfach, 1 = Taverne/Herberge in einem Haus, 2 = in den anderen Teil wechseln */
-signed char g_travel_event_active = 0;		/* 1 = ein Reiseereignis laeuft */
-unsigned char g_event_ani_busy;			/* 1 = das Ereignis zeigt ein eigenes Bild */
-
-/*
- * Ein Held (oder der NSC auf Platz 6) scheidet aus: temple_id = Tempel, -1 = tot, -2 = ohne Neuzeichnen.
- * Gehoert zu den Regeln, steht im Original aber in seg113 bei den Reiseereignissen.
- */
-void hero_disappear(struct struct_hero *hero, const signed int pos, const signed int temple_id)
-{
-	/* decrement the number of heroes */
-	gs_total_hero_counter--;
-
-	/* load a new savegame if no hero is present */
-	/* TODO: potential Original-Bug: What if only the NPC is left? */
-	/* (gs_total_hero_counter zaehlt den NSC mit; bleibt nur er uebrig, laeuft das Spiel weiter) */
-	if (!gs_total_hero_counter) {
-		g_game_state = GAME_STATE_DEAD;
-	}
-#if FIX_0080
-	/* Fix 80: die Spielschleife prueft die Gruppen (der NSC allein zaehlt dort nicht) */
-	g_check_party = 1;
-#endif
-
-	/* decrement group counter */
-	gs_group_member_counts[gs_active_group_id]--;
-
-	/* write temple_id to character sheet */
-	hero->temple_id = temple_id;
-
-	/* reset position in group */
-	hero->slot_pos = 0;
-
-	if (pos == 6) {
-		/* NPC */
-		/* Fehler im Original: npc_id ist 1..6, die Datei des NSC ist ARCHIVE_FILE_NPCS + npc_id - 1 und sein
-		 * Timer gs_npc_timers[npc_id] (vgl. add_npc()/remove_npc() in seg095). Hier wird die Datei des
-		 * naechsten NSC ueberschrieben (bei Erwo: ARCHIVE_FILE_FINGER_NVF) und der Timer des naechsten
-		 * NSC auf -1 gesetzt (bei Erwo: gs_npc_timers[7] = gs_tlk_tav_firstinfo); der verschwundene NSC
-		 * selbst bleibt in seiner Taverne anwerbbar. */
-#if FIX_0264
-		/* Fix 264: Datei und Timer des NSC selbst (npc_id 1..6, wie add_npc()/remove_npc()) */
-		save_npc(ARCHIVE_FILE_NPCS + get_hero(6)->npc_id - 1);
-
-		gs_npc_timers[get_hero(6)->npc_id] = -1;
-#else
-		save_npc(ARCHIVE_FILE_NPCS + get_hero(6)->npc_id);
-
-		/* reset NPC timer */
-		gs_npc_timers[get_hero(6)->npc_id + 1] = -1;
-#endif
-	} else {
-		/* Regular Hero */
-		write_chr_temp(pos);
-	}
-
-	/* set typus to 0 */
-	hero->typus = 0;
-
-	if (temple_id != -2) {
-		draw_main_screen();
-		init_ani(2);
-		g_request_refresh = 1;
-	}
-
-	/* set flag to check all heroes */
-	g_check_party = 1;
 }

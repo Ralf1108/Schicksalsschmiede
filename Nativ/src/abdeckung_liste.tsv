@@ -65,6 +65,7 @@
 63	seg002	dawning
 64	seg002	nightfall
 65	seg002	get_current_season
+1211	seg002	fix_dng12_tunnels
 67	seg002	fix_hourly_timers
 68	seg002	do_bank_interest
 69	seg002	do_timers
@@ -253,6 +254,7 @@
 252	seg025	do_house
 253	seg025	do_informer
 254	seg025	enter_map
+1212	seg025	show_treasure_map
 256	seg025	game_options
 257	seg025	draw_icon
 258	seg025	show_storytext
@@ -270,11 +272,9 @@
 270	seg026	load_ggsts_nvf
 271	seg026	prepare_chr_name
 272	seg026	prepare_sg_name
-1208	seg026	datei_kopieren
 273	seg026	load_game_state
 274	seg026	speichern_ohne_ap
-275	seg026	save_game_state
-275	seg026	save_game_state
+1213	seg026	SPIELSTAND_SCHREIBEN
 276	seg026	read_chr_temp
 277	seg026	write_chr_temp
 278	seg026	copy_chr_names
@@ -287,7 +287,6 @@
 285	seg027	read_fight_lst
 286	seg027	write_fight_lst
 287	seg027	init_common_buffers
-1209	seg028	stadt_aussehen_laden
 288	seg028	prepare_dungeon_area
 289	seg028	load_dungeon_ddt
 290	seg028	prepare_town_area
@@ -484,6 +483,7 @@
 479	seg059	do_tavern
 480	seg059	octopus_attack_wrapper
 481	seg059	pirates_attack_wrapper
+1214	seg059	prolog_ghostship
 483	seg060	talk_tavern
 484	seg060	TLK_tavern
 485	seg061	do_temple
@@ -513,7 +513,9 @@
 509	seg065	show_times_up
 510	seg065	show_outro
 511	seg066	enter_location
+1215	seg066	enter_location_daspota
 513	seg066	do_special_buildings
+1216	seg066	TLK_eremit
 515	seg066	himmel_schalter
 516	seg066	do_town
 517	seg066	himmel_hash
@@ -796,8 +798,16 @@
 794	seg094	trv_find_dest_town_signpost
 795	seg094	trv_journey_dest_town_viewdir
 796	seg094	TM_draw_track
+1217	seg094	TM_draw_track_before_crosslink
+1218	seg094	TM_do_journey_crosslink
 799	seg095	npc_meetings
 800	seg095	npc_farewell
+1219	seg095	npc_nariell
+1220	seg095	npc_harika
+1221	seg095	npc_curian
+1222	seg095	npc_ardora
+1223	seg095	npc_garsvik
+1224	seg095	npc_erwo
 807	seg095	remove_npc
 808	seg095	add_npc
 809	seg096	GUI_write_char_to_screen
@@ -1103,6 +1113,7 @@
 1109	seg113	tevent_089
 1110	seg113	tevent_097
 1111	seg113	tevent_098
+1225	seg113	hero_disappear
 1113	seg113	tevent_099
 1114	seg113	tevent_101
 1115	seg113	tevent_102

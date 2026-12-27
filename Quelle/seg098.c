@@ -722,10 +722,7 @@ signed int test_spell(struct struct_hero *hero, const signed int spell_id, signe
 				return 0;
 			}
 		} else {
-#if !defined(__BORLANDC__)
-			/* ohne Ziel (0, z.B. auf Reisen) las das Original den Speicher vor dem ersten Helden */
-			if (hero->target_object_id > 0)
-#endif
+			NATIV(if (hero->target_object_id > 0))	/* ohne Ziel (0, z.B. auf Reisen) las das Original den Speicher vor dem ersten Helden */
 			handicap += get_hero(hero->target_object_id - 1)->mr;
 		}
 	}
@@ -733,7 +730,7 @@ signed int test_spell(struct struct_hero *hero, const signed int spell_id, signe
 	if ((spell_id >= 1) && (spell_id <= 85)) {
 
 #if !defined(__BORLANDC__)
-		D1_INFO("%s Zauberprobe %s %+d (TaW %d)\n", hero->alias, names_spell[spell_id], handicap, hero->spells[spell_id]);
+		D1_INFO("%s Zauberprobe %s %+d (TaW %d)", hero->alias, names_spell[spell_id], handicap, hero->spells[spell_id]);
 #endif
 
 #if FIX_PROBENLOG

@@ -33,9 +33,6 @@
 #include "seg105.h"
 #include "seg107.h"
 #include "seg108.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 static void (*g_use_item_handlers[14])(void) = {
 	NULL,                               // USABLE_ITEM_STATS_ID_NONE                  ==  0
@@ -109,13 +106,8 @@ void use_item(const signed int inv_slot, const signed int hero_pos)
 
 				GUI_output(g_dtp2);
 
-#if !defined(__BORLANDC__)
-			} else if (g_used_item_id >= ITEM_ID__END && !g_used_item_desc->flags.herb_potion) {
-
-				/* eigener Gegenstand eines Abenteuers: das Skript entscheidet, bei gegenstand_benutzt */
-				g_abenteuer.gegenstand_benutzt(g_used_item_id);
-#endif
-			} else if (g_used_item_desc->flags.herb_potion && !is_in_int_array(g_used_item_id, g_weapon_poisons)) {
+			} SKRIPT_SONST_WENN(g_used_item_id >= ITEM_ID__END && !g_used_item_desc->flags.herb_potion, g_abenteuer.gegenstand_benutzt(g_used_item_id))
+			else if (g_used_item_desc->flags.herb_potion && !is_in_int_array(g_used_item_id, g_weapon_poisons)) {
 
 				/* herbs and potions are consumed, weapon poisons go to item_apply_weapon_poison() */
 				consume(g_itemuser, g_itemuser, inv_slot);
@@ -294,10 +286,8 @@ void item_invoke_flim_flam(void)
 void item_read_schuldbuch(void)
 {
 	dsa_trace_enter(1005, "seg107:item_read_schuldbuch");
-#if !defined(__BORLANDC__)
-	g_abenteuer.gegenstand_benutzt(ITEM_ID_SCHULDBUCH);
-#else
 	/* ITEM_ID_SCHULDBUCH, ID 176 */
+	SKRIPT_DAFUER(g_abenteuer.gegenstand_benutzt(ITEM_ID_SCHULDBUCH))
 
 	if (gs_debtbook_read_flag) {
 
@@ -312,17 +302,14 @@ void item_read_schuldbuch(void)
 	}
 
 	GUI_output(get_ttx(642)); /* "ES SCHEINT SICH UM EIN SCHULDBUCH ZU HANDELN, IN DEM DER VERSTORBEN..." */
-#endif
 }
 
 /* Borlandified and identical */
 void item_read_orkdokument(void)
 {
 	dsa_trace_enter(1006, "seg107:item_read_orkdokument");
-#if !defined(__BORLANDC__)
-	g_abenteuer.gegenstand_benutzt(ITEM_ID_ORKDOKUMENT);
-#else
 	/* ITEM_ID_ORKDOKUMENT, ID 179 */
+	SKRIPT_DAFUER(g_abenteuer.gegenstand_benutzt(ITEM_ID_ORKDOKUMENT))
 
 	/* Languages + 4, or already read successful */
 	if ((test_talent(g_itemuser, TA_SPRACHEN, 4) > 0) || gs_orcdocument_read_flag) {
@@ -337,7 +324,6 @@ void item_read_orkdokument(void)
 	} else {
 		GUI_output(get_ttx(643)); /* "DAS IST WOHL ORKISCHES GEKRAKEL." */
 	}
-#endif
 }
 
 /* Borlandified and identical */
@@ -650,10 +636,8 @@ void item_ignite(void)
 void item_use_beutel(void)
 {
 	dsa_trace_enter(1012, "seg107:item_use_beutel");
-#if !defined(__BORLANDC__)
-	g_abenteuer.gegenstand_benutzt(ITEM_ID_BEUTEL);
-#else
 	/* ITEM_ID_MAGISCHER_BROTBEUTEL, ITEM_ID_BEUTEL; ID 184, 221 */
+	SKRIPT_DAFUER(g_abenteuer.gegenstand_benutzt(ITEM_ID_BEUTEL))
 
 #ifndef M302de_FEATURE_MOD
 	if ((gs_dungeon_id == DUNGEON_ID_RUINE_DES_SCHWARZMAGIERS) && (gs_dungeon_level == 0)) {
@@ -694,6 +678,5 @@ void item_use_beutel(void)
 		sprintf(g_dtp2, "DER BEUTEL ENTH\x8e""LT ETWAS STAUB.\x40""%s WARTET EIN WENIG, DOCH NICHTS PASSIERT.",g_itemuser->alias);
 		GUI_output(g_dtp2);
 	}
-#endif
 #endif
 }

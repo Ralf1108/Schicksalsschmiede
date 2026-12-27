@@ -81,10 +81,6 @@
 #include "seg119.h"
 #include "seg120.h"
 #include "seg121.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#include "welt.h"
-#endif
 
 /* BSS Variables */
 unsigned char dummy;	// ds:0xbc59
@@ -1053,14 +1049,8 @@ static signed int open_and_seek_dat(const uint16_t fileindex)
 	uint32_t end;
 	signed int handle;
 
-#if !defined(__BORLANDC__)
-	/* eine gleichnamige Datei im Ordner des Abenteuers hat Vorrang */
-	if ((handle = abenteuer_datei(welt_dateiname(fileindex), &end)) != -1) {
-		g_archive_file_offset = 0;
-		g_archive_file_length = g_archive_file_remaining = end;
-		return handle;
-	}
-#endif
+	/* was das Abenteuer aus eigenen Bildern und Karten gebaut hat, hat Vorrang */
+	SKRIPT_DAZU(if ((handle = abenteuer_datei(welt_dateiname(fileindex), &end)) != -1) { g_archive_file_offset = 0; g_archive_file_length = g_archive_file_remaining = end; return handle; })
 	/* open SCHICK.DAT */
 #if defined(__BORLANDC__) || defined(_WIN32)
 	if ( (handle = open(g_fname_schick_dat, O_BINARY | O_RDONLY)) != -1) {
@@ -1069,11 +1059,7 @@ static signed int open_and_seek_dat(const uint16_t fileindex)
 #endif
 
 		/* seek to the fileindex position in the offset table */
-#if !defined(__BORLANDC__)
-		lseek(handle, welt_dateinummer(fileindex) * 4, SEEK_SET);
-#else
-		lseek(handle, fileindex * 4, SEEK_SET);
-#endif
+		lseek(handle, (SKRIPT_WERT(welt_dateinummer(fileindex)) fileindex) * 4, SEEK_SET);
 
 		/* read the start offset of the desired file */
 		_read(handle, (uint8_t*)&start, 4);
@@ -1232,10 +1218,8 @@ static void copy_from_archive_to_temp(const signed int index, const char* fname)
 			write(handle2, g_renderbuf_ptr, len);
 		}
 
-#if !defined(__BORLANDC__)
-		if (index == ARCHIVE_FILE_FIGHT_LST) abenteuer_kaempfe(handle2);
-#endif
 		close(handle1);
+		SKRIPT_DAZU(if (index == ARCHIVE_FILE_FIGHT_LST) abenteuer_kaempfe(handle2))
 		close(handle2);
 	}
 }
@@ -1296,14 +1280,8 @@ int32_t process_nvf_extraction(struct nvf_extract_desc *nvf)
 #endif
 	uint8_t *dst;
 
-#if !defined(__BORLANDC__)
-	/* eigenes Gegenstandsbild eines Abenteuers (ressourcen.json), Bildnummern ab 1000 */
-	if (nvf->src == g_buffer10_ptr && abenteuer_gegenstandsbild(nvf->image_num, nvf->dst)) {
-		if (nvf->width) *nvf->width = 16;
-		if (nvf->height) *nvf->height = 16;
-		return 256;
-	}
-#endif
+	/* eigenes Gegenstandsbild eines Abenteuers (ressourcen.json) */
+	SKRIPT_DAZU(if (nvf->src == g_buffer10_ptr && abenteuer_gegenstandsbild(nvf->image_num, nvf->dst)) { if (nvf->width) *nvf->width = 16; if (nvf->height) *nvf->height = 16; return 256; })
 	nvf_type = *(signed char*)(nvf->src);
 	va = nvf_type & 0x80;
 	nvf_type &= 0x7f;
@@ -2225,9 +2203,7 @@ static void game_loop(void)
 
 	while (g_game_state == GAME_STATE_MAIN) {
 
-#if !defined(__BORLANDC__)
-		abenteuer_neuladen_pruefen();	/* F9 oder ein geaenderter Ordner: das Abenteuer neu laden, siehe docs/live-skript.md */
-#endif
+		NATIV(abenteuer_neuladen_pruefen();)	/* F9 oder ein geaenderter Ordner, siehe docs/live-skript.md */
 		if (gs_town_loc_type != LOCTYPE_NONE) {
 			do_location();
 		} else if (gs_town_id != TOWN_ID_NONE) {
@@ -2369,12 +2345,10 @@ static void timers_daily(void)
 	/* enable disease check */
 	g_check_disease = 1;
 
-#if defined(__BORLANDC__)
 #if FIX_0039
 	/* Fix 39: Akademie identifiziert und bricht Flueche am naechsten Tag wieder */
 	gs_academy_daily_ident = 0;
 	gs_academy_daily_curse = 0;
-#endif
 #endif
 
 	/* Decrase monthly credit cens timer (bank) */
@@ -2575,7 +2549,6 @@ signed int get_current_season(void)
 /* Fix 120 (Zwergenfeste): die Stollen stuerzen genau einmal je 5 Spielminuten weiter ein. Vorher zaehlte
  * DNG12_handler() bei jedem Durchlauf der Dungeonschleife, solange die 5-Minuten-Marke galt (je nach
  * Rechnertempo alle Stollen auf einmal), und Schritte, Rasten oder Graben zaehlten gar nicht. */
-#if defined(__BORLANDC__)
 static void fix_dng12_tunnels(int32_t n)
 {
 	if (gs_dungeon_id != DUNGEON_ID_ZWERGENFESTE) return;
@@ -2588,16 +2561,13 @@ static void fix_dng12_tunnels(int32_t n)
 	}
 }
 #endif
-#endif
 
 #if FIX_0079
 /* Fix 79: die stuendlichen Sondertimer aus do_timers() (Einhorn, Sphaerenriss, Orkmist-Faesser),
  * auch fuer die Stundenschleife in timewarp() */
 static void fix_hourly_timers(void)
 {
-#if !defined(__BORLANDC__)
-	g_abenteuer.zeit_stunde();
-#else
+	SKRIPT_DAFUER(g_abenteuer.zeit_stunde())
 	/* decrement unicorn timer */
 	if (gs_unicorn_get_map && gs_unicorn_timer_hours)
 	{
@@ -2619,7 +2589,6 @@ static void fix_hourly_timers(void)
 	if (gs_dng08_timer2) {
 		gs_dng08_timer2--;
 	}
-#endif
 }
 #endif
 
@@ -2720,12 +2689,9 @@ void do_timers(void)
 		/* every 5 minutes ingame */
 		if (!(gs_day_timer % MINUTES(5))) {
 			sub_heal_staffspell_timers(1);
-#if !defined(__BORLANDC__)
-			g_abenteuer.zeit_5min(1);
-#else
 #if FIX_0120
+			SKRIPT_STATT(g_abenteuer.zeit_5min(1))
 			fix_dng12_tunnels(1);
-#endif
 #endif
 		}
 
@@ -2743,9 +2709,6 @@ void do_timers(void)
 			/* (Nein: magical_chainmail_damage() setzt g_herokeeping_flag, herokeeping() selbst laeuft bei jeder
 			 * Eingabeabfrage (handle_input/handle_gui_input) und isst/trinkt dann einmal pro Stunde.) */
 
-#if !defined(__BORLANDC__)
-			g_abenteuer.zeit_stunde();
-#else
 #if FIX_0079
 			fix_hourly_timers();
 #else
@@ -2770,7 +2733,6 @@ void do_timers(void)
 			if (gs_dng08_timer2) {
 				gs_dng08_timer2--;
 			}
-#endif
 #endif
 		}
 
@@ -2817,9 +2779,7 @@ void do_timers(void)
 		}
 	}
 
-#if !defined(__BORLANDC__)
-	g_abenteuer.zeit_tick();
-#else
+	SKRIPT_STATT(g_abenteuer.zeit_tick()) {
 	/* poison timer in the mage dungeon */
 	if (gs_dng07_poison_timer) {
 
@@ -2872,7 +2832,7 @@ void do_timers(void)
 	if (gs_dng12_watertrap_timer) {
 		gs_dng12_watertrap_timer -= 1L;
 	}
-#endif
+	}
 
 	/* at 24 o'clock, daily stuff */
 	if (gs_day_timer >= HOURS(24)) {
@@ -2901,12 +2861,11 @@ void do_timers(void)
 			}
 		}
 
-#if defined(__BORLANDC__)
 		/* drug timer (phexcaer) */
+		SKRIPT_STATT((void)0)
 		if (gs_drug_timer) {
 			gs_drug_timer--;
 		}
-#endif
 
 		/* unknown timer */
 		/* = Gewaltmarsch-Timer (gs_forcedmarch_timer), zaehlt taeglich herunter */
@@ -2922,13 +2881,10 @@ void do_timers(void)
 			gs_month++;
 
 			/* increment quested months counter */
-#if !defined(__BORLANDC__)
-			g_abenteuer.zeit_monat();
-#else
+			SKRIPT_STATT(g_abenteuer.zeit_monat())
 			if (gs_got_main_quest) {
 				gs_quested_months++;
 			}
-#endif
 
 			/* increment the months the NPC is in the group */
 			if (get_hero(6)->typus != HERO_TYPE_NONE) {
@@ -2974,13 +2930,10 @@ void do_timers(void)
 #endif
 
 		/* check if times up */
-#if !defined(__BORLANDC__)
-		g_abenteuer.zeit_tag();
-#else
+		SKRIPT_STATT(g_abenteuer.zeit_tag())
 		if ((gs_year == 17) && (gs_month >= 10) && (gs_day_of_month >= 17)) {
 			g_game_state = (GAME_STATE_TIMEUP);
 		}
-#endif
 	}
 
 	/* at 9 o'clock */
@@ -3986,13 +3939,10 @@ void timewarp(const int32_t time)
 	sub_heal_staffspell_timers((time + (timer_bak % MINUTES(5))) / MINUTES(5));
 	sub_light_timers((time + (timer_bak % MINUTES(15)))/ MINUTES(15));
 #endif
-#if !defined(__BORLANDC__)
-	g_abenteuer.zeit_5min((time + (timer_bak % MINUTES(5))) / MINUTES(5));
-#else
 #if FIX_0120
 	/* Fix 120: die Stollen der Zwergenfeste zaehlen auch bei Schritten, Rasten und Graben */
+	SKRIPT_STATT(g_abenteuer.zeit_5min((time + (timer_bak % MINUTES(5))) / MINUTES(5)))
 	fix_dng12_tunnels((time + (timer_bak % MINUTES(5))) / MINUTES(5));
-#endif
 #endif
 
 #if !FIX_0234
@@ -5034,11 +4984,7 @@ void sub_hero_le(struct struct_hero *hero, const signed int le)
 			}
 
 			/* FINAL FIGHT */
-#if !defined(__BORLANDC__)
-			if (g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) {
-#else
-			if (g_current_fight_id == FIGHT_ID_F144) {
-#endif
+			if (SKRIPT_WERT(g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) g_current_fight_id == FIGHT_ID_F144) {
 				if (hero == gs_main_acting_hero) {
 					g_game_state = GAME_STATE_DEAD;
 					g_in_fight = 0;
@@ -5092,11 +5038,7 @@ void sub_hero_le(struct struct_hero *hero, const signed int le)
 					FIG_add_msg(7, 0);
 
 					/* FINAL FIGHT */
-#if !defined(__BORLANDC__)
-					if (g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) {
-#else
-					if (g_current_fight_id == FIGHT_ID_F144) {
-#endif
+					if (SKRIPT_WERT(g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) g_current_fight_id == FIGHT_ID_F144) {
 
 						if (hero == gs_main_acting_hero) {
 
@@ -5279,9 +5221,7 @@ void fix_probenlog(const signed int art, const char *name, const signed int n, c
 	signed int i;
 	signed int fd;
 
-#if !defined(__BORLANDC__)
-	abenteuer_wuerfel(art, name, n, w);	/* Protokoll beim Spielen (DSA_PROTOKOLL), unabhaengig von PROBEN.CSV */
-#endif
+	NATIV(abenteuer_wuerfel(art, name, n, w);)	/* Protokoll beim Spielen, unabhaengig von PROBEN.CSV */
 	z[0] = 'P'; z[1] = 'R'; z[2] = 'O'; z[3] = 'B'; z[4] = 'E'; z[5] = 'N';
 	z[6] = '.'; z[7] = 'C'; z[8] = 'S'; z[9] = 'V'; z[10] = '\0';
 	if ((fd = open(z, O_BINARY | O_WRONLY)) == -1) {
@@ -6157,9 +6097,7 @@ int main(int argc, char** argv)
 
 	g_playmask_us = 1;
 
-#if !defined(__BORLANDC__)
-	abenteuer_start();
-#endif
+	NATIV(abenteuer_start();)
 	init_AIL(16000);
 
 #if defined(__BORLANDC__)
@@ -6263,11 +6201,7 @@ int main(int argc, char** argv)
 
 				/* ask for generation or game */
 				do {
-#if !defined(__BORLANDC__)
-					answer = abenteuer_eigenstaendig() ? 0 : GUI_radio(get_ttx(820), 2, get_ttx(821), get_ttx(822)) - 1; /* "WAS SOLL GESTARTET WERDEN?" / "HAUPTPROGRAMM" / "GENERIERUNG" */
-#else
-					answer = GUI_radio(get_ttx(820), 2, get_ttx(821), get_ttx(822)) - 1; /* "WAS SOLL GESTARTET WERDEN?" / "HAUPTPROGRAMM" / "GENERIERUNG" */
-#endif
+					answer = SKRIPT_WERT_WENN(abenteuer_eigenstaendig(), 0) GUI_radio(get_ttx(820), 2, get_ttx(821), get_ttx(822)) - 1; /* "WAS SOLL GESTARTET WERDEN?" / "HAUPTPROGRAMM" / "GENERIERUNG" */
 
 				} while (answer == -1);
 

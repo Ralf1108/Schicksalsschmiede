@@ -147,9 +147,7 @@ static signed int g_tlk_ruin_hero_counter = 0; // ds:0xb21b
 static unsigned char g_unkn_068[1] = { 0x00 }; // ds:0xb21d (nirgends benutzt)
 
 
-#if defined(__BORLANDC__)
 unsigned char g_event_ani_busy;			//ds:0xe5d2
-#endif
 signed int g_wallclock_update_bak;	//ds:0xe5d3
 signed int g_textbox_width_bak;		//ds:0xe5d5
 signed int g_basepos_y_bak;		//ds:0xe5d7

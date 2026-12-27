@@ -36,9 +36,6 @@
 #include "seg097.h"
 #include "seg103.h"
 #include "seg117.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 /**
  * \brief   location handler of a tavern
@@ -143,11 +140,8 @@ void do_tavern(void)
 
 			if (gs_tlk_tav_followinformer) {
 
-#if !defined(__BORLANDC__)
-				g_abenteuer.kneipe_folgen();
-#else
+				SKRIPT_STATT(g_abenteuer.kneipe_folgen())
 				tavern_follow_informer();
-#endif
 			}
 
 			g_request_refresh = done = 1;
@@ -263,11 +257,8 @@ void do_tavern(void)
  */
 void octopus_attack_wrapper(void)
 {
-#if !defined(__BORLANDC__)
-	g_abenteuer.seeereignis(SEE_KRAKE);
-#else
+	SKRIPT_STATT(g_abenteuer.seeereignis(SEE_KRAKE))
 	octopus_attack();
-#endif
 	g_request_refresh = 1;
 }
 
@@ -276,11 +267,8 @@ void octopus_attack_wrapper(void)
  */
 void pirates_attack_wrapper(void)
 {
-#if !defined(__BORLANDC__)
-	g_abenteuer.seeereignis(SEE_PIRATEN);
-#else
+	SKRIPT_STATT(g_abenteuer.seeereignis(SEE_PIRATEN))
 	pirates_attack();
-#endif
 	g_request_refresh = 1;
 }
 
@@ -290,7 +278,6 @@ void pirates_attack_wrapper(void)
  * If the party decides to enter the unknown ship, gs_travel_detour is set to the
  * Totenschiff dungeon, which sea_travel() (seg063) then enters.
  */
-#if defined(__BORLANDC__)
 void prolog_ghostship(void)
 {
 	signed int answer;
@@ -330,4 +317,3 @@ void prolog_ghostship(void)
 	g_basepos_x = basepos_x_bak;
 	g_basepos_y = basepos_y_bak;
 }
-#endif

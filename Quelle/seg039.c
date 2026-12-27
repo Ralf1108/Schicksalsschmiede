@@ -28,9 +28,6 @@
 #include "seg007.h"
 #include "seg027.h"
 #include "seg032.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 static const struct struct_point g_gfxtab_double_size_extra_cb[FIG_VIEWDIR__END] = {
 	{ -1,  0 }, {  0,  1 }, {  1,  0 }, {  0, -1 } }; // ds:0x6018, position of the tail relative to the head: { {-1,0}, {0,1}, {1,0}, {0,-1} }
@@ -157,7 +154,7 @@ void fill_enemy_sheet(const signed int enemy_id, const signed char monster_id, c
 	/* Terrible hack:
 		if the current fight is FIGHT_ID_F084, set MR to 5 (Travel-Event 84),
 		if the current fight is FIGHT_ID_F144 (final fight), and the enemy is no "Orkchampion" then set the 'tied' flag */
-#if defined(__BORLANDC__)
+	SKRIPT_STATT((void)0)	/* kampf_gegner_neu am Ende */
 	if (g_current_fight_id == FIGHT_ID_F084) {
 
 		sheet->mr = 5;
@@ -168,7 +165,6 @@ void fill_enemy_sheet(const signed int enemy_id, const signed char monster_id, c
 		sheet->flags.tied = 1;
 	}
 
-#endif
 	sheet->first_ap = monster->first_ap;
 	sheet->attacks = monster->attacks;
 	sheet->at = monster->at;
@@ -204,15 +200,12 @@ void fill_enemy_sheet(const signed int enemy_id, const signed char monster_id, c
 
 	/* Another hack:
 		If the current fight == FIGHT_ID_F126_08 (fleeing cultist) and the enemy is "Kultist", set the 'scared' flag */
-#if !defined(__BORLANDC__)
-	g_abenteuer.kampf_gegner_neu(sheet);
-#else
+	SKRIPT_STATT(g_abenteuer.kampf_gegner_neu(sheet))
 	if ((g_current_fight_id == FIGHT_ID_F126_08) && (sheet->monster_id == MONSTER_ID_KULTIST__LVL_4)) {
 		/* Kultist will flee */
 		/* set 'scared' flag */
 		sheet->flags.scared = 1;
 	}
-#endif
 }
 
 /**
@@ -519,11 +512,7 @@ void FIG_init_heroes(void)
 			hero->target_object_id = 0;
 
 			/* FINAL FIGHT */
-#if !defined(__BORLANDC__)
-			if (g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) {
-#else
-			if (g_current_fight_id == FIGHT_ID_F144) {
-#endif
+			if (SKRIPT_WERT(g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) g_current_fight_id == FIGHT_ID_F144) {
 
 				if (hero == gs_main_acting_hero) {
 
@@ -560,17 +549,12 @@ void FIG_init_heroes(void)
 			 * do_wildcamp()/do_area_camp() loeschen den Wert jetzt erst nach dem Kampf) */
 			if (g_current_fight->heroes[i].round_appear &&
 				!((gs_camp_incident >= 0) && (gs_camp_incident <= 2) &&
-#if !defined(__BORLANDC__)
-				(((g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_LAGER_WILDNIS) && (g_wildcamp_guards[gs_camp_incident] == i)) ||
-				((g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_LAGER_DUNGEON) && (g_area_camp_guards[gs_camp_incident] == i)))))
-#else
-				((((g_current_fight_id == FIGHT_ID_CAMPFIGHT1) || (g_current_fight_id == FIGHT_ID_CAMPFIGHT2) ||
+				(((SKRIPT_WERT(g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_LAGER_WILDNIS) (g_current_fight_id == FIGHT_ID_CAMPFIGHT1) || (g_current_fight_id == FIGHT_ID_CAMPFIGHT2) ||
 					(g_current_fight_id == FIGHT_ID_CAMPFIGHT3) || (g_current_fight_id == FIGHT_ID_CAMPFIGHT4)) &&
 					(g_wildcamp_guards[gs_camp_incident] == i)) ||
-				(((g_current_fight_id == FIGHT_ID_DCAMPFIGHT1) || (g_current_fight_id == FIGHT_ID_DCAMPFIGHT2) ||
+				((SKRIPT_WERT(g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_LAGER_DUNGEON) (g_current_fight_id == FIGHT_ID_DCAMPFIGHT1) || (g_current_fight_id == FIGHT_ID_DCAMPFIGHT2) ||
 					(g_current_fight_id == FIGHT_ID_DCAMPFIGHT3) || (g_current_fight_id == FIGHT_ID_DCAMPFIGHT4)) &&
 					(g_area_camp_guards[gs_camp_incident] == i)))))
-#endif
 			{
 #else
 			if (g_current_fight->heroes[i].round_appear) {

@@ -64,10 +64,6 @@
 #include "seg096.h"
 #include "seg097.h"
 #include "seg098.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#include "welt.h"
-#endif
 
 struct market g_market_descr_table[34]; // ds:0x70a8
 /* positions for show_hyggelik_ani() (seg065). g_hyg_ani_y9 holds y coordinates. */
@@ -141,7 +137,6 @@ static const uint8_t g_town_num_locations_table[TOWN_ID__END - 1] = {
 	 3  // TOWN_ID_LEUCHTTURM_RUNIN
 }; // ds:0x71ca
 
-#if defined(__BORLANDC__)
 static uint8_t* g_daspota_locloot_index[18] = {
 	gs_daspota_location01_loot,
 	gs_daspota_location02_loot,
@@ -162,7 +157,6 @@ static uint8_t* g_daspota_locloot_index[18] = {
 	NULL,
 	gs_daspota_location18_loot
 }; // ds:0x71fe; uint8_t*
-#endif
 
 /* upper bounds of the map values for each TOWN_TILE_* type, see get_town_tile_type() */
 static const unsigned char g_mapval_to_town_tile[12] = { 0x00, 0x0f, 0x1f, 0x3f, 0x5f, 0x7f, 0x9f, 0xaf, 0xbf, 0xcf, 0xdf, 0xef }; // ds:0x7246
@@ -198,12 +192,7 @@ signed int g_town_refresh_x_target;	// ds:0xe40c
 signed int g_always_zero1;		// ds:0xe40e, writeonly (0)
 signed int g_always_zero2;		// ds:0xe410, writeonly (0)
 signed int g_entrance_angle;		// ds:0xe412, side of the entrance relative to the view direction, 2 = facing the party
-#if defined(__BORLANDC__)
-unsigned char *g_town_tex[6];			// ds:0xe414
-#else
-unsigned char *g_town_tex[6 + AUSSEHEN_MAX];
-signed char g_visual_square_aussehen[29];
-#endif
+unsigned char *g_town_tex[TOWN_TEX__PLATZ];			// ds:0xe414
 
 
 /**
@@ -219,15 +208,10 @@ signed int enter_location(const signed int town_id)
 	signed int tile_type;
 	struct location *locations_tab_ptr;
 
-#if !defined(__BORLANDC__)
-	if ((tile_type = g_abenteuer.ort_betreten(town_id)) != -1) {
-		return tile_type;
-	}
-#else
+	SKRIPT_STATT(if ((tile_type = g_abenteuer.ort_betreten(town_id)) != -1) return tile_type)
 	if (town_id == TOWN_ID_DASPOTA) {
 		return enter_location_daspota();
 	}
-#endif
 
 	map_pos = 256 * gs_x + gs_y;
 	locations_tab_ptr = &g_locations_tab[0];
@@ -241,15 +225,13 @@ signed int enter_location(const signed int town_id)
 			gs_town_loc_type = locations_tab_ptr->loctype;
 			gs_town_typeindex = locations_tab_ptr->typeindex;
 			gs_town_locdata = locations_tab_ptr->locdata;
+			SKRIPT_DAZU(if (g_abenteuer.gebaeude(town_id, locations_tab_ptr->loctype, locations_tab_ptr->typeindex)) return 2)
 
 			if (gs_town_loc_type == LOCTYPE_MARKET) {
 				gs_town_loc_type = LOCTYPE_NONE;
 				g_location_market_flag = 1;
 			}
 
-#if !defined(__BORLANDC__)
-			if (g_abenteuer.gebaeude(town_id, locations_tab_ptr->loctype, locations_tab_ptr->typeindex)) return 2;
-#endif
 			return 1;
 		}
 
@@ -265,11 +247,7 @@ signed int enter_location(const signed int town_id)
 
 		gs_town_loc_type_bak = LOCTYPE_NONE;
 		// assert(g_town_num_locations_table[town_id - 1] == (locations_tab_ptr - g_locations_tab)
-#if !defined(__BORLANDC__)
-		gs_town_locdata = welt_haustext(town_id, g_town_num_locations_table[town_id - 1]);
-#else
-		gs_town_locdata = g_town_num_locations_table[town_id - 1];
-#endif
+		gs_town_locdata = SKRIPT_WERT(welt_haustext(town_id, g_town_num_locations_table[town_id - 1])) g_town_num_locations_table[town_id - 1];
 
 		if (!((gs_viewdir + gs_x + gs_y) & 1)) {
 			gs_town_loc_type = LOCTYPE_CITIZEN;
@@ -294,9 +272,9 @@ signed int enter_location(const signed int town_id)
  *
  * \return              1 = location handled, 0 = nothing
  */
-#if defined(__BORLANDC__)
 signed int enter_location_daspota(void)
 {
+	dsa_trace_enter(1215, "seg066:enter_location_daspota");
 	signed int map_pos;
 	signed int tile_type;
 	struct location *locations_tab_ptr;
@@ -387,7 +365,6 @@ signed int enter_location_daspota(void)
 
 	return 0;
 }
-#endif
 
 /**
  * \brief   location handler of special buildings in Thorwal, Phexcaer and at the Einsiedlersee
@@ -395,16 +372,10 @@ signed int enter_location_daspota(void)
 void do_special_buildings(void)
 {
 	dsa_trace_enter(513, "seg066:do_special_buildings");
-#if !defined(__BORLANDC__)
-	const signed int tw_bak = g_textbox_width;
-
-	g_abenteuer.sondergebaeude();
-	g_textbox_width = tw_bak;
-	leave_location();
-#else
 	signed int typeindex;
 	const signed int tw_bak = g_textbox_width;
 
+	SKRIPT_DAFUER(g_abenteuer.sondergebaeude(); g_textbox_width = tw_bak; leave_location())
 	typeindex = gs_town_typeindex;
 
 	if (gs_town_id == TOWN_ID_THORWAL) {
@@ -493,7 +464,6 @@ void do_special_buildings(void)
 
 	g_textbox_width = tw_bak;
 	leave_location();
-#endif
 }
 
 /**
@@ -501,9 +471,9 @@ void do_special_buildings(void)
  *
  * \param   state       the current dialog state
  */
-#if defined(__BORLANDC__)
 void TLK_eremit(const signed int state)
 {
+	dsa_trace_enter(1216, "seg066:TLK_eremit");
 	if (!state) {
 
 		g_dialog_next_state = (gs_hermit_visited ? 1 : 2);
@@ -537,7 +507,6 @@ void TLK_eremit(const signed int state)
 		timewarp(MINUTES(30));
 	}
 }
-#endif
 
 #if FIX_HIMMEL
 /* Einschalter (ab 1.4a Opt-in): nur wenn HIMMEL.AN im Spielordner liegt, gibt es den lebendigen Himmel, sonst den
@@ -565,10 +534,7 @@ static void himmel_schalter(void)
 void do_town(void)
 {
 	dsa_trace_enter(516, "seg066:do_town");
-#if !defined(__BORLANDC__)
-	/* eigener Bildersatz: ein Merker hat ihn gewechselt, die Stadt neu vorbereiten */
-	if ((g_area_prepared == AREA_TYPE_TOWN) && abenteuer_stadtbilder_anders()) g_area_prepared = AREA_TYPE_NONE;
-#endif
+	SKRIPT_DAZU(if ((g_area_prepared == AREA_TYPE_TOWN) && abenteuer_stadtbilder_anders()) g_area_prepared = AREA_TYPE_NONE)
 	if ((g_town_loaded_town_id != gs_town_id) || (g_area_prepared != AREA_TYPE_TOWN))
 	{
 #if FIX_HIMMEL
@@ -1202,17 +1168,11 @@ void town_building_textures(void)
 	signed char bi;
 	unsigned char c2;
 	int16_t *ptr;
-#if !defined(__BORLANDC__)
-	signed int aussehen;
-#endif
 
 	for (i = 0; i < 29; i++) {
 
 		c1 = g_visual_square_draw_order[i];
 		c2 = g_visual_square_vals[c1];
-#if !defined(__BORLANDC__)
-		aussehen = g_visual_square_aussehen[c1];
-#endif
 
 		if (c2 != 0) {
 
@@ -1244,12 +1204,7 @@ void town_building_textures(void)
 						bi == TOWN_TILE_TEMPLE ? 188 : (
 						bi == TOWN_TILE_INN_OR_TAVERN ? 232 : (
 						bi == TOWN_TILE_MERCHANT ? 233 : 185))))));
-#if !defined(__BORLANDC__)
-					/* eigenes Aussehen: gleiche Form, Bilder aus dem eigenen Puffer g_town_tex[6 + aussehen] */
-					if (bi >= TOWN_TILE_HOUSE_1 && bi <= TOWN_TILE_HOUSE_4 && aussehen >= 0 && aussehen < AUSSEHEN_MAX && g_town_tex[6 + aussehen]) {
-						tex_set = 190 + aussehen;
-					}
-#endif
+						SKRIPT_DAZU(tex_set = skript_hausbild(bi, g_visual_square_draw_order[i], tex_set))
 
 					if ((nvf_no = ptr[2]) != -1) {
 
@@ -1488,7 +1443,7 @@ void load_town_texture(signed int x, signed int y, signed int nvf_no, signed int
 #else
 	if (tex_set == 48 || tex_set == 49) {
 		nvf.src = (uint8_t*)g_buffer7_ptr;
-	} else if ((0 <= tex_set) && ((tex_set <= 5) || ((tex_set < 6 + AUSSEHEN_MAX) && g_town_tex[tex_set]))) {
+	} else if ((0 <= tex_set) && (tex_set < TOWN_TEX__PLATZ) && g_town_tex[tex_set]) {
 		nvf.src = g_town_tex[tex_set];	/* 6.. = eigene Aussehen von Haeusern (gebaeudearten.json) */
 	} else {
 		nvf.src = g_town_tex[0];
@@ -1517,11 +1472,7 @@ void load_town_texture(signed int x, signed int y, signed int nvf_no, signed int
 #if FIX_0439
 		!tempel &&
 #endif
-#if !defined(__BORLANDC__)
-		!direction && (((tex_set >= 2) && (tex_set <= 5)) || ((tex_set >= 6) && (tex_set < 6 + AUSSEHEN_MAX))) &&
-#else
-		!direction && (tex_set >= 2) && (tex_set <= 5) &&
-#endif
+		!direction && (tex_set >= 2) && (tex_set <= TOWN_TEX__PLATZ - 1) &&
 		((nvf_no % 10 == 5) || (nvf_no % 10 == 6) || (nvf_no % 10 == 7) || (nvf_no % 10 == 9)
 #if FIX_0443
 		/* Fix 443: auch die Wand direkt neben der Gruppe (4 und 8 bzw. 14 und 18) steht links verkehrt herum.
@@ -1658,17 +1609,8 @@ signed int town_step(void)
 		g_can_merge_group = can_merge_group();
 		set_automap_tiles(gs_x, gs_y);
 	}
+	SKRIPT_DAZU(if (skript_ort_stelle()) return 0)
 
-#if !defined(__BORLANDC__)
-	if ((gs_x != gs_x_bak) || (gs_y != gs_y_bak)) {
-		const signed int town_id = gs_town_id;
-
-		gs_x_bak = gs_x;
-		gs_y_bak = gs_y;
-		g_abenteuer.ort_stelle(town_id, gs_x, gs_y);
-		if (gs_town_id != town_id || gs_dungeon_id || gs_show_travel_map || g_game_state != GAME_STATE_MAIN) return 0;
-	}
-#endif
 	gs_x_bak = gs_x;
 	gs_y_bak = gs_y;
 
@@ -1767,9 +1709,7 @@ signed int town_step(void)
 
 		if (!i) {
 			options = enter_location(gs_town_id);
-#if !defined(__BORLANDC__)
-			if (options == 2) return 0;	/* das Abenteuer hat es erledigt, die Gruppe kann schon woanders sein */
-#endif
+			SKRIPT_DAZU(if (options == 2) return 0)	/* das Skript hat es erledigt, die Gruppe kann schon woanders sein */
 		}
 
 		/* random city event? */
@@ -1777,12 +1717,8 @@ signed int town_step(void)
 		if (((gs_y != gs_y_bak) || (gs_x != gs_x_bak)) &&
 
 			/* only in big town */
-#if !defined(__BORLANDC__)
-			(g_abenteuer.stadt_merkmale(gs_town_id) & STADT_WACHE))
-#else
-			(gs_town_id == TOWN_ID_THORWAL || gs_town_id == TOWN_ID_PREM ||
+			(SKRIPT_WERT(g_abenteuer.stadt_merkmale(gs_town_id) & STADT_WACHE) gs_town_id == TOWN_ID_THORWAL || gs_town_id == TOWN_ID_PREM ||
 			gs_town_id == TOWN_ID_PHEXCAER || gs_town_id == TOWN_ID_OBERORKEN))
-#endif
 		{
 
 #if FIX_TESTCHANCEN

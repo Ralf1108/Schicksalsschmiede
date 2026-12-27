@@ -40,12 +40,6 @@
 #include "seg109.h"
 #include "seg117.h"
 #include "seg119.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#include "welt.h"
-/* Fix 464 (Kraeuterplatz statt Monolith auf Oberorken <-> Felsteyn) entscheidet das Abenteuer: es kennt den Weg */
-#define REISEEREIGNIS(nr) g_abenteuer.reiseereignis(nr)
-#endif
 
 signed char g_traveling = 0; // ds:0xa842
 
@@ -316,9 +310,7 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 #endif
 
 	gs_travel_course_ptr = (int16_t*)((g_buffer9_ptr + *(int16_t*)((uint8_t*)g_buffer9_ptr + 4 * (land_route_id - 1))) + 0xecL);
-#if !defined(__BORLANDC__)
-	if (welt_verlauf(land_route_id)) gs_travel_course_ptr = welt_verlauf(land_route_id);
-#endif
+	SKRIPT_DAZU(if (welt_verlauf(land_route_id)) gs_travel_course_ptr = welt_verlauf(land_route_id))
 	fb_start = g_vga_memstart;
 	gs_travel_course_ptr += 2;
 
@@ -365,9 +357,7 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 	gs_travel_distance_per_18_hours = (gs_travel_speed + gs_travel_route_ptr->speed_mod * gs_travel_speed / 10) * 18; /* distance after 18 hours of traveling. unit: [10m] */
 
 	/* random section starts */
-#if !defined(__BORLANDC__)
-	g_abenteuer.reise_tag();
-#else
+	SKRIPT_STATT(g_abenteuer.reise_tag())
 	if (gs_quested_months > 3)
 	{
 #if FIX_PROBENLOG
@@ -392,7 +382,6 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 	} else {
 		gs_journey_olvir_treborn_flag = 0;
 	}
-#endif
 
 #if FIX_PROBENLOG
 	/* Probenlog (Art 9, Typ 4 und 5): Zufallsbegegnung und Kampf auf der Reise fuer den ersten Tag. Werte: Typ, W100,
@@ -580,26 +569,17 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 
 		if (gs_journey_random_encounter_flag && gs_travel_distance_per_18_hours >= gs_journey_random_encounter_position && g_game_state == GAME_STATE_MAIN)
 		{
-#if !defined(__BORLANDC__)
-			g_abenteuer.reise_begegnung(land_route_id);
-#else
+			SKRIPT_STATT(g_abenteuer.reise_begegnung(land_route_id))
 			journey_random_encounter(land_route_id);
-#endif
 			gs_journey_random_encounter_flag = 0;
 
 		} else if (gs_journey_fight_flag && gs_travel_distance_per_18_hours >= gs_journey_fight_position && g_game_state == GAME_STATE_MAIN)
 		{
-#if !defined(__BORLANDC__)
-			g_abenteuer.reise_kampf();
-#else
+			SKRIPT_STATT(g_abenteuer.reise_kampf())
 			do_wild8_fight();
-#endif
 
-#if !defined(__BORLANDC__)
-		} else if (g_game_state == GAME_STATE_MAIN && g_abenteuer.reise_treffen())
-		{
-#else
-		} else if (gs_journey_olvir_treborn_flag && gs_travel_distance_per_18_hours >= gs_journey_olvir_treborn_position && g_game_state == GAME_STATE_MAIN)
+		} SKRIPT_SONST_WENN(1, if (g_game_state == GAME_STATE_MAIN) g_abenteuer.reise_treffen())
+		else if (gs_journey_olvir_treborn_flag && gs_travel_distance_per_18_hours >= gs_journey_olvir_treborn_position && g_game_state == GAME_STATE_MAIN)
 		{
 			gs_town_typeindex = (random_schick(100) <= FIX_TC_OLVIR ? INFORMER_ID_OLVIR + 1 : INFORMER_ID_TREBORN + 1);
 			bak1 = g_basepos_x;
@@ -613,7 +593,6 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 			gs_journey_olvir_treborn_flag = 0;
 #endif
 
-#endif
 		}
 
 		if (g_game_state == GAME_STATE_MAIN)
@@ -631,30 +610,20 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 					if (gs_journey_tevents[gs_trv_i].tevent_id)
 					{
 #if !FIX_0142
-#if !defined(__BORLANDC__)
-						REISEEREIGNIS(gs_journey_tevents[(last_tevent_id = gs_trv_i)].tevent_id);
-#else
+						SKRIPT_STATT(g_abenteuer.reiseereignis(gs_journey_tevents[(last_tevent_id = gs_trv_i)].tevent_id))
 						TRV_event(gs_journey_tevents[(last_tevent_id = gs_trv_i)].tevent_id);
-#endif
 #else
 
 						/* Fix 142: Lage direkt nach dem Ereignis setzen, bei Richtungswechsel durch das Ereignis
 						 * stehen lassen (Bright-Eyes-Fix zu Original-Bug 50, 51, 52) */
-#if !defined(__BORLANDC__)
-						REISEEREIGNIS(gs_journey_tevents[gs_trv_i].tevent_id);
-#else
+						SKRIPT_STATT(g_abenteuer.reiseereignis(gs_journey_tevents[gs_trv_i].tevent_id))
 						TRV_event(gs_journey_tevents[gs_trv_i].tevent_id);
-#endif
 
 						if (gs_journey_direction != JOURNEY_DIRECTION_CHANGE_TO_FORWARD && gs_journey_direction != JOURNEY_DIRECTION_CHANGE_TO_BACKWARD) {
 							/* travel event handler did not change the traveling direction.
 							 * Hence, the event was settled and the group passed its position. */
 #endif
-#if !defined(__BORLANDC__)
-							if (!welt_da() && !g_tevents_repeatable[gs_journey_tevents[gs_trv_i].tevent_id - 1])
-#else
-							if (!g_tevents_repeatable[gs_journey_tevents[gs_trv_i].tevent_id - 1])
-#endif
+							if (SKRIPT_WERT_WENN(welt_da(), 0) !g_tevents_repeatable[gs_journey_tevents[gs_trv_i].tevent_id - 1])
 							{
 								/* tevent is "used up" for this journey. */
 								g_journey_tevent_relative_position[gs_trv_i] = TEVENT_POSITION_REMOVED;
@@ -747,9 +716,7 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 				}
 #endif
 
-#if !defined(__BORLANDC__)
-				g_abenteuer.reise_tag();
-#else
+				SKRIPT_STATT(g_abenteuer.reise_tag())
 				if (gs_quested_months > 3)
 				{
 #if FIX_PROBENLOG
@@ -773,7 +740,6 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 				} else {
 					gs_journey_olvir_treborn_flag = 0;
 				}
-#endif
 
 				gs_travel_distance_per_18_hours = 0;
 			}
@@ -798,14 +764,11 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 			gs_trv_i = 0;
 			gs_travel_course_ptr2 = gs_travel_course_start;
 
-#if !defined(__BORLANDC__)
-			g_abenteuer.weg_vorstrecke(land_route_id, 0);
-#else
+			SKRIPT_STATT(g_abenteuer.weg_vorstrecke(land_route_id, 0))
 			if (land_route_id == LROUTE_ID__CROSSLINK)
 			{
 				TM_draw_track_before_crosslink(0);
 			}
-#endif
 
 			/* Redraw the track on the map */
 			while (g_trv_track_pixel_bak[gs_trv_i++] != 0xaa)
@@ -816,11 +779,7 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 
 			call_mouse();
 
-#if !defined(__BORLANDC__)
-			if (g_request_refresh == 2 && g_abenteuer.weg_umkehr(land_route_id))
-#else
-			if (g_request_refresh == 2 && land_route_id != LROUTE_ID__CROSSLINK)
-#endif
+			if (g_request_refresh == 2 && (SKRIPT_WERT(g_abenteuer.weg_umkehr(land_route_id)) land_route_id != LROUTE_ID__CROSSLINK))
 			{
 				/* Return or continue? */
 				if (GUI_radio(get_tx(71), 2, get_tx(72), get_tx(73)) == 2) /* "WOLLT IHR UMKEHREN ODER WEITE..." / "WEITERREISEN" / "LIEBER UMKEHREN" */
@@ -930,14 +889,11 @@ void trv_do_journey(const signed int land_route_id, const signed int reverse)
 		}
 #endif
 
-#if !defined(__BORLANDC__)
-		g_abenteuer.weg_vorstrecke(land_route_id, 1);
-#else
+		SKRIPT_STATT(g_abenteuer.weg_vorstrecke(land_route_id, 1))
 		if (land_route_id == LROUTE_ID__CROSSLINK)
 		{
 			TM_draw_track_before_crosslink(1);
 		}
-#endif
 
 		call_mouse();
 	}
@@ -964,7 +920,7 @@ signed int TM_unused_continue_journey(struct trv_start_point *signpost_ptr, cons
 
 	old_route_id2 = signpost_ptr->linked_travel_routes[old_route_idx] - 1;
 	gs_town_id = town_id = gs_journey_destination_town_id;
-	signpost_ptr = &g_signposts[0];
+	signpost_ptr = SKRIPT_WERT(g_abenteuer.wegweiser) &g_signposts[0];
 
 	do {
 		if ((unsigned char)signpost_ptr->town_id == town_id)
@@ -1062,7 +1018,7 @@ signed int trv_find_dest_town_signpost(void)
 	if (signpost_typeindex)
 	{
 #endif
-		signpost_ptr = &g_signposts[0];
+		signpost_ptr = SKRIPT_WERT(g_abenteuer.wegweiser) &g_signposts[0];
 #ifndef M302de_ORIGINAL_BUGFIX
 		signpost_typeindex = 0;
 #endif
@@ -1218,9 +1174,9 @@ void TM_unused2(void)
  *
  * \param   restore     0 = zeichnen, 1 = wieder loeschen (siehe TM_draw_track())
  */
-#if defined(__BORLANDC__)
 void TM_draw_track_before_crosslink(const signed int restore)
 {
+	dsa_trace_enter(1217, "seg094:TM_draw_track_before_crosslink");
 	if (!(g_journey_crosslink_status & 1))
 	{
 		if (gs_town_id == TOWN_ID_PEILINEN)
@@ -1242,21 +1198,15 @@ void TM_draw_track_before_crosslink(const signed int restore)
 		}
 	}
 }
-#endif
 
-#if defined(__BORLANDC__)
 void TM_do_journey_crosslink(void)
 {
+	dsa_trace_enter(1218, "seg094:TM_do_journey_crosslink");
 	trv_do_journey(LROUTE_ID__CROSSLINK, g_journey_crosslink_status & 1);
 	/* result of (g_journey_crosslink_status & 1) :
 	 * g_journey_crosslink_status 2 (from Peilinen) or 4 (from Rovamund) --> 0 (normal direction)
 	 * g_journey_crosslink_status 1 (from Kravik) or 3 (from Skelellen) --> 1 (reverse direction)
 	 */
 
-#if !defined(__BORLANDC__)
-	g_abenteuer.reiseereignis(145);
-#else
 	TRV_event(145);
-#endif
 }
-#endif

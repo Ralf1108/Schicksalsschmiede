@@ -51,12 +51,8 @@
 #include "seg097.h"
 #include "seg103.h"
 #include "seg105.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 /* chest table of each dungeon, index gs_dungeon_id - 1 (no special chests in DNG05) */
-#if defined(__BORLANDC__)
 static struct struct_chest *g_dng_specialchest_index[15] = {
 	g_dng01_specialchests,
 	g_dng02_specialchests,
@@ -74,7 +70,6 @@ static struct struct_chest *g_dng_specialchest_index[15] = {
 	g_dng14_specialchests,
 	g_dng15_specialchests
 }; // ds:0x9d84; uint8_t*
-#endif
 static const char g_str_single_space[2] = " "; // ds:0x9dc4
 
 void chest_protected_normal(void)
@@ -444,11 +439,7 @@ void loot_special_chest(const signed int check_dir)
 	signed int y;
 	signed int pos;
 	signed int mapflag;
-#if !defined(__BORLANDC__)
-	struct struct_chest *chest_ptr = g_abenteuer.truhen(gs_dungeon_id);
-#else
-	struct struct_chest *chest_ptr = g_dng_specialchest_index[gs_dungeon_id - 1];
-#endif
+	struct struct_chest *chest_ptr = SKRIPT_WERT(g_abenteuer.truhen(gs_dungeon_id)) g_dng_specialchest_index[gs_dungeon_id - 1];
 	uint8_t *ptr = g_dng_map;
 
 	g_get_extra_loot = 0;

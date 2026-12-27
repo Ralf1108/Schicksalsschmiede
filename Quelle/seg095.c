@@ -33,9 +33,6 @@
 #include "seg095.h"
 #include "seg097.h"
 #include "seg120.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 /**
  * \brief   prueft, ob in dieser Taverne ein NSC angetroffen wird, und fuehrt das Gespraech
@@ -50,9 +47,7 @@ signed int npc_meetings(const signed int type_index)
 
 		gs_npc_meet_tavern = type_index;
 
-#if !defined(__BORLANDC__)
-		return g_abenteuer.nsc_treffen(gs_town_typeindex);
-#else
+		SKRIPT_STATT(return g_abenteuer.nsc_treffen(gs_town_typeindex))
 		if ((gs_town_id == TOWN_ID_CLANEGH) && (gs_town_typeindex == 48) && !((uint8_t)gs_npc_timers[NPC_NARIELL])) {
 
 			npc_nariell();
@@ -82,7 +77,6 @@ signed int npc_meetings(const signed int type_index)
 		}
 
 		return 1;
-#endif
 	} else {
 		return 0;
 	}
@@ -109,9 +103,7 @@ void npc_farewell(void)
 	tmp = g_tx_file_index;
 	load_tx(ARCHIVE_FILE_NSC_LTX);
 
-#if !defined(__BORLANDC__)
-	g_abenteuer.nsc_abschied(get_hero(6)->npc_id);
-#else
+	SKRIPT_STATT(g_abenteuer.nsc_abschied(get_hero(6)->npc_id))
 	switch (get_hero(6)->npc_id) {
 
 		case NPC_NARIELL: {
@@ -207,14 +199,12 @@ void npc_farewell(void)
 			break;
 		}
 	}
-#endif
 
 	if ((tmp != -1) && (tmp != (ARCHIVE_FILE_NPCS - 1)))
 		load_tx(tmp);
 }
 
 //static
-#if defined(__BORLANDC__)
 void npc_nariell(void)
 {
 	signed int answer;
@@ -252,10 +242,8 @@ void npc_nariell(void)
 
 	load_tlk(ARCHIVE_FILE_TAVERN_TLK);
 }
-#endif
 
 //static
-#if defined(__BORLANDC__)
 void npc_harika(void)
 {
 	signed long money;
@@ -323,9 +311,7 @@ void npc_harika(void)
 
 	load_tlk(ARCHIVE_FILE_TAVERN_TLK);
 }
-#endif
 
-#if defined(__BORLANDC__)
 void npc_curian(void)
 {
 	signed int answer;
@@ -362,10 +348,8 @@ void npc_curian(void)
 
 	load_tlk(ARCHIVE_FILE_TAVERN_TLK);
 }
-#endif
 
 //static
-#if defined(__BORLANDC__)
 void npc_ardora(void)
 {
 	signed int answer;
@@ -433,10 +417,8 @@ void npc_ardora(void)
 
 	load_tlk(ARCHIVE_FILE_TAVERN_TLK);
 }
-#endif
 
 //static
-#if defined(__BORLANDC__)
 void npc_garsvik(void)
 {
 	signed int answer;
@@ -473,10 +455,8 @@ void npc_garsvik(void)
 
 	load_tlk(ARCHIVE_FILE_TAVERN_TLK);
 }
-#endif
 
 //static
-#if defined(__BORLANDC__)
 void npc_erwo(void)
 {
 	signed int answer;
@@ -514,7 +494,6 @@ void npc_erwo(void)
 
 	load_tlk(ARCHIVE_FILE_TAVERN_TLK);
 }
-#endif
 
 /**
  * \brief   entfernt den NSC aus der Gruppe (speichert ihn vorher nach TEMP)

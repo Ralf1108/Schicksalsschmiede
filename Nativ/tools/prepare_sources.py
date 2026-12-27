@@ -2674,10 +2674,10 @@ static signed int open_file_ci(const char *fname, int flags)
     )
     s26_txt = replace_once(
         s26_txt,
-        """signed int save_game_state(void)
+        """signed int SPIELSTAND_SCHREIBEN(void)
 {
 #if defined(__BORLANDC__)""",
-        """signed int save_game_state(void)
+        """signed int SPIELSTAND_SCHREIBEN(void)
 {
 #if 1""",
         "seg026.c:save_game_state_start",
@@ -3001,15 +3001,21 @@ static signed int open_file_ci(const char *fname, int flags)
     )
     s26_txt = replace_once(
         s26_txt,
-        """		for (i = 0; i < 6; i++) get_hero(i)->ap = g_neuer_stand.ap[i];
-	}
-	return gut;""",
-        """		for (i = 0; i < 6; i++) get_hero(i)->ap = g_neuer_stand.ap[i];
-	}
+        """		/* rewrite GAMES.NAM */
+		handle_sg = _creat(g_fnames_v302de[207], 0);
+		write(handle_sg, &g_savegame_names[0][0], 45);
+		close(handle_sg);
+
+		return 1;""",
+        """		/* rewrite GAMES.NAM */
+		handle_sg = _creat(g_fnames_v302de[207], 0);
+		write(handle_sg, &g_savegame_names[0][0], 45);
+		close(handle_sg);
 #if defined(__EMSCRIPTEN__)
-	if (gut) dsa_platform_sync_savegames();
+		dsa_platform_sync_savegames();
 #endif
-	return gut;""",
+
+		return 1;""",
         "seg026.c:save_sync_savegames",
     )
     s26_txt += """
@@ -3333,7 +3339,7 @@ void dsa_web_reload_savegame_names(void)
 #else
 	if (tex_set == 48 || tex_set == 49) {
 		nvf.src = (uint8_t*)g_buffer7_ptr;
-	} else if ((0 <= tex_set) && ((tex_set <= 5) || ((tex_set < 6 + AUSSEHEN_MAX) && g_town_tex[tex_set]))) {
+	} else if ((0 <= tex_set) && (tex_set < TOWN_TEX__PLATZ) && g_town_tex[tex_set]) {
 		nvf.src = g_town_tex[tex_set];	/* 6.. = eigene Aussehen von Haeusern (gebaeudearten.json) */
 	} else {
 		nvf.src = g_town_tex[0];
@@ -5024,9 +5030,7 @@ def strip_original_data_tables() -> None:
                         sz = next_ds[dsh] - dsh
                         if arr == "[]":
                             arr = f"[{sz}]"
-                        # diese Tabelle eines Abenteuermoduls liegt in Nativ/abenteuer/abenteuer.c, damit das Basissystem allein linkt
-                        ext = "extern " if var == "g_trv_journey_random_encounter_stats" else ""
-                        new_lines.append(f"{indent}{ext}{ctype} {var}{arr}; {comment}")
+                        new_lines.append(f"{indent}{ctype} {var}{arr}; {comment}")
                         stripped_items.append((var, ctype, arr, dsh, sz, p.name))
                         changed = True
                         break

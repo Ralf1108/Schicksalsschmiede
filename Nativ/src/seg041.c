@@ -35,9 +35,6 @@
 #include "seg103.h"
 #include "seg105.h"
 #include "seg106.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 static const signed int g_FIG_weapon_gfx_id_melee_blunt_list[9] = {
 	ITEM_ID_KNUEPPEL,
@@ -241,10 +238,7 @@ void FIG_damage_enemy(struct enemy_sheet *enemy, const signed int damage, const 
 		enemy->flags.dead = 1;
 		enemy->le = 0;
 
-#if !defined(__BORLANDC__)
-		abenteuer_besiegt(enemy->monster_id);	/* Protokoll beim Spielen */
-		g_abenteuer.kampf_gegner_tot(enemy);
-#else
+		SKRIPT_STATT(abenteuer_besiegt(enemy->monster_id); g_abenteuer.kampf_gegner_tot(enemy))
 		if ((g_current_fight_id == FIGHT_ID_F126_08) && (enemy->monster_id == MONSTER_ID_KULTIST__LVL_4)) {
 
 			/* slaying a special cultist */
@@ -265,7 +259,6 @@ void FIG_damage_enemy(struct enemy_sheet *enemy, const signed int damage, const 
 				}
 			}
 		}
-#endif
 	}
 
 	if (!preserve_renegade)
@@ -624,14 +617,7 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 		damage *= 2;
 	}
 
-#if !defined(__BORLANDC__)
-	if (attack_hero == 0) {
-		damage += g_abenteuer.kampf_vorteil(hero, enemy_p);
-#if FIX_PROBENLOG
-		plog_w[8] += g_abenteuer.kampf_vorteil(hero, enemy_p);
-#endif
-	}
-#else
+	SKRIPT_STATT(const signed int vorteil = attack_hero ? 0 : g_abenteuer.kampf_vorteil(hero, enemy_p); damage += vorteil; SKRIPT_PLOG(plog_w[8] += vorteil))
 	if (gs_tevent071_orcstatue && (hero->typus == HERO_TYPE_ZWERG) && (attack_hero == 0) && (enemy_p->actor_sprite_id == ACTOR_SPRITE_ID_ORK))
 	{
 		damage++;
@@ -639,7 +625,6 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 		plog_w[8]++;
 #endif
 	}
-#endif
 
 	if (!attack_hero) {
 

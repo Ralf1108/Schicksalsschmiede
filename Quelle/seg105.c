@@ -30,9 +30,6 @@
 #include "seg097.h"
 #include "seg105.h"
 #include "seg106.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 static signed char g_prevent_drop_equipped_items = 0; // ds:0xae46
 unsigned char g_seg105_padding[1] = { 0x00 }; // ds:0xae47, never used; probably a padding byte (word alignment of the next table)
@@ -635,10 +632,8 @@ signed int drop_item(struct struct_hero *hero, const signed int inv_slot, signed
 		if (retval && !(p_item->flags.stackable && (quantity == 0)))
 		{
 #endif
-#if !defined(__BORLANDC__)
-		g_abenteuer.gegenstand_abgelegt(item_id);
-#else
 		/* check for the pirate cave on Manrek to bring Efferd a gift */
+		SKRIPT_STATT(g_abenteuer.gegenstand_abgelegt(item_id))
 		if ((item_id == ITEM_ID_DREIZACK || item_id == ITEM_ID_NETZ) &&
 			(gs_dungeon_id == DUNGEON_ID_PIRATENHOEHLE) && (gs_x == 9) && (gs_y == 9))
 			/* no check of dungeon level needed: pirate cave has only a single level */
@@ -647,12 +642,12 @@ signed int drop_item(struct struct_hero *hero, const signed int inv_slot, signed
 		}
 
 		/* check for the mine in Oberorken to bring Ingerimm a gift */
+		SKRIPT_STATT((void)0)
 		if (is_item_pleasing_ingerimm(item_id) &&
 			(gs_dungeon_id == DUNGEON_ID_ZWERGENFESTE) && (gs_x == 2) && (gs_y == 14) && (gs_dungeon_level == 1))
 		{
 			gs_dng12_ingerimm_sacrifice = 1;
 		}
-#endif
 #if FIX_0126
 		}
 #endif

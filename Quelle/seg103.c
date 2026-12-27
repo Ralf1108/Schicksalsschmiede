@@ -34,9 +34,6 @@
 #include "seg097.h"
 #include "seg103.h"
 #include "seg104.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 /* helper type to copy a 6-byte string to the stack */
 struct str6 {
@@ -201,7 +198,7 @@ signed int test_talent(const struct struct_hero* hero, const signed int talent_i
 	if ((talent_id >= TA_SCHUSSWAFFEN) && (talent_id <= TA_SINNESSCHAERFE)) {
 
 #if !defined(__BORLANDC__)
-		D1_INFO("%s Talentprobe %s %+d (TaW %d)\n", hero->alias, names_talent[talent_id], handicap, hero->talents[talent_id]);
+		D1_INFO("%s Talentprobe %s %+d (TaW %d)", hero->alias, names_talent[talent_id], handicap, hero->talents[talent_id]);
 #endif
 
 		/* special test if talent is a range weapon talent */
@@ -808,9 +805,7 @@ signed int bargain(const struct struct_hero *hero, const signed int items, const
 	signed char handicap = handicap_init;
 
 	/* NPC Harika gets a bonus on bargain */
-#if !defined(__BORLANDC__)
-	handicap -= g_abenteuer.feilschen_bonus();
-#else
+	SKRIPT_STATT(handicap -= g_abenteuer.feilschen_bonus())
 #if FIX_0078
 	/* Fix 78: Harika hilft nur, wenn sie in der aktiven Gruppe und handlungsfaehig ist */
 	if ((get_hero(6)->npc_id == NPC_HARIKA) && (get_hero(6)->group_id == gs_active_group_id) && check_hero(get_hero(6))) {
@@ -819,7 +814,6 @@ signed int bargain(const struct struct_hero *hero, const signed int items, const
 #endif
 		handicap -= 2;
 	}
-#endif
 
 	/* the more different items you buy, the easier the bargain */
 	handicap += (items == 1) ? 2 :

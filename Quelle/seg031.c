@@ -26,9 +26,6 @@
 #include "seg067.h"
 #include "seg073.h"
 #include "seg097.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 struct tlk_option {
 	signed int txt, goto_state;
@@ -367,18 +364,11 @@ char* load_current_town_gossip(void)
 	ptr = (char**)g_buffer9_ptr3;
 
 	/* get some gossip */
-#if !defined(__BORLANDC__)
-	gossip_id = g_abenteuer.kneipe_geruecht();
-#else
-	gossip_id = get_tavern_gossip();
-#endif
+	gossip_id = SKRIPT_WERT(g_abenteuer.kneipe_geruecht()) get_tavern_gossip();
 
 	/* return the pointer to the gossip (pointers are stored in the first 1000 bytes) */
-#if !defined(__BORLANDC__)
-	return ptr[gossip_id] ? ptr[gossip_id] : ""; /* Serske und vier weitere Orte haben keine Geruechte */
-#else
+	NATIV(if (!ptr[gossip_id]) return "";)	/* Serske und vier weitere Orte haben keine Geruechte */
 	return ptr[gossip_id];
-#endif
 }
 
 char* get_random_tavern_message(void)

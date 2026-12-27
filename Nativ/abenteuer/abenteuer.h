@@ -2,8 +2,8 @@
  * abenteuer.h - Schnittstelle zwischen Basissystem und Abenteuer
  *
  * Das Basissystem (Regeln, Kampf, Magie, Helden, Oberflaeche) kennt keine Orte, Personen und Ereignisse.
- * Es fragt an festen Stellen das geladene Abenteuer: g_abenteuer.<punkt>(...). Das erste Abenteuer ist die
- * Schicksalsklinge (schicksalsklinge.c, benutzt die Module 068-073, 077-091, 109-118).
+ * Laeuft ein Skript (g_skript_da), fragt es an festen Stellen das geladene Abenteuer: g_abenteuer.<punkt>(...). Diese
+ * Stellen stehen als je eine Zeile im Spielcode, siehe Quelle/haken.h. Ohne Skript laeuft dort der Originalcode.
  *
  * Neuer Punkt: hier eintragen, Grundverhalten in abenteuer.c (abenteuer_leer) angeben, im Abenteuer umsetzen.
  * Nicht belegte Punkte bekommen beim Setzen das Grundverhalten; das Basissystem ruft ohne Pruefung auf.
@@ -127,8 +127,8 @@ struct abenteuer {
 	void (*seeereignis)(int art);				/* SEE_* */
 };
 
-extern uint8_t g_trv_journey_random_encounter_stats[14][7];	/* aus der Spieldatei */
-void hero_disappear(struct struct_hero *, const signed int, const signed int);	/* steht in abenteuer.c */
+extern uint8_t g_trv_journey_random_encounter_stats[14][7];	/* seg117.c, aus der Spieldatei */
+void hero_disappear(struct struct_hero *, const signed int, const signed int);	/* seg113.c */
 extern struct abenteuer g_abenteuer;
 extern int g_skript_da;				/* 1 = ein Abenteuer aus Skripten laeuft, 0 = das Original in C */
 void abenteuer_start(void);			/* beim Programmstart: Fassung waehlen und laden */
@@ -199,6 +199,31 @@ const char *abenteuer_neuladen_meldung(void);	/* der letzte Fehler beim Neuladen
 int abenteuer_neu_einlesen(const char *ordner, const char *unten, char *fehler, size_t platz);	/* abenteuer.c: Skripte, Daten, Pruefung. 1 = gelungen */
 
 extern const struct abenteuer abenteuer_leer;
-extern const struct abenteuer abenteuer_schicksalsklinge;
+
+/* ---------- haken.c: was die Haken in Quelle/ (Quelle/haken.h) brauchen und fuer eine Zeile zu lang ist ---------- */
+#include "welt.h"
+extern signed char g_visual_square_aussehen[29];	/* je sichtbarem Feld der Stadt: eigenes Aussehen 0.., -1 = das des Spiels */
+void skript_gespraech(void);
+void skript_schmied_anfang(void);
+void skript_lagerkampf(int dungeon);
+void skript_beginn_ort(void);
+void skript_beginn_zeit(void);	/* spaeter als der Ort: dazwischen laesst init_game_state() Zeit vergehen */
+void skript_fluchtfelder(void);
+signed int skript_dungeon_schritt(void);
+int skript_bildersatz(void);
+void skript_dungeonbilder_pruefen(void);
+void skript_dungeon_eingang(int dungeon, signed int *x, signed int *y, signed int *blick, signed int *ebene);
+void skript_haeuser_laden(void);
+void skript_stadtfarben(void);
+signed int skript_hausbild(signed int art, signed int feld, signed int satz);
+int skript_ort_stelle(void);
+int skript_kreuzung(void);
+struct monster *skript_monsterplatz(void);
+signed int stand_waehlen(void);
+int stand_beginnen(signed int platz, const char *name);
+const char *stand_datei(void);
+uint32_t datei_kopieren(int von, int nach, uint32_t n);
+signed int stand_fertig(int datei);
+signed int spielstand_schreiben(void);		/* seg026.c */
 
 #endif

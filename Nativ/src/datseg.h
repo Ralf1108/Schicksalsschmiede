@@ -5,6 +5,7 @@
 
 #include "hero.h"
 #include "v302de.h"
+#include "haken.h"
 
 /* dummy structs */
 struct c_str_3 { char a[3]; };
@@ -1827,16 +1828,8 @@ extern struct dng_gfxtab g_dng_gfxtab_marble[88];			//ds:0x8a4a; seg067
 extern signed int g_dng_level_changed;			//ds:0x9312; seg075, seg076
 
 extern struct struct_land_route g_land_routes[59];	//ds:0x9dc6; seg093, seg094
-#if !defined(__BORLANDC__)
-#define g_signposts (g_abenteuer.wegweiser)
-#else
 extern struct trv_start_point g_signposts[106];			//ds:0xa0b4; seg093, seg094
-#endif
-#if !defined(__BORLANDC__)
-#define g_harbors (g_abenteuer.haefen)
-#else
 extern struct trv_start_point g_harbors[26];			//ds:0xa3a3; seg064
-#endif
 extern struct struct_point g_town_positions[52];		//ds:0xa43f; seg002, seg063, seg094, seg094
 
 extern struct struct_land_route_tevent g_tevents_tab[156];		//ds:0xa66d; seg094
@@ -2152,13 +2145,7 @@ extern signed int g_temple_god;	// ds:0xe3f8; seg061, seg062
 /* seg063 */
 extern signed char g_sea_travel_passage_type;	// ds:0xe3fa; seg063
 /* seg066 */
-#if defined(__BORLANDC__)
-extern unsigned char *g_town_tex[6];	// ds:0xe414; seg028, seg066
-#else
-#define AUSSEHEN_MAX 16	/* eigene Aussehen von Haeusern je Stadt (gebaeudearten.json), Puffer g_town_tex[6..] */
-extern unsigned char *g_town_tex[6 + AUSSEHEN_MAX];
-extern signed char g_visual_square_aussehen[29];	/* je sichtbarem Feld: eigenes Aussehen 0.., -1 = das des Spiels */
-#endif
+extern unsigned char *g_town_tex[TOWN_TEX__PLATZ];	// ds:0xe414; seg028, seg066
 extern signed int g_entrance_angle;	// ds:0xe412; seg066
 extern signed int g_always_zero2;	// ds:0xe410; seg066
 extern signed int g_always_zero1;	// ds:0xe40e; seg066
@@ -2267,6 +2254,10 @@ extern const char* names_attrib[ATTRIB__END];
 extern const char* names_talent[TA__END];
 extern const char* names_spell[SP__END];
 extern const char* names_mspell[MONSTER_SPELL__END - 1];
+#endif
+
+#if !defined(__BORLANDC__)
+#include "abenteuer.h"
 #endif
 
 #endif

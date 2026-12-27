@@ -34,41 +34,6 @@
 #include "seg026.h"
 #include "seg028.h"
 #include "seg066.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#include "welt.h"
-#include <stdlib.h>
-#endif
-
-#if !defined(__BORLANDC__)
-/* eigene Aussehen der Haeuser dieser Stadt (gebaeudearten.json): je Satz die ganze Datei HOUSEn.NVF in einem
- * eigenen Speicher, nicht im Puffer der Stadtbilder, der dafuer zu klein ist. g_town_tex[6 + satz] zeigt hinein. */
-static void stadt_aussehen_laden(void)
-{
-	dsa_trace_enter(1209, "seg028:stadt_aussehen_laden");
-	static uint8_t *speicher[AUSSEHEN_MAX];
-	signed int s, n, handle, form;
-	uint16_t l;
-
-	n = abenteuer_aussehen_anzahl();
-	for (s = 0; s < AUSSEHEN_MAX; s++) {
-		free(speicher[s]);
-		speicher[s] = NULL;
-		g_town_tex[6 + s] = NULL;
-	}
-	for (s = 0; s < n && s < AUSSEHEN_MAX; s++) {
-		form = abenteuer_aussehen_form(s);
-		if (form < 0 || form > 3 || !(speicher[s] = (uint8_t*)malloc(65000))) continue;
-		abenteuer_aussehen_waehlen(s);
-		handle = load_archive_file(ARCHIVE_FILE_HOUSE1_NVF + form);
-		abenteuer_aussehen_waehlen(-1);
-		if (handle == -1) continue;
-		l = read_archive_file(handle, speicher[s], 65000);
-		close(handle);
-		if (l) g_town_tex[6 + s] = speicher[s];
-	}
-}
-#endif
 
 static signed int g_locations_tab_size = 0;	// ds:0x5eb8
 static signed int g_areadescr_dng_level = 0;	// ds:0x5eba
@@ -108,11 +73,6 @@ void prepare_dungeon_area(void)
 		disable_ani();
 		g_current_ani = -1;
 
-#if !defined(__BORLANDC__)
-		/* 0 = Holz, 1 = Marmor, 2 = Stein */
-		gs_dungeon_gfx_style = g_abenteuer.dungeon(gs_dungeon_id)->bilder;
-		nvf_index = gs_dungeon_gfx_style == DUNGEON_HOLZ ? ARCHIVE_FILE_SHIPSL_NVF : (gs_dungeon_gfx_style == DUNGEON_MARMOR ? ARCHIVE_FILE_MARBLESL_NVF : ARCHIVE_FILE_STONESL_NVF);
-#else
 		nvf_index = (gs_dungeon_id == DUNGEON_ID_TOTENSCHIFF) ? ARCHIVE_FILE_SHIPSL_NVF :
 			(((gs_dungeon_id == DUNGEON_ID_VERFALLENE_HERBERGE) ||
 				(gs_dungeon_id == DUNGEON_ID_RUINE_DES_SCHWARZMAGIERS) ||
@@ -125,17 +85,13 @@ void prepare_dungeon_area(void)
 
 		/* 0 = Holz (Totenschiff), 1 = Marmor, 2 = Stein */
 		gs_dungeon_gfx_style = (nvf_index == ARCHIVE_FILE_SHIPSL_NVF) ? 0 : ((nvf_index == ARCHIVE_FILE_MARBLESL_NVF) ? 1 : 2);
-#endif
 
+		SKRIPT_DAZU(nvf_index = skript_bildersatz())
 		handle = load_archive_file(nvf_index);
 		file_len = offset = 0;
 
 		/* clear palette */
-#if !defined(__BORLANDC__)
-		buf = g_dungeon_bilder = abenteuer_bilderplatz(get_archive_file_length(handle));
-#else
-		buf = g_buffer9_ptr3;
-#endif
+		buf = SKRIPT_WERT(g_dungeon_bilder = abenteuer_bilderplatz(get_archive_file_length(handle))) g_buffer9_ptr3;
 		memset((uint8_t*)buf, 0, 0xc0);
 		wait_for_vsync();
 		set_palette((uint8_t*)buf, 0x80, 0x40);
@@ -149,11 +105,7 @@ void prepare_dungeon_area(void)
 
 		close(handle);
 
-#if !defined(__BORLANDC__)
-		g_buffer11_ptr = (g_dungeon_bilder + offset) - 0xc0L;
-#else
-		g_buffer11_ptr = (g_buffer9_ptr3 + offset) - 0xc0L;
-#endif
+		g_buffer11_ptr = ((SKRIPT_WERT(g_dungeon_bilder) g_buffer9_ptr3) + offset) - 0xc0L;
 
 		/* gs_dungeon_id != 0, also AREA_TYPE_DUNGEON (0) */
 		g_area_prepared = !gs_dungeon_id;
@@ -200,12 +152,7 @@ void prepare_town_area(void)
 	}
 
 	load_tx(ltx_index);
-
-#if !defined(__BORLANDC__)
-	/* eigener Bildersatz je Stadt: beim Wechsel alles neu laden */
-	const signed int neue_bilder = abenteuer_stadtbilder_wechsel();
-	if (neue_bilder) g_area_prepared = AREA_TYPE_NONE;
-#endif
+	NATIV(const signed int neue_bilder = g_skript_da && abenteuer_stadtbilder_wechsel(); if (neue_bilder) g_area_prepared = AREA_TYPE_NONE;)	/* eigener Bildersatz je Stadt */
 
 	if ((g_area_prepared == AREA_TYPE_NONE) || (g_area_prepared == AREA_TYPE_DUNGEON)) { // idea: g_area_prepared != AREA_TYPE_TOWN
 
@@ -243,9 +190,7 @@ void prepare_town_area(void)
 		g_town_tex[3] = arr[1]; // tex_house2
 		g_town_tex[4] = arr[2]; // tex_house3
 		g_town_tex[5] = arr[3]; // tex_house4
-#if !defined(__BORLANDC__)
-		stadt_aussehen_laden();
-#endif
+		SKRIPT_DAZU(skript_haeuser_laden())
 
 		/* load tex_sky */
 		/* tagsueber werden zusaetzlich die Paletten von Gebaeuden und Himmel uebernommen */
@@ -268,13 +213,7 @@ void prepare_town_area(void)
 		{
 			memcpy(gs_palette_floor, g_buffer11_ptr, 0x60);
 		}
-#if !defined(__BORLANDC__)
-		/* der Morgen blendet zu TOWNPAL.DAT, das sind die Farben von Boden und Gebaeuden des Spiels: bei eigenem Satz dessen */
-		if (neue_bilder) {
-			memcpy(g_townpal_buf, g_buffer11_ptr, 0x60);
-			memcpy(g_townpal_buf + 0x60, g_town_tex[0] - 0xc0, 0xc0);
-		}
-#endif
+		NATIV(if (neue_bilder) skript_stadtfarben();)
 
 		g_area_prepared = AREA_TYPE_TOWN;
 	}
@@ -423,11 +362,7 @@ void load_area_description(const signed int type)
 		/* load DAT or DNG file */
 		handle = load_archive_file(f_index + 0x8000);
 
-#if !defined(__BORLANDC__)
-		if (!gs_dungeon_id && (g_abenteuer.stadt_merkmale(gs_town_id) & STADT_BREIT))
-#else
-		if (!gs_dungeon_id && (gs_town_id == TOWN_ID_THORWAL || gs_town_id == TOWN_ID_PREM || gs_town_id == TOWN_ID_PHEXCAER))
-#endif
+		if (SKRIPT_WERT(!gs_dungeon_id && (g_abenteuer.stadt_merkmale(gs_town_id) & STADT_BREIT)) !gs_dungeon_id && (gs_town_id == TOWN_ID_THORWAL || gs_town_id == TOWN_ID_PREM || gs_town_id == TOWN_ID_PHEXCAER))
 		{
 			/* A large city, i.e. x coordinates up to 32 */
 			/* path taken in THORWAL PREM and PHEXCAER */
@@ -584,9 +519,7 @@ void load_map(void)
 
 		read_archive_file(handle, (gs_travel_map_ptr = g_renderbuf_ptr), 64098);
 		close(handle);
-#if !defined(__BORLANDC__)
-		welt_karte(gs_travel_map_ptr);
-#endif
+		SKRIPT_DAZU(welt_karte(gs_travel_map_ptr))
 
 #if defined(__BORLANDC__)
 		if (g_ems_enabled) {

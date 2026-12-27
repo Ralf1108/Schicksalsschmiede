@@ -38,10 +38,6 @@
 #include "seg075.h"
 #include "seg094.h"
 #include "seg097.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#include "welt.h"
-#endif
 
 struct struct_land_route g_land_routes[LROUTE_ID__END - 1]; // ds:0x9dc6
 // towns not connected to any land route: TOWN_ID_OVERTHORN, TOWN_ID_HJALSINGOR, TOWN_ID_GUDDASUNDEN, TOWN_ID_TREBAN, TOWN_ID_ARYN
@@ -153,7 +149,6 @@ int8_t g_signposts_linked_lroute_103[2]; //ds:0xa0ae;
 int8_t g_signposts_linked_lroute_104[2]; //ds:0xa0b0;
 int8_t g_signposts_linked_lroute_105[2]; //ds:0xa0b2;
 
-#if defined(__BORLANDC__)
 struct trv_start_point g_signposts[106] = {
 	{ TOWN_ID_THORWAL            , 1, (uint8_t*)g_signposts_linked_lroute_001 }, //  1
 	{ TOWN_ID_THORWAL            , 2, (uint8_t*)g_signposts_linked_lroute_002 }, //  2
@@ -262,7 +257,6 @@ struct trv_start_point g_signposts[106] = {
 	{ TOWN_ID_LEUCHTTURM_RUNIN   , 2, (uint8_t*)g_signposts_linked_lroute_105 }, // 105
 	{ -1                         , 0, NULL                                    }
 }; // ds:0xa0b4; uint8_t*
-#endif
 
 /* For each of the 25 harbors (see g_harbors), a -1 terminated list of the IDs of the linked sea routes */
 int8_t g_harbors_linked_sea_routes_01[6]; //ds:0xa330
@@ -291,7 +285,6 @@ int8_t g_harbors_linked_sea_routes_23[3]; //ds:0xa397
 int8_t g_harbors_linked_sea_routes_24[6]; //ds:0xa39a
 int8_t g_harbors_linked_sea_routes_25[3]; //ds:0xa3a0
 
-#if defined(__BORLANDC__)
 struct trv_start_point g_harbors[26] = { // a list of the available sea routes for each of the 25 harbors in the game.
 	{ TOWN_ID_THORWAL         , 3, (uint8_t*)g_harbors_linked_sea_routes_01 }, //  1
 	{ TOWN_ID_SERSKE          , 3, (uint8_t*)g_harbors_linked_sea_routes_02 }, //  2
@@ -328,7 +321,6 @@ struct trv_start_point g_harbors[26] = { // a list of the available sea routes f
 #endif
 	{ -1                 , 0, NULL }
 }; // ds:0xa3a3; uint8_t*
-#endif
 struct struct_point g_town_positions[TOWN_ID__END - 1]; // ds:0xa43f
 static struct mouse_action g_action_table_travelmap[35] = {
 	{ 0x55,  0xa4, 0x65, 0xb6, 0x01},
@@ -422,10 +414,8 @@ signed int do_travel_mode(void)
 
 	g_mouse_leftclick_event = 0;
 
-#if !defined(__BORLANDC__)
-an_der_kreuzung:	/* eigene Welt: nach der Ankunft an einer Kreuzung geht die Reise auf der Karte weiter */
-#endif
-	signpost_ptr = &g_signposts[0];
+	NATIV(an_der_kreuzung:)
+	signpost_ptr = SKRIPT_WERT(g_abenteuer.wegweiser) &g_signposts[0];
 
 	do {
 		if (g_request_refresh)
@@ -469,16 +459,10 @@ an_der_kreuzung:	/* eigene Welt: nach der Ankunft an einer Kreuzung geht die Rei
 					}
 
 					gs_trv_signpost_menu_town_ids[i] = gs_town_id;
-#if !defined(__BORLANDC__)
-					if (!welt_kreuzung(gs_town_id)) {	/* dort gibt es kein Zurueck in einen Ort */
-						destinations_tab[i] = get_ttx(613);
-						i++;
-					}
-#else
 					destinations_tab[i] = get_ttx(613); /* "ZURÜCK" */
 					i++;
-#endif
 
+					SKRIPT_DAZU(if (welt_kreuzung(gs_town_id)) i--)	/* dort gibt es kein Zurueck in einen Ort */
 					sprintf(g_text_output_buf, get_ttx(545), get_ttx(235 + gs_town_id)); /* "WOHIN WILLST DU DEINE GRUPPE VON %s AUS SC..." / TEXT.LTX 236..287: Ortsname */
 
 					tw_bak = g_textbox_width;
@@ -494,15 +478,8 @@ an_der_kreuzung:	/* eigene Welt: nach der Ankunft an einer Kreuzung geht die Rei
 
 					set_and_spin_lock();
 
-#if !defined(__BORLANDC__)
-					if (welt_kreuzung(gs_town_id) && tmp2 == -2) {
-						g_mouse_rightclick_event = g_action_id = 0;
-						continue;
-					}
-					if ((i - 1 == tmp2 && !welt_kreuzung(gs_town_id)) || tmp2 == -2)
-#else
-					if (i - 1 == tmp2 || tmp2 == -2)
-#endif
+					SKRIPT_DAZU(if (welt_kreuzung(gs_town_id) && tmp2 == -2) { g_mouse_rightclick_event = g_action_id = 0; continue; })
+					if (SKRIPT_WERT((i - 1 == tmp2 && !welt_kreuzung(gs_town_id)) || tmp2 == -2) i - 1 == tmp2 || tmp2 == -2)
 					{
 						gs_show_travel_map = 0;
 						gs_viewdir = REVERSE_VIEWDIR(gs_viewdir);
@@ -512,23 +489,14 @@ an_der_kreuzung:	/* eigene Welt: nach der Ankunft an einer Kreuzung geht die Rei
 					route_id = signpost_ptr->linked_travel_routes[tmp2];
 					gs_journey_destination_town_id = gs_trv_signpost_menu_town_ids[tmp2];
 
-#if !defined(__BORLANDC__)
-					if (g_abenteuer.weg_gesperrt(route_id)) {
-#else
-					if (!get_current_season() && (
+					if (SKRIPT_WERT(g_abenteuer.weg_gesperrt(route_id)) !get_current_season() && (
 						route_id == LROUTE_ID_OTTARJE_ORVIL
 						|| route_id == LROUTE_ID_FELSTEYN_ORKANGER
 						|| route_id == LROUTE_ID_RYBON_THOSS
 						|| route_id == LROUTE_ID_SKJAL_ORVIL
 						|| route_id == LROUTE_ID_SKELELLE_PHEXCAER
 					)) {
-#endif
-#if !defined(__BORLANDC__)
-						if (welt_da()) {	/* das Skript hat selbst geantwortet */
-							if (welt_kreuzung(gs_town_id)) goto an_der_kreuzung;
-							break;
-						}
-#endif
+						SKRIPT_DAZU(if (welt_da()) { if (welt_kreuzung(gs_town_id)) goto an_der_kreuzung; break; })	/* das Skript hat selbst geantwortet */
 						/* routes not available in winter */
 						GUI_input(get_tx(69), 0); /* "IM WINTER IST DIESE STRECKE LEBENSGEFÄHRLICH. IHR KÖNNT SIE NICHT B..." */
 						break;
@@ -543,33 +511,13 @@ an_der_kreuzung:	/* eigene Welt: nach der Ankunft an einer Kreuzung geht die Rei
 						(g_land_routes[signpost_ptr->linked_travel_routes[tmp2] - 1].town_id_1 == gs_town_id ? 0 : 1));
 					g_wallclock_update = 0;
 
-#if !defined(__BORLANDC__)
-					g_abenteuer.weg_abzweig();
-#else
+					SKRIPT_STATT(g_abenteuer.weg_abzweig())
 					if (g_journey_crosslink_status)
 					{
 						TM_do_journey_crosslink();
 					}
-#endif
 
-#if !defined(__BORLANDC__)
-					{
-						const signed int ziel = gs_journey_direction == JOURNEY_DIRECTION_BACKWARD ? gs_town_id : gs_journey_destination_town_id;
-
-						if (welt_kreuzung(ziel) && !gs_travel_detour && g_game_state == GAME_STATE_MAIN) {
-							const signed int angekommen = ziel != gs_town_id;
-
-							gs_town_id = gs_town_typeindex = ziel;
-							gs_current_signpost_typeindex = 1;
-							set_town_marker_and_textbox(ziel);
-							g_mouse_rightclick_event = g_mouse_leftclick_event = g_action_id = 0;
-							if (angekommen) g_abenteuer.kreuzung_ankunft(ziel);
-							if (!gs_travel_detour && g_game_state == GAME_STATE_MAIN) goto an_der_kreuzung;
-							if (gs_travel_detour) DNG_enter_dungeon(gs_travel_detour);
-							break;
-						}
-					}
-#endif
+					SKRIPT_DAZU(if ((i = skript_kreuzung()) == 1) goto an_der_kreuzung; if (i) break)
 					if (gs_journey_direction == JOURNEY_DIRECTION_BACKWARD)
 					{
 						if (gs_travel_detour && gs_travel_detour != 99)
@@ -618,11 +566,7 @@ an_der_kreuzung:	/* eigene Welt: nach der Ankunft an einer Kreuzung geht die Rei
 						}
 					}
 
-#if !defined(__BORLANDC__)
-					if (town_id == -1 && !welt_da() && (tmp1 = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_travelmap)))
-#else
-					if (town_id == -1 && (tmp1 = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_travelmap)))
-#endif
+					if (SKRIPT_WERT_WENN(welt_da(), 0) town_id == -1 && (tmp1 = get_mouse_action(g_mouse_posx, g_mouse_posy, g_action_table_travelmap)))
 					{
 						town_id = tmp1 + 51; /* Kartengebiete: MAPTEXT.LTX 52..68 */
 					}

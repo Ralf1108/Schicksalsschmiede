@@ -30,9 +30,6 @@
 #include "seg096.h"
 #include "seg097.h"
 #include "seg105.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 /**
  * \brief   compress enemies
@@ -243,12 +240,7 @@ void FIG_split_ap(void)
 
 		if (g_enemy_sheets[i].monster_id) {
 
-#if !defined(__BORLANDC__)
-			/* eigene Monster zaehlen als ihr Vorbild, der Spielstand kennt nur die 78 des Spiels */
-			if (gs_known_monsters[abenteuer_monster_bekannt(g_enemy_sheets[i].monster_id)]) {
-#else
-			if (gs_known_monsters[g_enemy_sheets[i].monster_id]) {
-#endif
+			if (gs_known_monsters[SKRIPT_WERT(abenteuer_monster_bekannt(g_enemy_sheets[i].monster_id)) g_enemy_sheets[i].monster_id]) {
 
 				/* monster type is already known */
 				known_ap = g_enemy_sheets[i].first_ap / 10;
@@ -265,11 +257,7 @@ void FIG_split_ap(void)
 
 		if (g_enemy_sheets[i].monster_id) {
 
-#if !defined(__BORLANDC__)
-			gs_known_monsters[abenteuer_monster_bekannt(g_enemy_sheets[i].monster_id)] = 1;
-#else
-			gs_known_monsters[g_enemy_sheets[i].monster_id] = 1;
-#endif
+			gs_known_monsters[SKRIPT_WERT(abenteuer_monster_bekannt(g_enemy_sheets[i].monster_id)) g_enemy_sheets[i].monster_id] = 1;
 		}
 	}
 

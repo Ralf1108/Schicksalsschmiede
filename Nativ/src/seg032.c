@@ -59,9 +59,6 @@
 #if FIX_0379
 #include "seg041.h"
 #endif
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 signed int g_fig_dropped_counter = 0;	// ds:0x5f12
 static signed int g_fig_all_heroes_withdrawn = 0; // ds:0x5f14
@@ -769,12 +766,8 @@ void FIG_do_round(void)
 										/* REMARK: here the original passes object_id as a char (mov al,..; push ax),
 										 * as if this call saw a prototype with a char parameter. Attic's C code
 										 * obviously had differing prototypes, which C allows and C++ does not. */
-#if defined(__BORLANDC__)
+										NATIV(FIG_set_cb_object(y, x, (signed char)p_fighter->object_id); if (0))	/* WebAssembly bricht Aufrufe ueber einen fremden Funktionstyp ab */
 										((void (*)(const signed int, const signed int, const signed char))FIG_set_cb_object)(y, x, p_fighter->object_id);
-#else
-										/* gleiche Wirkung ohne Umweg: WebAssembly bricht Aufrufe ueber einen fremden Funktionstyp ab */
-										FIG_set_cb_object(y, x, (signed char)p_fighter->object_id);
-#endif
 									} else {
 										/* otherwise, set the square in the cb to 0 (free) */
 										FIG_set_cb_object(p_fighter->cby, p_fighter->cbx, 0);
@@ -1118,14 +1111,7 @@ signed int do_fight(const signed int fight_id)
 	gs_gardianum_used_ae = 0;
 #endif
 
-#if !defined(__BORLANDC__)
-	{
-		const signed int ausfall = g_abenteuer.kampf_ausfall(fight_id);
-		if (ausfall != -1) {
-			return ausfall;
-		}
-	}
-#else
+	SKRIPT_STATT(const signed int ausfall = g_abenteuer.kampf_ausfall(fight_id); if (ausfall != -1) return ausfall)
 #if !FIX_0362
 	if (gs_dng15_took_cursed_money) {
 		return 0;
@@ -1136,7 +1122,6 @@ signed int do_fight(const signed int fight_id)
 	if (gs_dng15_took_cursed_money && (gs_dungeon_id == DUNGEON_ID_HYGGELIKS_RUINE)) {
 		return 3;
 	}
-#endif
 #endif
 
 	if (!count_fight_enemies(fight_id)) {
@@ -1152,17 +1137,9 @@ signed int do_fight(const signed int fight_id)
 
 	/* set some pointers */
 	g_scenario_buf = (struct scenario*)(((HugePt)g_buffer8_ptr) + 64100L);
-#if defined(__BORLANDC__)
 	g_monster_dat_buf = (struct monster*)(((HugePt)g_scenario_buf) + sizeof(struct scenario));
 	g_current_fight = (struct fight*)(((HugePt)g_monster_dat_buf) + 79L * sizeof(struct monster));
-#else
-	/* eigener Speicher, damit hinter den 79 des Spiels die eigenen Monster des Abenteuers Platz haben */
-	{
-		static struct monster monster_platz[MONSTER_ID__PLATZ];
-		g_current_fight = (struct fight*)(((HugePt)g_scenario_buf) + sizeof(struct scenario) + 79L * sizeof(struct monster));
-		g_monster_dat_buf = monster_platz;
-	}
-#endif
+	SKRIPT_DAZU(g_monster_dat_buf = skript_monsterplatz())
 
 	read_fight_lst(fight_id);
 
@@ -1228,10 +1205,7 @@ signed int do_fight(const signed int fight_id)
 	handle = load_archive_file(ARCHIVE_FILE_MONSTER_DAT);
 	read_archive_file(handle, (uint8_t*)g_monster_dat_buf, 79 * sizeof(struct monster));
 	close(handle);
-#if !defined(__BORLANDC__)
-	/* eigene Monster des Abenteuers hinter denen des Spiels */
-	abenteuer_monster();
-#endif
+	SKRIPT_DAZU(abenteuer_monster())
 
 	/* clear all dropped weapons */
 	g_fig_dropped_counter = 0;
@@ -1314,15 +1288,12 @@ signed int do_fight(const signed int fight_id)
 				FIG_latecomers();
 			}
 
-#if !defined(__BORLANDC__)
-			g_abenteuer.kampf_runde();
-#else
+			SKRIPT_STATT(g_abenteuer.kampf_runde())
 			if ((fight_id == FIGHT_ID_DFIN28) && (g_fight_round >= 10)) {
 
 				/* This fight ends after 10 rounds (g_fight_round has already been incremented) */
 				g_in_fight = 0;
 			}
-#endif
 		}
 	}
 
@@ -1366,11 +1337,7 @@ signed int do_fight(const signed int fight_id)
 			/* GAME_STATE is neither GAME_STATE_FIGQUIT nor GAME_STATE_MAIN. Does that mean that the fight is lost??
 			 * Yes: FIG_fight_continues() sets GAME_STATE_DEAD if no hero can fight any more. */
 
-#if !defined(__BORLANDC__)
-			if (!(g_abenteuer.kampf_merkmale(fight_id) & KAMPF_ZWEIKAMPF) && count_heroes_available()) {
-#else
-			if ((fight_id != FIGHT_ID_F144) && count_heroes_available()) {
-#endif
+			if ((SKRIPT_WERT(!(g_abenteuer.kampf_merkmale(fight_id) & KAMPF_ZWEIKAMPF)) fight_id != FIGHT_ID_F144) && count_heroes_available()) {
 
 				g_game_state = GAME_STATE_MAIN;
 

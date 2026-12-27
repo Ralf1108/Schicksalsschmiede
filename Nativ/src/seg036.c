@@ -34,9 +34,6 @@
 #include "seg039.h"
 #include "seg041.h"
 #include "seg106.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 static const signed char g_af_spell_list[11] = {
 	SP_FULMINICTUS_DONNERKEIL,
@@ -960,10 +957,7 @@ void AFIG_hero_turn(struct struct_hero *hero, const signed int hero_pos, signed 
 
 	if (hero->npc_id > 0) {
 
-#if !defined(__BORLANDC__)
-		g_abenteuer.nsc_kampfzug(hero, hero_pos);
-
-#else
+		SKRIPT_STATT(g_abenteuer.nsc_kampfzug(hero, hero_pos))
 		if (hero->npc_id == NPC_NARIELL) {
 
 			/* equip LONGBOW and ARROWS in the first round,
@@ -1031,7 +1025,6 @@ void AFIG_hero_turn(struct struct_hero *hero, const signed int hero_pos, signed 
 
 		}
 
-#endif
 		/* the NPC (slot 6) is the only hero who can still fight -> flee */
 		if (FIG_get_first_active_hero() == 6) {
 
@@ -1118,11 +1111,7 @@ void AFIG_hero_turn(struct struct_hero *hero, const signed int hero_pos, signed 
 				(hero->typus >= HERO_TYPE_HEXE)		/* spellcaster */
 				&& (hero->ae > 10)	/* AE > 10 */
 				&& (try_autospell != 0)
-#if !defined(__BORLANDC__)
-				&& !(g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF)
-#else
-				&& (g_current_fight_id != FIGHT_ID_F144)	/* not in the final fight */
-#endif
+				&& (SKRIPT_WERT(!(g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF)) g_current_fight_id != FIGHT_ID_F144)	/* not in the final fight */
 #if FIX_0385
 				/* Fix 385: ein NSC (Curian) zaubert auch im normalen Kampf, nicht nur im Computerkampf mit Magie */
 				&& (g_autofight_magic || (hero->npc_id > 0))

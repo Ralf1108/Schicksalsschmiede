@@ -82,9 +82,7 @@ static void (*g_travel_event_handlers[146])(void) = {
 	tevent_141, tevent_142,	tevent_143, tevent_144,	tevent_145,
 }; // ds:0xaeea,
 
-#if defined(__BORLANDC__)
 signed char g_travel_event_active = 0; // ds:0xb132
-#endif
 
 static signed int g_travel_event_id = -1; // ds:0xb133
 

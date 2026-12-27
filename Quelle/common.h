@@ -526,13 +526,6 @@ enum {
 	MONSTER_ID__END                 = 78
 };
 
-#if defined(__BORLANDC__)
-#define MONSTER_ID__PLATZ 78
-#else
-/* Platz fuer Monster: MONSTER.DAT hat 79 Saetze, dahinter die eigenen eines Abenteuers (SKRIPT_EIGENE_MONSTER in Nativ/abenteuer/skript.h) */
-#define MONSTER_ID__PLATZ (79 + 40)
-#endif
-
 enum {
 	MONSTER_SPELL_NONE                    =  0, // 0x00
 	MONSTER_SPELL_VERWANDLUNG_BEENDEN     =  1, // 0x01
@@ -2183,12 +2176,6 @@ enum {
 	ITEM_ID_20_KLETTERHAKEN                   = 253, /* 20 climbing hooks */
 	ITEM_ID__END                              = 254
 };
-#if defined(__BORLANDC__)
-#define ITEM_ID__PLATZ 254
-#else
-/* Platz fuer Gegenstaende: dahinter die eigenen eines Abenteuers (SKRIPT_EIGENE_GEGENSTAENDE in Nativ/abenteuer/skript.h) */
-#define ITEM_ID__PLATZ (254 + 256)
-#endif
 
 enum {
 	ITEM_SPRITE_ID_SCHWERT                  =   0,

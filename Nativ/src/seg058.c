@@ -43,9 +43,6 @@
 #include "seg103.h"
 #include "seg104.h"
 #include "seg105.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 struct smith_descr g_smith_descr_table[42]; // ds:0x6c10
 static struct c_str_5 g_smith_str_money_h = { "H %d" }; // ds:0x6c64
@@ -537,10 +534,6 @@ void do_smith(void)
 		return;
 	}
 
-#if !defined(__BORLANDC__)
-	if (gs_smith_kicked_flags[gs_town_typeindex] ||
-		gs_smith_flogged_flags[gs_town_typeindex] || g_abenteuer.schmied_zu(gs_town_typeindex)) {
-#else
 #if !FIX_0337
 	if (gs_smith_kicked_flags[gs_town_typeindex] ||
 		gs_smith_flogged_flags[gs_town_typeindex] ||
@@ -548,8 +541,7 @@ void do_smith(void)
 #else
 	/* Fix 337: Gurthag bleibt nach dem Kellerausgang nutzbar; beim Reden kommt weiter sein Kellerausgang-Dialog (Osterpatch NRS) */
 	if (gs_smith_kicked_flags[gs_town_typeindex] ||
-		gs_smith_flogged_flags[gs_town_typeindex]) {
-#endif
+		(SKRIPT_WERT_WENN(g_abenteuer.schmied_zu(gs_town_typeindex), 1) gs_smith_flogged_flags[gs_town_typeindex])) {
 #endif
 
 		talk_smith();
@@ -637,18 +629,10 @@ void TLK_schmied(const signed int state)
 {
 	dsa_trace_enter(478, "seg058:TLK_schmied");
 	if (!state) {
-#if !defined(__BORLANDC__)
-		g_dialog_next_state = g_abenteuer.schmied_anfang(gs_town_typeindex);
-		if (gs_smith_kicked_flags[gs_town_typeindex]) {
-			g_dialog_next_state = 1;
-		} else if (g_dialog_next_state == -1) {
-			g_dialog_next_state = 4;
-		}
-#else
+		SKRIPT_STATT(skript_schmied_anfang())
 		g_dialog_next_state = (gs_smith_kicked_flags[gs_town_typeindex] ? 1 :
 					(gs_town_typeindex == 17 ? 27 :
 					(gs_town_typeindex == 1 && gs_dng14_cellarexit_flag ? 28 : 4)));
-#endif
 	} else if (state == 1) {
 		g_dialog_next_state = (gs_smith_flogged_flags[gs_town_typeindex] ? 2 : 3);
 	} else if (state == 3) {
@@ -660,11 +644,8 @@ void TLK_schmied(const signed int state)
 		gs_smith_kicked_flags[gs_town_typeindex] = 1;
 	} else if (state == 19 || state == 31) {
 		g_price_modificator = 3;
-#if !defined(__BORLANDC__)
-	} else {
-		g_abenteuer.schmied_schritt(state);
-#else
-	} else if (state == 30) {
+	} SKRIPT_SONST_WENN(1, g_abenteuer.schmied_schritt(state))
+	else if (state == 30) {
 
 		DNG_enter_dungeon(DUNGEON_ID_ZWINGFESTE);
 
@@ -672,6 +653,5 @@ void TLK_schmied(const signed int state)
 		gs_x_bak = gs_x = 11;
 		gs_y_bak = gs_y = 2;
 		gs_viewdir = SOUTH;
-#endif
 	}
 }

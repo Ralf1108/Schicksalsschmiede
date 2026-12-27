@@ -36,9 +36,6 @@
 #include "seg045.h"
 #include "seg096.h"
 #include "seg098.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 static struct viewdir_offsets8s g_fig_viewdir_inverse_offsets2 = { { { -1, 0 }, { 0, 1 }, { 1, 0 }, { 0, -1 } } }; // ds:0x6178
 static const char g_string_casts_spell[14] = "%s ZAUBERT %s"; // ds:0x6180
@@ -283,11 +280,7 @@ void FIG_do_hero_action(struct struct_hero* hero, const signed int hero_pos)
 			}
 
 			/* after destroying the orc statuette between Oberorken and Felsteyn, dwarfs get a AT+1 bonus against orcs */
-#if !defined(__BORLANDC__)
-			if (!target_is_hero) {
-				atpa += g_abenteuer.kampf_vorteil(hero, p_target_enemy);
-			}
-#else
+			SKRIPT_STATT(if (!target_is_hero) atpa += g_abenteuer.kampf_vorteil(hero, p_target_enemy))
 			if (gs_tevent071_orcstatue &&
 				(hero->typus == HERO_TYPE_ZWERG) &&
 				!target_is_hero &&
@@ -295,7 +288,6 @@ void FIG_do_hero_action(struct struct_hero* hero, const signed int hero_pos)
 			{
 				atpa++;
 			}
-#endif
 
 			/* spell_dunkelheit is active -> AT-4 */
 			if (gs_ingame_timers[INGAME_TIMER_DARKNESS]) {
@@ -931,11 +923,7 @@ void FIG_do_hero_action(struct struct_hero* hero, const signed int hero_pos)
 
 			/* cast a spell */
 
-#if !defined(__BORLANDC__)
-			if (g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) {
-#else
-			if (g_current_fight_id == FIGHT_ID_F144) {
-#endif
+			if (SKRIPT_WERT(g_abenteuer.kampf_merkmale(g_current_fight_id) & KAMPF_ZWEIKAMPF) g_current_fight_id == FIGHT_ID_F144) {
 				/* No spells allowed in the final fight -> instant death */
 
 				sub_hero_le(hero, hero->le + 1);

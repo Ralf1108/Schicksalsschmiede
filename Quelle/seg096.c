@@ -32,13 +32,6 @@
 #include "seg029.h"
 #include "seg096.h"
 #include "seg097.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-/* eigene Monster eines Abenteuers (ab 79) haben ihr Geschlecht nicht in der Tabelle des Spiels */
-#define MONSTER_GENUS(id) ((id) < MONSTER_ID__END ? g_monster_name_genders[id] : abenteuer_monster_genus(id))
-#else
-#define MONSTER_GENUS(id) g_monster_name_genders[id]
-#endif
 
 enum{
 	GRAMMAR_ARTICLE_ID_DER       = 0,

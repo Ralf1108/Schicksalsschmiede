@@ -34,18 +34,13 @@
 #include "seg098.h"
 #include "seg103.h"
 #include "seg105.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
-#if defined(__BORLANDC__)
 static const signed int g_dcampfights[4] = {
 	FIGHT_ID_DCAMPFIGHT1,
 	FIGHT_ID_DCAMPFIGHT2,
 	FIGHT_ID_DCAMPFIGHT3,
 	FIGHT_ID_DCAMPFIGHT4
 }; // ds:0x66e2
-#endif
 
 signed char g_area_camp_guards[3];	// ds:0xe3de
 signed char g_area_camp_magicstatus[7];	// ds:0xe3e1
@@ -309,14 +304,8 @@ void do_area_camp(void)
 							g_fig_initiative = 1;
 							g_fig_discard = 1;
 
-#if !defined(__BORLANDC__)
-							{
-								const signed int lagerkampf = g_abenteuer.lagerkampf(1);
-								if (lagerkampf) do_fight(lagerkampf);
-							}
-#else
+							SKRIPT_STATT(skript_lagerkampf(1))
 							do_fight(g_dcampfights[random_schick(4) - 1]);
-#endif
 #if FIX_0313
 							gs_camp_incident = -1;
 #endif

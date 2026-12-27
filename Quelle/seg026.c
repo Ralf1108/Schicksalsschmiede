@@ -37,10 +37,6 @@
 #include "seg028.h"
 #include "seg097.h"
 #include "seg106.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#include "welt.h"
-#endif
 
 extern const char g_str_temp_fmt[];
 const char *g_str_temp_fmt_ptr = &g_str_temp_fmt[0]; // ds:0x4c88
@@ -503,9 +499,7 @@ void load_tx(const signed int index)
 	split_textbuffer((char**)g_tx_index, g_buffer7_ptr, archive_file_len);
 
 	g_tx_file_index = index;
-#if !defined(__BORLANDC__)
-	welt_texte(index);
-#endif
+	SKRIPT_DAZU(welt_texte(index))
 }
 
 /* laedt eine Textdatei in g_buffer8_ptr, Zeiger nach g_tx2_index (get_tx2()) */
@@ -636,22 +630,6 @@ void prepare_sg_name(char *dst, char *src)
  *
  * \return  1 = geladen, 0 = abgebrochen ("KEINEN"/ESC), -1 = Datei fehlt (der Aufrufer fragt dann erneut)
  */
-#if !defined(__BORLANDC__)
-/* Kopiert n Bytes von einer Datei in die andere, in Stuecken durch g_renderbuf_ptr. Das Original las jede Datei
- * des Spielstands in einem Zug und nahm dabei nur 16 Bit der Laenge: mehr als 64 KB gingen nicht. Ergebnis: kopierte Bytes */
-static uint32_t datei_kopieren(const signed int von, const signed int nach, uint32_t n)
-{
-	uint32_t ganz = 0;
-	while (n) {
-		const unsigned int stueck = n > 32000 ? 32000 : (unsigned int)n;
-		const int gelesen = _read(von, g_renderbuf_ptr, stueck);
-		if (gelesen <= 0 || write(nach, g_renderbuf_ptr, (unsigned int)gelesen) != gelesen) break;
-		ganz += (uint32_t)gelesen; n -= (uint32_t)gelesen;
-	}
-	return ganz;
-}
-#endif
-
 signed int load_game_state(void)
 {
 #if defined(__BORLANDC__)
@@ -674,41 +652,14 @@ signed int load_game_state(void)
 
 	retval = 0;
 
+	NATIV(const int neu = abenteuer_neu_beginnen();)	/* 1 = eigenes Abenteuer: Gruppe aus START.GAM, danach sein Anfang */
 	/* select a game state */
-#if !defined(__BORLANDC__)
-	const int neu = abenteuer_neu_beginnen();	/* eigenes Abenteuer: Gruppe aus START.GAM, danach sein Anfang */
-	if (neu) {
-		answer = 0;
-	} else
-#endif
-#if !defined(__BORLANDC__)
-	{
-		/* Schicksalsklinge: Helden, die in einem eigenen Abenteuer waren, koennen in diesen Spielstand zurueckkehren */
-		signed int mehr = abenteuer_rueckkehrer() ? 7 : 6;
-
-		for (;;) {
-			answer = GUI_radio(get_ttx(0), (signed char)mehr, g_savegame_names[0], /* "WELCHEN ALTEN SPIELSTAND WOLLEN SIE LADEN ?" */
-					g_savegame_names[1], g_savegame_names[2],
-					g_savegame_names[3], g_savegame_names[4],
-					get_ttx(737), "HELDEN ZUR\x9a" "CKHOLEN") - 1; /* "KEINEN" */
-			if (answer != 6) break;
-			if (abenteuer_rueckkehr_waehlen()) mehr = 6;
-		}
-	}
-#else
-	answer = GUI_radio(get_ttx(0), 6, g_savegame_names[0], /* "WELCHEN ALTEN SPIELSTAND WOLLEN SIE LADEN ?" */
+	answer = NATIV_WERT(neu ? 0 : stand_waehlen()) GUI_radio(get_ttx(0), 6, g_savegame_names[0], /* "WELCHEN ALTEN SPIELSTAND WOLLEN SIE LADEN ?" */
 			g_savegame_names[1], g_savegame_names[2],
 			g_savegame_names[3], g_savegame_names[4],
 			get_ttx(737)) - 1; /* "KEINEN" */
-#endif
 
-#if !defined(__BORLANDC__)
-	/* eigenes Abenteuer: ohne geladenen Stand gaebe es beim Start keine Helden, denn den Tempel zum Zusammenstellen der Gruppe hat es nicht.
-	 * -1 laesst die Startschleife in main_cont() noch einmal fragen. */
-	if (g_pregame_state && abenteuer_eigenstaendig() && (answer == -2 || answer == 5)) {
-		return -1;
-	}
-#endif
+	SKRIPT_DAZU(if (g_pregame_state && abenteuer_eigenstaendig() && (answer == -2 || answer == 5)) return -1)	/* ohne Stand gaebe es dort keine Helden: noch einmal fragen */
 	/* sanity check if answer is in range */
 	if (answer != -2 && answer != 5) {
 
@@ -724,12 +675,7 @@ signed int load_game_state(void)
 			return retval;
 		}
 
-#if !defined(__BORLANDC__)
-		if (!neu && !abenteuer_passt(handle_sg)) {
-			close(handle_sg);
-			return -1;
-		}
-#endif
+		NATIV(if (!neu && !abenteuer_passt(handle_sg)) { close(handle_sg); return -1; })
 		call_mouse_bg();
 
 		/* something ani related */
@@ -789,12 +735,7 @@ signed int load_game_state(void)
 		/* create for each saved file in gam a file in TEMP */
 		for (i = 0; i < 286; i++) {
 
-#if !defined(__BORLANDC__)
-			if (neu && g_saved_files_buf[i]) {	/* alles ausser der Gruppe kommt frisch aus dem Archiv */
-				lseek(handle_sg, (long)g_saved_files_buf[i], SEEK_CUR);	/* ganze 32 Bit: Dateien eigener Abenteuer duerfen groesser als 64 KB sein */
-				continue;
-			}
-#endif
+			NATIV(if (neu && g_saved_files_buf[i]) { lseek(handle_sg, (long)g_saved_files_buf[i], SEEK_CUR); continue; })	/* alles ausser der Gruppe kommt frisch aus dem Archiv */
 			if (g_saved_files_buf[i]) {
 
 				/* write file content to TEMP */
@@ -803,19 +744,14 @@ signed int load_game_state(void)
 				/* TODO: should be O_BINARY | O_WRONLY */
 				handle = _creat(g_text_output_buf, 0);
 
-#if !defined(__BORLANDC__)
-				datei_kopieren(handle_sg, handle, g_saved_files_buf[i]);
-#else
+				NATIV(datei_kopieren(handle_sg, handle, g_saved_files_buf[i] & 0xffff0000);)
 				_read(handle_sg, g_renderbuf_ptr, (uint16_t)g_saved_files_buf[i]);
 				write(handle, g_renderbuf_ptr, (uint16_t)g_saved_files_buf[i]);
-#endif
 				close(handle);
 			}
 		}
 
-#if !defined(__BORLANDC__)
-		abenteuer_lesen();
-#endif
+		NATIV(abenteuer_lesen();)
 		/* clear the heroes */
 		hero_i = get_hero(0);
 		for (i = 0; i <= 6; i++, hero_i++) {
@@ -825,12 +761,7 @@ signed int load_game_state(void)
 		hero_i = (struct struct_hero*)g_renderbuf_ptr;
 
 		do {
-#if !defined(__BORLANDC__)
-			/* eigenes Abenteuer: Gegenstaende auf ihre heutigen Nummern, beim Neubeginn vielleicht die Helden aus der Uebergabe */
-			length_hero = abenteuer_held_lesen(handle_sg, hero_i);
-#else
-			length_hero = _read(handle_sg, (uint8_t*)hero_i, sizeof(struct struct_hero));
-#endif
+			length_hero = NATIV_WERT(abenteuer_held_lesen(handle_sg, hero_i)) _read(handle_sg, (uint8_t*)hero_i, sizeof(struct struct_hero));
 
 			if (length_hero != 0) {
 
@@ -911,21 +842,15 @@ signed int load_game_state(void)
 			g_new_menu_icons[6] = g_new_menu_icons[7] = g_new_menu_icons[8] = MENU_ICON_NONE;
 		}
 
-#if !defined(__BORLANDC__)
-		if (neu) abenteuer_anfang();
-#endif
+		NATIV(if (neu) abenteuer_anfang();)
 		load_area_description(2);
-#if !defined(__BORLANDC__)
-		if (!neu) abenteuer_geladen();
-#endif
+		NATIV(if (!neu) abenteuer_geladen();)
 
 		g_update_statusline = sl_bak;
 		g_ani_enabled = ani_bak;
 
 		call_mouse();
-#if !defined(__BORLANDC__)
-		abenteuer_rueckkehr();
-#endif
+		NATIV(abenteuer_rueckkehr();)
 	}
 
 	return retval;
@@ -953,20 +878,12 @@ static signed int speichern_ohne_ap(void)
 }
 #endif
 
-#if !defined(__BORLANDC__)
-/* Der Spielstand entsteht als <Name>.NEU und ersetzt den alten erst, wenn er ganz geschrieben ist. Scheitert etwas (Platte voll),
- * raeumt save_game_state() auf: der alte Stand, sein Name in der Liste und die AP der Helden bleiben, wie sie waren. */
-static struct { char datei[24]; signed int platz; char name[9]; int32_t ap[6]; } g_neuer_stand;
-static signed int spielstand_schreiben(void);
-#define save_game_state spielstand_schreiben
-#endif
-
 /**
  * \brief   writes a game state file
  *
  * \return              1 = OK, 0 = error
  */
-signed int save_game_state(void)
+signed int SPIELSTAND_SCHREIBEN(void)
 {
 #if defined(__BORLANDC__)
 	signed int handle_sg;
@@ -1067,27 +984,12 @@ signed int save_game_state(void)
 			}
 		} while (flag != 0);
 
-#if !defined(__BORLANDC__)
-		/* Erst die Merker des Abenteuers nach TEMP. Geht das nicht, bleibt der alte Spielstand stehen */
-		load_area_description(1);
-		if (!abenteuer_sichern()) {
-			GUI_output(get_ttx(348)); /* "SPEICHERFEHLER!@EVENTUELL DISKETTE VOLL?@FUNKTION WIRD ABGEBROCHEN!" */
-			return 0;
-		}
-#endif
-#if !defined(__BORLANDC__)
-		g_neuer_stand.platz = slot;
-		memcpy(g_neuer_stand.name, g_savegame_names[slot], sizeof(g_neuer_stand.name));
-		for (tw_bak = 0; tw_bak < 6; tw_bak++) g_neuer_stand.ap[tw_bak] = get_hero(tw_bak)->ap;
-		prepare_sg_name(g_neuer_stand.datei, g_text_input_buf);
-		strcat(g_neuer_stand.datei, ".NEU");
-#endif
+		NATIV(if (!stand_beginnen(slot, g_text_input_buf)) return 0;)
 		/* delete the previous file of that slot */
 		prepare_sg_name(g_text_output_buf, g_savegame_names[slot]);
 		strcat(g_text_output_buf, g_savegame_suffix2);
-#if defined(__BORLANDC__)
+		NATIV(if (0))	/* erst stand_fertig() ersetzt den alten */
 		unlink(g_text_output_buf);
-#endif
 		strcpy(g_savegame_names[slot], g_text_input_buf);
 
 		/* create a CHR-file for each hero in TEMP */
@@ -1131,9 +1033,7 @@ signed int save_game_state(void)
 
 		prepare_sg_name(g_text_output_buf, g_savegame_names[slot]);
 		strcat(g_text_output_buf, g_savegame_suffix3);
-#if !defined(__BORLANDC__)
-		strcpy(g_text_output_buf, g_neuer_stand.datei);
-#endif
+		NATIV(strcpy(g_text_output_buf, stand_datei());)
 
 		/* TODO: should be O_BINARY | O_RWONLY */
 		while ((handle_sg = _creat(g_text_output_buf, 0)) == -1) {
@@ -1190,15 +1090,7 @@ signed int save_game_state(void)
 
 				handle = load_archive_file(tw_bak + 0x8000);
 				g_saved_files_buf[tw_bak] = get_archive_file_length(handle);
-#if !defined(__BORLANDC__)
-				{
-					const uint32_t ganz = datei_kopieren(handle, handle_sg, g_saved_files_buf[tw_bak]);
-					close(handle);
-					filepos += ganz;
-					len = ganz == g_saved_files_buf[tw_bak] ? 0 : 1;
-				}
-				if (len) {
-#else
+				NATIV(filepos += datei_kopieren(handle, handle_sg, g_saved_files_buf[tw_bak] & 0xffff0000);)
 				_read(handle, g_renderbuf_ptr, (uint16_t)g_saved_files_buf[tw_bak]);
 				close(handle);
 
@@ -1206,7 +1098,6 @@ signed int save_game_state(void)
 				filepos += len;
 
 				if ((uint16_t)g_saved_files_buf[tw_bak] != len) {
-#endif
 					GUI_output(get_ttx(348)); /* "SPEICHERFEHLER!@EVENTUELL DISKETTE VOLL?@FUNKTION WIRD ABGEBROCHEN!" */
 					close(handle_sg);
 					return 0;
@@ -1216,19 +1107,11 @@ signed int save_game_state(void)
 
 		/* skip back to the start of the offset of the CHR data */
 		lseek(handle_sg, 16, 0);
-#if defined(__BORLANDC__)
 		write(handle_sg, &filepos, 4);
-#else
-		flag = write(handle_sg, &filepos, 4) != 4;
-#endif
 
 		/* write the file table */
 		lseek(handle_sg, filepos2, 0);
-#if defined(__BORLANDC__)
 		write(handle_sg, g_saved_files_buf, 286 * sizeof(uint32_t));
-#else
-		flag |= write(handle_sg, g_saved_files_buf, 286 * sizeof(uint32_t)) != (int)(286 * sizeof(uint32_t));
-#endif
 
 		/* append all CHR files */
 		lseek(handle_sg, filepos, 0);
@@ -1264,31 +1147,13 @@ signed int save_game_state(void)
 
 		} while (done == 0);
 
-#if defined(__BORLANDC__)
+		NATIV(return stand_fertig(handle_sg);)
 		close(handle_sg);
 
 		/* rewrite GAMES.NAM */
 		handle_sg = _creat(g_fnames_v302de[207], 0);
 		write(handle_sg, &g_savegame_names[0][0], 45);
 		close(handle_sg);
-#else
-		if (close(handle_sg)) flag = 1;
-		prepare_sg_name(g_text_output_buf, g_savegame_names[slot]);
-		strcat(g_text_output_buf, g_savegame_suffix3);
-		if (flag || !datei_ersetzen(g_neuer_stand.datei, g_text_output_buf)) {
-			GUI_output(get_ttx(348)); /* "SPEICHERFEHLER!@EVENTUELL DISKETTE VOLL?@FUNKTION WIRD ABGEBROCHEN!" */
-			return 0;
-		}
-		g_neuer_stand.datei[0] = '\0';
-		/* hiess der Platz vorher anders: dessen Datei weg, aber erst wenn die Namensliste den neuen kennt */
-		prepare_sg_name(g_text_output_buf + 50, g_neuer_stand.name);
-		strcat(g_text_output_buf + 50, g_savegame_suffix2);
-		if (!datei_sicher_schreiben(g_fnames_v302de[207], &g_savegame_names[0][0], 45)) {
-			GUI_output(get_ttx(348));
-		} else if (strcmp(g_text_output_buf, g_text_output_buf + 50)) {
-			unlink(g_text_output_buf + 50);
-		}
-#endif
 
 		return 1;
 	}
@@ -1296,23 +1161,6 @@ signed int save_game_state(void)
 
 	return 0;
 }
-
-#if !defined(__BORLANDC__)
-#undef save_game_state
-signed int save_game_state(void)
-{
-	signed int i, gut;
-
-	g_neuer_stand.datei[0] = '\0';
-	gut = spielstand_schreiben();
-	if (!gut && g_neuer_stand.datei[0]) {
-		unlink(g_neuer_stand.datei);
-		memcpy(g_savegame_names[g_neuer_stand.platz], g_neuer_stand.name, sizeof(g_neuer_stand.name));
-		for (i = 0; i < 6; i++) get_hero(i)->ap = g_neuer_stand.ap[i];
-	}
-	return gut;
-}
-#endif
 
 /**
  * \brief   reads a CHR file from TEMP-dir
@@ -1468,14 +1316,8 @@ void load_in_head(const signed int head)
 	signed int handle;
 
 	if (head >= 0) {
-#if !defined(__BORLANDC__)
-		/* eigenes Portraet aus ressourcen.json, Nummern hinter denen des Spiels */
-		if (abenteuer_eigenes_portraet(head, (uint8_t*)g_dtp2)) {
-			g_loaded_head_id = head;
-			return;
-		}
-#endif
 
+		SKRIPT_DAZU(if (abenteuer_eigenes_portraet(head, (uint8_t*)g_dtp2)) { g_loaded_head_id = head; return; })
 		handle = load_archive_file(ARCHIVE_FILE_IN_HEADS_NVF);
 
 		seek_archive_file(handle, 1024L * head, 0);

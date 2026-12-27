@@ -414,9 +414,9 @@ void tevent_098(void)
  * \param   pos         the position of the hero
  * \param   temple_id	value = -2, -1: hero disappears completely; value >= 0: hero can be found in the temple with that id.
  */
-#if defined(__BORLANDC__)
 void hero_disappear(struct struct_hero *hero, const signed int pos, const signed int temple_id)
 {
+	dsa_trace_enter(1225, "seg113:hero_disappear");
 	/* decrement the number of heroes */
 	gs_total_hero_counter--;
 
@@ -475,7 +475,6 @@ void hero_disappear(struct struct_hero *hero, const signed int pos, const signed
 	/* set flag to check all heroes */
 	g_check_party = 1;
 }
-#endif
 
 /* fight with 4 harpyes */
 /* Rybon <-> Thoss */

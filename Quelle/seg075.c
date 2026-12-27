@@ -53,9 +53,6 @@
 #if FIX_0084
 #include "seg113.h"
 #endif
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 struct dng_gfxtab g_dng_gfxtab_wood[88] = {
 	 { { {      0,      0 }, {      8,      0 }, {      0,     -1 }, {      0,      0 } },     -1 },
@@ -437,11 +434,7 @@ void DNG_floor_ceil(void)
 
 	/* Load ceiling */
 	nvf.dst = g_renderbuf_ptr;
-#if !defined(__BORLANDC__)
-	nvf.src = g_dungeon_bilder;
-#else
-	nvf.src = g_buffer9_ptr3;
-#endif
+	nvf.src = SKRIPT_WERT(g_dungeon_bilder) g_buffer9_ptr3;
 	nvf.image_num = 0;
 	nvf.compression_type = !g_dng_floor_tex ? 3 : 5;
 	nvf.width = &width;
@@ -451,11 +444,7 @@ void DNG_floor_ceil(void)
 
 	/* Load floor (former comment said "ceiling"; lower part of the view, image 1 or 2 by viewdir) */
 	nvf.dst = g_renderbuf_ptr + 0x4030;
-#if !defined(__BORLANDC__)
-	nvf.src = g_dungeon_bilder;
-#else
-	nvf.src = g_buffer9_ptr3;
-#endif
+	nvf.src = SKRIPT_WERT(g_dungeon_bilder) g_buffer9_ptr3;
 	nvf.image_num = (!(gs_viewdir&1)) ? 1 : 2;
 	nvf.compression_type = !g_dng_floor_tex ? 3 : 5;
 	nvf.width = &width;
@@ -766,11 +755,7 @@ void DNG_draw_image(signed int x, signed int y, signed int image_id)
 	}
 
 	nvf.dst = src_ptr = g_renderbuf_ptr + 0x7530;
-#if !defined(__BORLANDC__)
-	nvf.src = g_dungeon_bilder;
-#else
-	nvf.src = (uint8_t*)g_buffer9_ptr3;
-#endif
+	nvf.src = SKRIPT_WERT(g_dungeon_bilder) (uint8_t*)g_buffer9_ptr3;
 	nvf.image_num = image_id;
 	nvf.width = &nvf_width;
 	nvf.height = &nvf_height;
@@ -1160,13 +1145,10 @@ void DNG_timestep(const signed int forward)
 
 	timewarp(MINUTES(1));
 
-#if !defined(__BORLANDC__)
-	if (g_abenteuer.dungeon_untergang()) {
-
-#else
-	if (gs_deathtrap && !(--gs_deathtrap_steps)) {
+	if (SKRIPT_WERT(g_abenteuer.dungeon_untergang()) gs_deathtrap && !(--gs_deathtrap_steps)) {
 		/* oh oh: death trap is activated and there are no remaining steps in the dungeon... */
 
+		SKRIPT_STATT((void)0)
 		if (gs_deathtrap == 1) {
 			/* It is the death trap on the Totenschiff. -> it sinks...  */
 
@@ -1176,15 +1158,12 @@ void DNG_timestep(const signed int forward)
 			GUI_output(get_tx(23)); /* SHIP.DTX: "URPLÖTZLICH BEGINNT DAS GESAMTE SCHIFF ZU BEBEN..." */
 		}
 
-#endif
 		gs_dungeon_id = DUNGEON_ID_NONE;
 
 #if FIX_0084
 		/* Fix 84: nur die Helden der Gruppe im Dungeon kommen um (wie beim verlorenen Kampf auf Reisen:
 		 * hero_disappear(), dann GRP_switch_to_next(2)); sind keine Helden mehr da, ist das Spiel aus */
-#if defined(__BORLANDC__)
 		gs_deathtrap = 0;
-#endif
 
 		hero = get_hero(0);
 		for (i = 0; i <= 6; i++, hero++) {
@@ -1651,16 +1630,7 @@ void DNG_enter_dungeon(const signed int dungeon_id)
 	signed int i;
 	uint8_t *ptr;
 
-#if !defined(__BORLANDC__)
-	const struct dungeon_daten *const daten = g_abenteuer.dungeon(dungeon_id);
-
-	x_pos = daten->x;
-	y_pos = daten->y;
-	viewdir = daten->blick;
-	level = daten->ebene;
-	g_abenteuer.dungeon_betreten(dungeon_id);
-
-#else
+	SKRIPT_STATT(skript_dungeon_eingang(dungeon_id, &x_pos, &y_pos, &viewdir, &level))
 	switch (dungeon_id) {
 
 		case DUNGEON_ID_TOTENSCHIFF:  x_pos = 9;  y_pos = 11;  viewdir = NORTH;  level = 2;  break;
@@ -1714,7 +1684,6 @@ mark2:			   goto mark1;
 		case DUNGEON_ID_HYGGELIKS_RUINE:  x_pos = 1;  y_pos = 11;   viewdir = EAST;  level = 0;  break;
 	}
 
-#endif
 	gs_x = x_pos;
 	gs_y = y_pos;
 	gs_viewdir = viewdir;
@@ -1725,11 +1694,7 @@ mark2:			   goto mark1;
 	gs_town_loc_type = gs_town_id = TOWN_ID_NONE;
 	g_dng_loaded_dungeon_id = g_town_loaded_town_id = -1;
 
-#if !defined(__BORLANDC__)
-	if (daten->abblenden) {
-#else
-	if (dungeon_id == DUNGEON_ID_ZWINGFESTE) {
-#endif
+	if (SKRIPT_WERT(g_abenteuer.dungeon(dungeon_id)->abblenden) dungeon_id == DUNGEON_ID_ZWINGFESTE) {
 
 		ptr = g_renderbuf_ptr + 500;
 

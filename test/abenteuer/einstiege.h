@@ -79,8 +79,10 @@ static int tuer_vor_uns(void)
 	x = g_dng_map[y * 16 + x] >> 4;
 	return x == DNG_TILE_CLOSED_DOOR || x == DNG_TILE_OPEN_DOOR;
 }
+extern const struct abenteuer klinge_fragen;	/* klinge_fragen.c */
 static int einstieg(int art, int a, int b, int vorbereiten)
 {
+	if (!g_skript_da) abenteuer_setzen(&klinge_fragen);
 	switch (art) {
 	case E_FELD: if (vorbereiten) { im_dungeon(a, b); return wild || (g_dng_map[b & 255] >> 4) != DNG_TILE_WALL; } else g_abenteuer.dungeon_schritt(); break;
 	case E_TRUHE: /* jede zweite Saat: Truhe ist schon offen, dann zaehlt nur der Inhalt */

@@ -53,9 +53,6 @@
 #include "seg065.h"
 #include "seg066.h"
 #include "seg122.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 static struct mouse_action g_action_table_options[10] = {
 	{ 0x05, 0x1e, 0x001c, 0x35, 0x81 },
@@ -69,12 +66,8 @@ static struct mouse_action g_action_table_options[10] = {
 	{ 0x00, 0x00, 0x013f, 0xc7, 0x89 },
 	{ -0x0001, -0x0001, -0x0001, -0x0001, 0xffff }
 }; // ds:0x4bae
-#if defined(__BORLANDC__)
 static signed int g_tmap_x[10] = { 0x02, 0x76, 0xc1, 0x03, 0x76, 0xc1, 0x00, 0x76, 0xc1, 0x00 }; // ds:0x4c12
-#endif
-#if defined(__BORLANDC__)
 static signed int g_tmap_y[10] = { 0x04, 0x04, 0x04, 0x46, 0x46, 0x46, 0x88, 0x88, 0x88, 0x88 }; // ds:0x4c26
-#endif
 unsigned char g_renderbuf_in_use_flag = 0; // ds:0x4c3a
 
 static void (*g_location_handlers[19])(void) = {
@@ -205,11 +198,7 @@ void do_house(void)
 
 				i = gs_town_id;
 
-#if !defined(__BORLANDC__)
-				if (g_abenteuer.stadt_merkmale(i) & STADT_WACHE) {
-#else
-				if ((i == TOWN_ID_THORWAL) || (i == TOWN_ID_PREM) || (i == TOWN_ID_PHEXCAER) || (i == TOWN_ID_OBERORKEN)) {
-#endif
+				if (SKRIPT_WERT(g_abenteuer.stadt_merkmale(i) & STADT_WACHE) (i == TOWN_ID_THORWAL) || (i == TOWN_ID_PREM) || (i == TOWN_ID_PHEXCAER) || (i == TOWN_ID_OBERORKEN)) {
 
 					/* sneak test failed in a town with guards */
 
@@ -289,12 +278,9 @@ void do_house(void)
 /* Informant: startet das passende Gespraech (do_talk: TLK-Datei INFO1..INFO7, Gespraechspartner) */
 void do_informer(void)
 {
-#if !defined(__BORLANDC__)
-	g_abenteuer.auskunft(gs_town_typeindex - 1);
-	leave_location();
-#else
 	const signed int informer_id = gs_town_typeindex - 1;
 
+	SKRIPT_DAFUER(g_abenteuer.auskunft(informer_id); leave_location())
 	if (informer_id == INFORMER_ID_JURGE)		do_talk(6, 0); else
 	if (informer_id == INFORMER_ID_HJORE)		do_talk(6, 1); else
 	if (informer_id == INFORMER_ID_YASMA)		do_talk(7, 0); else
@@ -312,7 +298,6 @@ void do_informer(void)
 	if (informer_id == INFORMER_ID_TIOMAR)		do_talk(9, 1);
 
 	leave_location();
-#endif
 }
 
 /* Wegweiser am Stadtrand: Stadt verlassen, Reisekarte einschalten */
@@ -328,7 +313,6 @@ void enter_map(void)
 }
 
 /* zeigt die gefundenen Teile der Schatzkarte (SKARTE.NVF); ab 7 Teilen ist der Weg zu Hyggelik erkennbar */
-#if defined(__BORLANDC__)
 void show_treasure_map(void)
 {
 	signed int image_num;	/* REMARK: also reused as handle */
@@ -484,7 +468,6 @@ void show_treasure_map(void)
 		}
 	}
 }
-#endif
 
 /**
  * \brief   Optionsmenue (Buchbild mit Icons oder Auswahlliste per rechter Maustaste)
@@ -637,11 +620,8 @@ signed int game_options(void)
 		} else if (g_action_id == ACTION_ID_ICON_4) {
 
 			g_renderbuf_in_use_flag = 1;
-#if !defined(__BORLANDC__)
-			g_abenteuer.schatzkarte();
-#else
+			SKRIPT_STATT(g_abenteuer.schatzkarte())
 			show_treasure_map();
-#endif
 			g_special_screen = 1;
 
 		} else if (g_action_id == ACTION_ID_ICON_5) {
@@ -882,11 +862,8 @@ void leave_dungeon(void)
 	set_palette(g_renderbuf_ptr, 0 , 0x20);
 
 	/* disable the deathtrap */
-#if !defined(__BORLANDC__)
-	g_abenteuer.dungeon_verlassen();
-#else
+	SKRIPT_STATT(g_abenteuer.dungeon_verlassen())
 	gs_deathtrap = 0;
-#endif
 }
 
 /**
@@ -908,12 +885,8 @@ void tumult(void)
 
 	/* the guards or a mob */
 	sprintf(g_dtp2, get_ttx(765), /* "KURZE ZEIT SPÄTER, DER TUMULT WAR NUN NICHT MEHR ZU ÜBERHÖREN, TRIF..." */
-#if !defined(__BORLANDC__)
-		((g_abenteuer.stadt_merkmale(gs_town_id) & STADT_WACHE)
-#else
-		((gs_town_id == TOWN_ID_PREM || gs_town_id == TOWN_ID_PHEXCAER ||
+		((SKRIPT_WERT(g_abenteuer.stadt_merkmale(gs_town_id) & STADT_WACHE) gs_town_id == TOWN_ID_PREM || gs_town_id == TOWN_ID_PHEXCAER ||
 	  		gs_town_id == TOWN_ID_THORWAL || gs_town_id == TOWN_ID_OBERORKEN)
-#endif
 				? get_ttx(766) : get_ttx(767))); /* "DIE STADTGARDE" / "EIN AUFGEBRACHTER PÖBEL" */
 
 	GUI_output(g_dtp2);

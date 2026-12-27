@@ -21,9 +21,6 @@
 #include "seg002.h"
 #include "seg008.h"
 #include "seg097.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 #if 0
 static const char no_way_msg[][41] = {
@@ -130,10 +127,7 @@ void update_visual_squares(void)
 		} else {
 			g_visual_square_vals[i] = mapval;
 		}
-#if !defined(__BORLANDC__)
-		/* eigenes Aussehen eines Hauses an dieser Stelle (gebaeudearten.json), -1 = die Bilder des Spiels */
-		g_visual_square_aussehen[i] = boundary_flag ? -1 : abenteuer_aussehen(x, y);
-#endif
+		SKRIPT_DAZU(g_visual_square_aussehen[i] = boundary_flag ? -1 : abenteuer_aussehen(x, y))
 	}
 
 	/* p_visual_square zeigt nach der Schleife auf Eintrag 29 der Tabelle: [0] = Feld vor, [1] = Feld hinter der Gruppe */
@@ -185,11 +179,7 @@ void door_frame(const signed int no, signed int x, signed int y, const signed in
 	struct nvf_extract_desc nvf;
 
 	nvf.dst = (uint8_t*)((HugePt)g_buffer9_ptr3 + 0x2e248L);
-#if !defined(__BORLANDC__)
-	nvf.src = g_dungeon_bilder;
-#else
-	nvf.src = (uint8_t*)g_buffer9_ptr3;
-#endif
+	nvf.src = SKRIPT_WERT(g_dungeon_bilder) (uint8_t*)g_buffer9_ptr3;
 	nvf.image_num = no;
 	nvf.compression_type = 3;
 	nvf.width = &width;

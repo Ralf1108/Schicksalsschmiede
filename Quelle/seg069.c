@@ -33,9 +33,7 @@
 void fix_plog_gunst(const signed int, const int32_t, const signed int);
 #endif
 
-#if defined(__BORLANDC__)
 signed int g_combo_mode; // ds:0xe42c, 0 = normal, 1 = tavern/inn of a combined house, 2 = change to the other part
-#endif
 
 /**
  * \brief   the Ottaskin of the hetleute: audience with hetman Tronde (main quest, letter of recommendation)

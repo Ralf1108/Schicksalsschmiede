@@ -27,9 +27,6 @@
 #include "seg007.h"
 #include "seg032.h"
 #include "seg038.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 /*
  * Note (C build): the enemy flags in this module are read via a pointer cast
@@ -832,10 +829,7 @@ void FIG_enemy_turn(struct enemy_sheet *enemy, const signed int enemy_id, signed
 
 	/* check if we are in a special fight */
 
-#if !defined(__BORLANDC__)
-	g_abenteuer.kampf_gegnerzug(enemy);
-
-#else
+	SKRIPT_STATT(g_abenteuer.kampf_gegnerzug(enemy))
 	if (g_current_fight_id == FIGHT_ID_F064) {
 
 		/* F064: fight against GORAH */
@@ -871,7 +865,6 @@ void FIG_enemy_turn(struct enemy_sheet *enemy, const signed int enemy_id, signed
 		}
 	}
 
-#endif
 	while ( (done == 0) && (enemy->bp > 0)) {
 
 		if (g_fig_cb_marker_id != -1) {

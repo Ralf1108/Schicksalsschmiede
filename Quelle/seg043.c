@@ -35,9 +35,6 @@
 #include "seg102.h"
 #include "seg105.h"
 #include "seg107.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 signed int g_mspell_unmushroom_flag = 0; // ds:0x618e, set by mspell "Verwandlung beenden" (seg102) when a mushroom enemy is turned back
 static struct viewdir_offsets8s g_fig_viewdir_inverse_offsets3 = { { { -1, 0 }, { 0, 1 }, { 1, 0 }, { 0, -1 } } }; // ds:0x6190
@@ -236,14 +233,11 @@ void FIG_do_enemy_action(struct enemy_sheet* p_enemy, const signed int enemy_id)
 				}
 
 				/* after destroying the orc statuette between Oberorken and Felsteyn, dwarfs get a PA-bonus against orcs */
-#if !defined(__BORLANDC__)
-				target_pa_val += g_abenteuer.kampf_vorteil(hero, p_enemy);
-#else
+				SKRIPT_STATT(target_pa_val += g_abenteuer.kampf_vorteil(hero, p_enemy))
 				if (gs_tevent071_orcstatue && (hero->typus == HERO_TYPE_ZWERG) && (p_enemy->actor_sprite_id == ACTOR_SPRITE_ID_ORK))
 				{
 					target_pa_val++;
 				}
-#endif
 
 				/* subtract RS handicap */
 				target_at_val -= hero->rs_be / 2;
@@ -436,11 +430,7 @@ void FIG_do_enemy_action(struct enemy_sheet* p_enemy, const signed int enemy_id)
 										if (damage > 0) {
 
 											/* HESHTHOT */
-#if !defined(__BORLANDC__)
-											if (!g_abenteuer.gegner_harmlos(p_enemy->monster_id)) {
-#else
-											if (p_enemy->monster_id != MONSTER_ID_HESHTOT__WEAK) {
-#endif
+											if (SKRIPT_WERT(!g_abenteuer.gegner_harmlos(p_enemy->monster_id)) p_enemy->monster_id != MONSTER_ID_HESHTOT__WEAK) {
 												sub_hero_le(hero, damage);
 											}
 
@@ -558,11 +548,7 @@ void FIG_do_enemy_action(struct enemy_sheet* p_enemy, const signed int enemy_id)
 
 							if (damage > 0) {
 
-#if !defined(__BORLANDC__)
-								if (!g_abenteuer.gegner_harmlos(p_enemy->monster_id)) {
-#else
-								if (p_enemy->monster_id != MONSTER_ID_HESHTOT__WEAK) {
-#endif
+								if (SKRIPT_WERT(!g_abenteuer.gegner_harmlos(p_enemy->monster_id)) p_enemy->monster_id != MONSTER_ID_HESHTOT__WEAK) {
 									sub_hero_le(hero, damage);
 								}
 

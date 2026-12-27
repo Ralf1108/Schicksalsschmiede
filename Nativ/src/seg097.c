@@ -43,9 +43,6 @@
 
 #include "seg096.h"
 #include "seg097.h"
-#if !defined(__BORLANDC__)
-#include "abenteuer.h"
-#endif
 
 struct struct_char_height g_gui_char_width_font8[67]; // ds:0xab42
 /* Name irrefuehrend: die 3. Spalte ist die Zeichenbreite (nicht Hoehe) einer zweiten,
@@ -917,9 +914,7 @@ void GUI_print_fight_intro_msg(const signed int fight_id)
 	const signed int tw_bak = g_textbox_width;
 	g_textbox_width = 7;
 
-#if !defined(__BORLANDC__)
-	g_abenteuer.kampf_einleitung(fight_id);
-#else
+	SKRIPT_DAFUER(g_abenteuer.kampf_einleitung(fight_id); g_textbox_width = tw_bak)
 	if (gs_dungeon_id == DUNGEON_ID_VERFALLENE_HERBERGE) {
 		DNG02_fight_intro(fight_id);
 	}
@@ -944,7 +939,6 @@ void GUI_print_fight_intro_msg(const signed int fight_id)
 	if (gs_dungeon_id == DUNGEON_ID_ZWINGFESTE) {
 		DNG14_fight_intro(fight_id);
 	}
-#endif
 
 	g_textbox_width = tw_bak;
 }
