@@ -112,7 +112,7 @@ Punkt 13 ist der unscheinbarste und fehlte in der bisherigen Liste: Die Regie ei
 Seit dem 27.12.2026, Branch `skript-haken`. Ziel: so wenig Unterschied zum Hauptprojekt wie möglich, damit der Skriptteil dort einmal hineinpasst. **Ersetzt den Stand aus Schritt 5**, der weiter unten beschrieben ist.
 
 - **Der Originalcode bleibt überall stehen.** Davor steht je Stelle eine Zeile aus `Quelle/haken.h`, etwa `SKRIPT_STATT(g_abenteuer.weg_abzweig())`. Sie fragt beim Spielen, ob ein Skript läuft (`g_skript_da`).
-- **Umschalten beim Start:** ohne Angabe das Original in C, mit `--skript` die Schicksalsklinge als Skript, mit `--abenteuer ORDNER` ein anderes Abenteuer. Erweiterung und Webseite übergeben immer `--abenteuer`, dort läuft also weiter das Skript.
+- **Umschalten beim Start:** ohne Angabe das Original in C, mit `--skript` die Schicksalsklinge als Skript, mit `--abenteuer ORDNER` ein anderes Abenteuer. Dasselbe geht im Startmenü des Originals über „Sonderoptionen“ → „Skript-Modus“ (`Nativ/abenteuer/menue.c`, ein Haken in `main()`). Lässt sich ein Abenteuer nicht laden, meldet es das Spiel, und das Original bleibt, wie es war. Erweiterung und Webseite übergeben immer `--abenteuer`, dort läuft also weiter das Skript.
 - **Unsere Kopien des Originalcodes sind weg** (`schicksalsklinge.c`, `sk_*.c`, `module.py`, `--mit-c`). Korrekturen des Hauptprojekts wirken damit in der C-Fassung sofort. Im Skript müssen sie weiter nachgezogen werden.
 - **Längerer Code** steht in `Nativ/abenteuer/haken.c`.
 

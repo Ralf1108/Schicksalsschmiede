@@ -73,7 +73,8 @@ Diese Datei hat unten einen erzeugten Teil, eigene Abschnitte gehören über die
 
 - `skript.c` übersetzt in einfache Anweisungen für einen Stapelrechner. Das Laden dauert Millisekunden.
 - Was sich ohne neue Fassung ändern darf: [versionen.md](versionen.md).
-- Ordner: `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner. Ohne alles startet die Schicksalsklinge in C, mit `--skript` aus `abenteuer/schicksalsklinge`. Was im Skript fehlt, beantwortet bei `ergänzt` das untere Abenteuer, sonst das Grundverhalten.
+- Ordner: `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner. Ohne alles startet die Schicksalsklinge in C, mit `--skript` aus `abenteuer/schicksalsklinge`. Aus dem Original wechselt das Startmenü mit `abenteuer_wechseln()` (`menue.c`, `neuladen.c`) in ein Abenteuer. Was im Skript fehlt, beantwortet bei `ergänzt` das untere Abenteuer, sonst das Grundverhalten.
+- Spielstände: Eigenständige Abenteuer arbeiten in `SPIELSTAND/<Ordnername>`. `prepare_dirs()` wechselt beim Start in den Ordner der Schicksalsklinge, `abenteuer_in_den_ordner()` danach wieder zurück.
 - Ein Fehler beim Laden beendet das Spiel mit einer Meldung. Ein Fehler im Lauf beendet nur das laufende Ereignis.
 
 Beim Ereignis `reiseereignis` gilt: Gibt es einen Block ohne Nummer, läuft immer nur der und startet das einzelne mit dem Befehl `reiseereignis`.

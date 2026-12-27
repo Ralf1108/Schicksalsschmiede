@@ -5615,7 +5615,7 @@ void fix_probenlog(const signed int art, const char *name, const signed int n, c
 	NATIV(abenteuer_wuerfel(art, name, n, w);)	/* Protokoll beim Spielen, unabhaengig von PROBEN.CSV */
 	z[0] = 'P'; z[1] = 'R'; z[2] = 'O'; z[3] = 'B'; z[4] = 'E'; z[5] = 'N';
 	z[6] = '.'; z[7] = 'C'; z[8] = 'S'; z[9] = 'V'; z[10] = '\0';
-	if ((fd = open(z, O_BINARY | O_WRONLY)) == -1) {
+	if ((fd = NATIV_WERT(abenteuer_probenlog(z)) open(z, O_BINARY | O_WRONLY)) == -1) {
 		return;
 	}
 	p = fix_probenlog_zahl(z, art);
@@ -8535,7 +8535,7 @@ int main(int argc, char** argv)
 
 				/* ask for generation or game */
 				do {
-					answer = SKRIPT_WERT_WENN(abenteuer_eigenstaendig(), 0) GUI_radio(get_ttx(820), 2, get_ttx(821), get_ttx(822)) - 1; /* "WAS SOLL GESTARTET WERDEN?" / "HAUPTPROGRAMM" / "GENERIERUNG" */
+					answer = NATIV_WERT(start_waehlen()) GUI_radio(get_ttx(820), 2, get_ttx(821), get_ttx(822)) - 1; /* "WAS SOLL GESTARTET WERDEN?" / "HAUPTPROGRAMM" / "GENERIERUNG" */
 
 				} while (answer == -1);
 

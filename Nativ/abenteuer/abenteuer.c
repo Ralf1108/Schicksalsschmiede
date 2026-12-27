@@ -168,6 +168,7 @@ void abenteuer_start(void)
 	if (ergaenzt[0] && !(unten = abenteuer_suchen(ergaenzt, ordner))) {
 		fprintf(stderr, "Abenteuer %s nicht gefunden, %s baut darauf auf\n", ergaenzt, ordner); exit(1);
 	}
+	{ static char o[4400], u[4400]; ordner = abenteuer_ganzer_pfad(ordner, o, sizeof(o)); unten = abenteuer_ganzer_pfad(unten, u, sizeof(u)); }
 	g_skript_da = 1;
 	abenteuer_neuladen_vorbereiten(ordner, unten);
 	if (skripte(ordner, unten) < 0) exit(1);	/* die Meldung steht schon da */

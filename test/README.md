@@ -29,6 +29,7 @@ node test/abenteuer/pruefe.mjs          # alle Fälle gegen referenz.tsv
 | `--daten` | JSON-Dateien: Fehlermeldungen und die Beispiele aus `daten.md` (`daten.mjs`) |
 | `--pruefung` | das Werkzeug `abenteuer/pruefen.mjs`: zu jeder Regel ein Abenteuer, das sie verletzt (`pruefung.mjs`) |
 | `--umstellung` | alter Spielstand in neuer Version: Merker, Karten, verschobene Nummern, Ablehnung fremder Stände. Dazu `gebäude`, `einmal`, Felder mit Namen, `ausgang` (`umstellung.mjs`, Abenteuer in `umstellung/`) |
+| `--menue` | Startmenü des Originals: „Sonderoptionen“ in ein Abenteuer, gleicher Zustand wie mit `--abenteuer`, fehlerhafte Abenteuer, eigener Ordner für Spielstände und Umzug alter Stände (`menue.mjs`) |
 | `--helden` | Helden aus einem Spielstand der Schicksalsklinge in ein eigenes Abenteuer und zurück, Zeile `stufe` (`helden.mjs`) |
 | `--neuladen` | neu laden im laufenden Spiel (F9): neue Fassung wie nach Speichern und Laden, ein Fehler im Skript lässt die alte weiterlaufen (`neuladen.mjs`, Abenteuer aus `umstellung/`) |
 | `--sprache` | Tests der Skriptsprache: Rechnen, Schleifen, Fehlermeldungen (`sprache.mjs`) |

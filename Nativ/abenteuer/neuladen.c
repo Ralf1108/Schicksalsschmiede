@@ -116,6 +116,28 @@ static void zeigen(const char *kopf, const char *text)
 	GUI_output(z);
 }
 
+/* Aus dem Original in ein Abenteuer (menue.c). 1 = es laeuft. Bei einem Fehler: Meldung, und das Original bleibt, wie es war */
+int abenteuer_wechseln(const char *pfad)
+{
+	char ergaenzt[64], *alt; const char *u = NULL; jmp_buf sprung; volatile int gut = 0;
+
+	meldung[0] = 0;
+	skript_ordner(pfad, ergaenzt, sizeof(ergaenzt));
+	if (ergaenzt[0] && !(u = abenteuer_suchen(ergaenzt, pfad))) snprintf(meldung, sizeof(meldung), "es baut auf %s auf, und das fehlt", ergaenzt);
+	else {
+		alt = abbild(1); abenteuer_neuladen_vorbereiten(pfad, u); abenteuer_ordner_nennen(ordner); g_skript_da = 1;
+		abbruch = &sprung;
+		if (!setjmp(sprung)) gut = abenteuer_neu_einlesen(ordner, unten[0] ? unten : NULL, meldung, sizeof(meldung));
+		abbruch = NULL;
+		if (!gut) { einsetzen(alt, 1); g_skript_da = 0; ordner[0] = unten[0] = 0; beobachten = 0; abenteuer_ordner_nennen(NULL); }
+		free(alt);
+	}
+	if (gut) { abenteuer_ordner_geprueft(); return 1; }
+	fprintf(stderr, "Abenteuer %s: %s\n", pfad, meldung);
+	zeigen("DAS ABENTEUER L\x8e" "SST SICH NICHT LADEN.\x40\x40", meldung);
+	return 0;
+}
+
 int abenteuer_neu_laden(void)
 {
 	char *alt; jmp_buf sprung; volatile int gut = 0; const clock_t beginn = clock();

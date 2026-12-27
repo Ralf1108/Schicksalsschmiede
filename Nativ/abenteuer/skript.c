@@ -2036,6 +2036,12 @@ int skript_ordner(const char *ordner, char *ergaenzt, size_t platz)
 	if ((t = dateiinhalt(ordner, "start.abt"))) { p = t; if (!kopfzeile(&p, "ergänzt", ergaenzt, platz, &z)) { p = t; kopfzeile(&p, "ergaenzt", ergaenzt, platz, &z); } free(t); }
 	return n;
 }
+int skript_ordner_titel(const char *ordner, char *ziel, size_t platz)	/* ohne zu laden: 1 = start.abt hat eine Zeile abenteuer "Titel" */
+{
+	char *t = dateiinhalt(ordner, "start.abt"); const char *p = t; int z = 0, da;
+	da = t && kopfzeile(&p, "abenteuer", ziel, platz, &z);
+	free(t); return da;
+}
 int skript_lade_ordner(const char *ordner)
 {
 	DIR *d; struct dirent *e; char *namen[256], *texte_[256], z[60], name[70]; const char *p; int n = 0, i, zl = 0, gut = 1, da = 0;

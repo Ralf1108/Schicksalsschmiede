@@ -138,13 +138,61 @@ static void staende_mitnehmen(const char *unter)
 	closedir(d);
 }
 
+/* Alle Ordner mit einem Abenteuer unter abenteuer/, gesucht wie in abenteuer_suchen(). i ab 0, NULL = keiner mehr. Gleiche Namen: der erste gilt */
+const char *abenteuer_mitgeliefert(int i, const char **name)
+{
+	static struct { char *pfad, *name; } da[64]; static int n; int o, k; char p[4400], e[64]; DIR *d; struct dirent *x;
+
+	if (!i) {
+		for (k = 0; k < n; k++) { free(da[k].pfad); free(da[k].name); }
+		for (n = o = 0; o < 4; o++) {
+			const char *const wo = o == 0 ? "." : o == 1 ? dsa_platform_get_game_dir() : o == 2 ? programmordner() : "";
+#if !defined(__EMSCRIPTEN__)
+			if (o == 3) break;	/* /abenteuer: dorthin legt die Webseite, was sie laedt */
+#endif
+			snprintf(p, sizeof(p), "%s/abenteuer", wo); if (!(d = opendir(p))) continue;
+			while (n < 64 && (x = readdir(d))) {
+				if (x->d_name[0] == '.') continue;
+				for (k = 0; k < n && strcmp(da[k].name, x->d_name); k++) ;
+				snprintf(p, sizeof(p), "%s/abenteuer/%s", wo, x->d_name);
+				if (k < n || skript_ordner(p, e, sizeof(e)) <= 0) continue;
+				if (!(da[n].pfad = malloc(strlen(p) + 1)) || !(da[n].name = malloc(strlen(x->d_name) + 1))) abort();
+				strcpy(da[n].pfad, p); strcpy(da[n++].name, x->d_name);
+			}
+			closedir(d);
+		}
+	}
+	if (i >= n) return NULL;
+	*name = da[i].name; return da[i].pfad;
+}
+
+static void eigener_standordner(void);
 void abenteuer_ordner(const char *pfad)
+{
+	if (!GANZER_PFAD(pfad, ordner, sizeof(ordner))) { ordner[0] = 0; return; }
+	daten_laden(ordner); pruefung(ordner);
+	eigener_standordner();
+}
+/* abenteuer_wechseln() liest Daten und prueft selbst: vorher den Ordner nennen (die Pruefung liest schon Karten daraus), NULL = doch keiner, danach der Rest */
+void abenteuer_ordner_nennen(const char *pfad) { if (!pfad || !GANZER_PFAD(pfad, ordner, sizeof(ordner))) ordner[0] = 0; }
+void abenteuer_ordner_geprueft(void) { if (ordner[0]) eigener_standordner(); }
+static char standordner[4096];	/* der eigene Ordner fuer Spielstaende, ganzer Pfad */
+void abenteuer_in_den_ordner(void) { if (standordner[0]) chdir(standordner); }	/* prepare_dirs() wechselt beim Start in den Ordner der Schicksalsklinge */
+static void staende_umziehen(const char *stand);
+/* PROBEN.CSV liegt im gemeinsamen Ordner, eigene Abenteuer arbeiten in ihrem eigenen */
+int abenteuer_probenlog(const char *datei)
+{
+	char p[4400]; const int h = open(datei, O_WRONLY | O_BINARY);
+	if (h != -1 || !standordner[0] || !klinge_pfad[0][0]) return h;
+	snprintf(p, sizeof(p), "%s/%s", klinge_pfad[0], datei); return open(p, O_WRONLY | O_BINARY);
+}
+/* Der Ordner eines Abenteuers als ganzer Pfad: das Spiel wechselt danach den Arbeitsordner */
+const char *abenteuer_ganzer_pfad(const char *p, char *z, size_t n) { return p && GANZER_PFAD(p, z, n) ? z : p; }
+static void eigener_standordner(void)	/* eigenstaendige Abenteuer: nach SPIELSTAND/<Ordnername> wechseln */
 {
 	static const char namen[5][9] = { "LEER 1", "LEER 2", "LEER 3", "LEER 4", "LEER 5" };
 	const char *name; char stand[300]; static char spiel[4096]; int h;
 
-	if (!GANZER_PFAD(pfad, ordner, sizeof(ordner))) { ordner[0] = 0; return; }
-	daten_laden(ordner); pruefung(ordner);
 	if (!abenteuer_eigenstaendig()) return;
 	for (name = ordner + strlen(ordner); name > ordner && name[-1] != '/' && name[-1] != '\\'; name--) { }
 	if (GANZER_PFAD(access("SCHICK.DAT", 0) ? dsa_platform_get_game_dir() : ".", spiel, sizeof(spiel))) dsa_platform_set_game_dir(spiel);	/* gilt auch nach dem Wechsel */
@@ -155,9 +203,11 @@ void abenteuer_ordner(const char *pfad)
 	{ char s[320]; snprintf(s, sizeof(s), "%s/GAMES.NAM", stand); if (access(s, 0)) { staende_mitnehmen(stand); ORDNER_NEU("SPIELSTAND/UEBERGABE"); staende_mitnehmen("SPIELSTAND/UEBERGABE"); } }
 	{ char s[4096]; if (GANZER_PFAD("SPIELSTAND", s, sizeof(s))) snprintf(uebergabe_pfad, sizeof(uebergabe_pfad), "%s/UEBERGABE", s); }
 	if (chdir(stand)) { fprintf(stderr, "Skript: kein Platz fuer Spielstaende in %s\n", stand); exit(1); }	/* sonst wuerden die des Hauptspiels ueberschrieben */
+	if (!GANZER_PFAD(".", standordner, sizeof(standordner))) standordner[0] = 0;
 	ORDNER_NEU("TEMP");
 	if ((h = open("GAMES.NAM", O_RDONLY | O_BINARY)) == -1 && (h = open("GAMES.NAM", O_WRONLY | O_CREAT | O_BINARY, 0644)) != -1) write(h, namen, sizeof(namen));
 	if (h != -1) close(h);
+	staende_umziehen(klinge_pfad[0]);
 }
 
 /* ---------- Gegenstaende ueber Abenteuer hinweg ----------
@@ -700,21 +750,78 @@ void abenteuer_lesen(void)
 }
 
 /* Passt der Spielstand? Danach steht die Datei wieder am Anfang. 5952 = STATUS_DOS_LENGTH, der Statusblock des Originals */
-int abenteuer_passt(int h)
+static int stand_gehoert(int h, char name[201], int *v)	/* aus welchem Abenteuer? 0 = aus keinem eigenen */
 {
-	static uint32_t laengen[286]; char kopf[300], name[201] = ""; const long anfang = 16 + 4 + 5952; long da = anfang + (long)sizeof(laengen); int i, v = 0, n = 0;
+	static uint32_t laengen[286]; char kopf[300]; const long anfang = 16 + 4 + 5952; long da = anfang + (long)sizeof(laengen); int i, n = 0;
 
-	if (!abenteuer_eigenstaendig()) return 1;
 	lseek(h, anfang, SEEK_SET);
 	if (read(h, laengen, sizeof(laengen)) == (int)sizeof(laengen) && laengen[ARCHIVE_FILE_PHEX2_LTX]) {
 		for (i = 0; i < ARCHIVE_FILE_PHEX2_LTX; i++) da += (long)laengen[i];	/* ganze 32 Bit, siehe datei_kopieren in haken.c */
 		lseek(h, da, SEEK_SET); n = read(h, kopf, sizeof(kopf) - 1);
 	}
 	lseek(h, 0, SEEK_SET); kopf[n > 0 ? n : 0] = 0;
-	if (sscanf(kopf, "*spielstand %d %200[^\n]", &v, name) != 2) { GUI_output("DIESER SPIELSTAND STAMMT NICHT AUS DIESEM ABENTEUER ODER IST ZU ALT."); return 0; }
+	return sscanf(kopf, "*spielstand %d %200[^\n]", v, name) == 2;
+}
+int abenteuer_passt(int h)
+{
+	char name[201] = ""; int v = 0;
+
+	if (!abenteuer_eigenstaendig()) return 1;
+	if (!stand_gehoert(h, name, &v)) { GUI_output("DIESER SPIELSTAND STAMMT NICHT AUS DIESEM ABENTEUER ODER IST ZU ALT."); return 0; }
 	if (strcmp(name, ordnername())) { char z[400]; snprintf(z, sizeof(z), "DIESER SPIELSTAND GEH\x99RT ZU EINEM ANDEREN ABENTEUER: %s", name); GUI_output(z); return 0; }
 	if (v > skript_version()) { char z[200]; snprintf(z, sizeof(z), "DIESER SPIELSTAND STAMMT AUS VERSION %d DES ABENTEUERS, HIER L\x8eUFT NUR VERSION %d.", v, skript_version()); GUI_output(z); return 0; }
 	return 1;
+}
+
+/* Bis 27.12.2026 speicherten eigenstaendige Abenteuer im Ordner der Schicksalsklinge und schrieben dort ihre Namen in GAMES.NAM. Hat das Abenteuer noch
+ * keinen Stand im eigenen Ordner, ziehen seine Staende um, und die Liste dort nennt wieder die Dateien der Schicksalsklinge. Geloescht wird nichts */
+static int ist_stand(const char *n) { const size_t l = strlen(n); return l == 12 && gleich_ohne_gross(n + 8, ".GAM"); }
+static void stand_name(const char *datei, char *z) { int l = 8; memset(z, 0, 9); memcpy(z, datei, 8); while (l > 1 && z[l - 1] == '_') z[--l] = 0; }
+static void staende_umziehen(const char *von)
+{
+	char hier[45], dort[45], namen[5][16], p[4400], name[201]; DIR *d; struct dirent *e; FILE *f; int i, k, n = 0, h, v, frei = 0;
+
+	if (!von[0] || !standordner[0] || !strcmp(von, standordner) || !(d = opendir("."))) return;
+	while ((e = readdir(d))) n += ist_stand(e->d_name);
+	closedir(d); if (n || !(d = opendir(von))) return;
+	while (n < 5 && (e = readdir(d))) {
+		if (!ist_stand(e->d_name)) continue;
+		snprintf(p, sizeof(p), "%s/%s", von, e->d_name); if ((h = open(p, O_RDONLY | O_BINARY)) == -1) continue;
+		if (stand_gehoert(h, name, &v) && !strcmp(name, ordnername())) strcpy(namen[n++], e->d_name);
+		close(h);
+	}
+	closedir(d); if (!n) return;
+	if (!(f = fopen("GAMES.NAM", "rb"))) return;
+	k = (int)fread(hier, 1, 45, f); fclose(f); if (k != 45) return;
+	for (i = k = 0; i < n; i++) {
+		snprintf(p, sizeof(p), "%s/%s", von, namen[i]); if (rename(p, namen[i])) continue;
+		stand_name(namen[i], hier + 9 * k++);
+	}
+	if (!k || !datei_sicher_schreiben("GAMES.NAM", hier, 45)) return;
+	fprintf(stderr, "%d Spielstaende aus %s umgezogen\n", k, von);
+
+	snprintf(p, sizeof(p), "%s/GAMES.NAM", von); if (!(f = fopen(p, "rb"))) return;
+	i = (int)fread(dort, 1, 45, f); fclose(f); if (i != 45) return;
+	for (i = 0; i < 5; i++) {	/* Plaetze, die das Abenteuer belegt hatte: die umgezogenen und LEER 1 bis 5 */
+		char *const platz = dort + 9 * i; char z[9]; int weg = !strncmp(platz, "LEER ", 5); platz[8] = 0;
+		for (k = 0; k < n; k++) { stand_name(namen[k], z); weg |= gleich_ohne_gross(z, platz); }
+		if (weg) { memset(platz, 0, 9); frei++; }
+	}
+	if (!frei) return;
+	if ((d = opendir(von))) {
+		while (frei && (e = readdir(d))) {
+			char z[9]; int belegt = 0;
+			if (!ist_stand(e->d_name)) continue;
+			snprintf(p, sizeof(p), "%s/%s", von, e->d_name); if ((h = open(p, O_RDONLY | O_BINARY)) == -1) continue;
+			v = stand_gehoert(h, name, &v); close(h); if (v) continue;	/* Stand eines anderen Abenteuers: das holt ihn selbst */
+			stand_name(e->d_name, z);
+			for (i = 0; i < 5; i++) { char w[9]; int j; for (j = 0; j < 8; j++) { const char c = dort[9 * i + j]; w[j] = !c && !strlen(dort + 9 * i) ? 0 : c; if (!c) break; if (c == ' ' || c == '.') w[j] = '_'; } w[j] = 0; belegt |= gleich_ohne_gross(w, z); }
+			for (i = 0; i < 5 && !belegt; i++) if (!dort[9 * i]) { strcpy(dort + 9 * i, z); frei--; break; }
+		}
+		closedir(d);
+	}
+	for (i = 0; i < 5; i++) if (!dort[9 * i]) sprintf(dort + 9 * i, "SPIEL %d", i);
+	snprintf(p, sizeof(p), "%s/GAMES.NAM", von); datei_sicher_schreiben(p, dort, 45);
 }
 
 static void an_den_anfang(void)	/* der Ort, an dem die Gruppe stand, ist in dieser Version weg */

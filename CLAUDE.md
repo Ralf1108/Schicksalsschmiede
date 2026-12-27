@@ -35,7 +35,7 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 - `Quelle/`: der Spielcode, einzige Stelle für Änderungen.
 - `Nativ/src/`: daraus erzeugt, **nie von Hand ändern**. `Nativ/platform/`: SDL2-Schicht, von Hand gepflegt.
 - `Nativ/abenteuer/`: Schnittstelle zum Abenteuer und der Interpreter, von Hand gepflegt. Neue Sonderfälle nie ins Basissystem, sondern als Frage in `abenteuer.h`.
-- **Zwei Fassungen der Schicksalsklinge in einem Programm:** das Original in C (Standard, `Quelle/`) und als Skript (`abenteuer/schicksalsklinge/*.abt`, Schalter `--skript`). Erweiterung und Webseite starten immer das Skript. Siehe [modularisierung.md](docs/modularisierung.md#haken-statt-umbau).
+- **Zwei Fassungen der Schicksalsklinge in einem Programm:** das Original in C (Standard, `Quelle/`) und als Skript (`abenteuer/schicksalsklinge/*.abt`, Schalter `--skript`). Im Startmenü des Originals führt „Sonderoptionen“ → „Skript-Modus“ zu allen Abenteuern (`Nativ/abenteuer/menue.c`). Erweiterung und Webseite starten immer das Skript. Siehe [modularisierung.md](docs/modularisierung.md#haken-statt-umbau).
 - `abenteuer/sonnenkoenig/`: eigenständiges Abenteuer, ein Dungeon.
 - **Feste Ordner je Abenteuer:** oben nur `start.abt`, dazu `skripte/`, `orte/`, `allgemein/`, `andere/`, `meta/`, `bilder/`. Zuordnung einmal in `daten_ordner()` (`Nativ/abenteuer/daten.c`), die Werkzeuge in JS folgen ihr.
 - `abenteuer/vorlage/`: kleinstes vollständiges Abenteuer zum Kopieren. Nach Änderungen daran `abenteuer-bauen.md` angleichen und `erste-schritte.md` nachspielen, siehe [dsa-script.md](dsa-script.md#die-vorlage).

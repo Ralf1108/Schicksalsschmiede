@@ -34,6 +34,7 @@ extern const char *const skript_ereignisnamen[EV_ZAHL];
 #define SKRIPT_ALLE (-32768)			/* Ereignis ohne Schluessel: gilt, wenn es kein genaueres gibt */
 
 int skript_lade_text(const char *quelltext, const char *dateiname);	/* 0 = Fehler, siehe skript_meldung() */
+int skript_ordner_titel(const char *ordner, char *ziel, size_t platz);	/* Zeile abenteuer "Titel" lesen, ohne zu laden: 1 = da */
 int skript_ordner(const char *ordner, char *ergaenzt, size_t platz);	/* Zahl der *.abt; ergaenzt = Name aus der Zeile ergaenzt "..." oder "" */
 int skript_lade_ordner(const char *ordner);				/* start.abt und was es mit lade nennt: Zahl der Dateien, 0 = kein Abenteuer, -1 = Fehler (dann gilt keine) */
 int skript_in_umstellung(void);

@@ -31,7 +31,7 @@ if (web) lauf('bau: Browser', ['python', 'web/bauen_web.py'], [], { bau: true })
 if (spiel) lauf('bau: Windows', ['python', 'Nativ/bauen_port.py', 'alles'], [], { bau: true, warnungen: true });
 const T = 'bau: Spiel für Tests';
 if (abenteuer) {
-  for (const a of ['', '--leer', '--ergaenzung', '--daten', '--umstellung', '--helden', '--neuladen', '--pruefung'])
+  for (const a of ['', '--leer', '--ergaenzung', '--daten', '--umstellung', '--helden', '--menue', '--neuladen', '--pruefung'])
     lauf('prüfe ' + (a || 'Standard'), [...N, 'test/abenteuer/pruefe.mjs', ...(a ? [a] : [])], [T]);
   lauf('Skript gegen C', [...N, 'test/abenteuer/pruefe.mjs', '--gegen', 'spiel'], [T]);
   lauf('Quelle wie Hauptprojekt', ['python', 'Nativ/tools/haken_pruefen.py'], [], { gut: t => /für Borland anders: 0,/.test(t) });
@@ -43,6 +43,7 @@ if (doku) lauf('prüfe --sprache', [...N, 'test/abenteuer/pruefe.mjs', '--sprach
 if (erweiterung) { lauf('Erweiterung: Kern', [...N, 'editor/vscode/test/kern_test.js'], []); lauf('Erweiterung: VS Code', [...N, 'editor/vscode/test/vscode_test.js'], [T]); }
 if (web) { lauf('Browser: Spielstände', [...N, 'web/test/staendetest.js'], ['bau: Browser'], { seite: true }); for (const g of ['pc', 'handy']) lauf(`Browser: Knöpfe und ZIP, ${g}`, [...N, 'web/test/bedientest.js', g], ['bau: Browser'], { seite: true }); }
 if (web) lauf('Browser: Original in C', [...N, 'web/test/rauchtest.js', 'original'], ['bau: Browser'], { seite: true, gut: t => /^in Ordnung/m.test(t) && !/FEHLER/.test(t) });
+if (web) lauf('Browser: Sonderoptionen', [...N, 'web/test/rauchtest.js', 'original', 'sonder', 'abenteuer=muehle'], ['bau: Browser'], { seite: true, gut: t => /^in Ordnung/m.test(t) && !/FEHLER/.test(t) });
 if (web) { lauf('Editor im Browser: PC', [...N, 'web/test/editortest.js'], ['bau: Browser'], { seite: true }); lauf('Editor im Browser: Handy', [...N, 'web/test/editortest.js', 'handy'], ['bau: Browser'], { seite: true }); }
 
 console.log(hat('alle') ? 'Alles.' : `${geaendert.length} geänderte Dateien${geaendert.length ? ': ' + geaendert.slice(0, 8).join(', ') + (geaendert.length > 8 ? ', …' : '') : ''}`);

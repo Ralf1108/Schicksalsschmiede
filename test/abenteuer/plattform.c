@@ -57,7 +57,7 @@ const char *dsa_platform_resolve_path(const char *p, char *buf, size_t n)
 	if (buf[0] != '/' && access(buf, 0)) { snprintf(buf, n, "/spiel/%s", p); for (c = buf; *c; c++) if (*c == '\\') *c = '/'; }
 	return buf;
 }
-int dsa_platform_open_ci(const char *f, int flags, int mode) { char b[512]; return open(dsa_platform_resolve_path(f, b, sizeof(b)), flags, mode); }
+int dsa_platform_open_ci(const char *f, int flags, int mode) { char b[512]; if (flags & O_CREAT) return open(f, flags, mode); return open(dsa_platform_resolve_path(f, b, sizeof(b)), flags, mode); }
 int dsa_platform_unlink_ci(const char *f) { char b[512]; return unlink(dsa_platform_resolve_path(f, b, sizeof(b))); }
 LEER(dsa_platform_set_music_mode, (int m))
 NULLWERT(int, dsa_platform_get_music_mode, (void))

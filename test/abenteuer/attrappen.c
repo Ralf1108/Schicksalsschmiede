@@ -107,17 +107,18 @@ static const char *S(const char *s) { return s ? s : "(null)"; }
 static int spielt, eingabe;
 EM_JS(int, js_antwort, (const char *kopf, const char *liste), { return Module.antwort(kopf, liste); });
 EM_JS(void, js_eingabe, (const char *kopf, char *ziel), { Module.eingabe(kopf, ziel); });
+EM_JS(int, js_startwahl, (const char *kopf, const char *liste), { return Module.startwahl ? Module.antwort(kopf, liste, Module.startwahl) : 1; });	/* Startmenue, nur in menue.mjs */
 static int antworten_lassen(const char *kopf, int n, va_list a)
 {
 	static char l[4096]; int i; l[0] = 0;
 	for (i = 0; i < n; i++) { strncat(l, S(va_arg(a, char *)), sizeof(l) - strlen(l) - 2); strcat(l, "\n"); }
-	return js_antwort(S(kopf), l);
+	return start_phase && !spielt ? js_startwahl(S(kopf), l) : js_antwort(S(kopf), l);
 }
 
 static int umbricht;	/* wie GUI_count_lines(): Umbrueche landen im uebergebenen Text. Nur im Sprachtest, sonst traefe es auch Texte des Spiels */
 EMSCRIPTEN_KEEPALIVE void fenster_umbrechen(int an) { umbricht = an; }
 static void umbrechen(char *s) { if (umbricht && s && (s = strchr(s, ' '))) *s = 0x0d; }
-void __wrap_GUI_output(char *s) { if (spielt) js_antwort(S(s), NULL); logge("GUI_output(%s)", S(s)); umbrechen(s); }
+void __wrap_GUI_output(char *s) { if (spielt) js_antwort(S(s), NULL); else if (start_phase) js_startwahl(S(s), NULL); logge("GUI_output(%s)", S(s)); umbrechen(s); }
 static int wild;
 signed int __wrap_GUI_input(char *s, const signed int digits)
 {
@@ -140,7 +141,7 @@ signed int __wrap_GUI_radio(char *kopf, const signed int n, ...)
 {
 	va_list a; int i, r = start_phase ? 1 : (wuerfel(9) ? wuerfel((signed char)n) + 1 : -1);
 	if (g_autofight_echt && (signed char)n == 13) r = 11;	/* Kampfmenue: COMPUTERKAMPF */
-	else if (spielt) { va_start(a, n); r = antworten_lassen(kopf, (signed char)n, a); va_end(a); }
+	else if (spielt || start_phase) { va_start(a, n); r = antworten_lassen(kopf, (signed char)n, a); va_end(a); }
 	if (bilder && n == 13 && (wuerfel(5) || r == 12)) r = 11; /* Kampfmenue: meist COMPUTERKAMPF, nie VERLASSEN */
 	logge("GUI_radio(%s,%d)=%d", S(kopf), n, r); umbrechen(kopf);
 	va_start(a, n); for (i = 0; i < (signed char)n; i++) logge("  %s", S(va_arg(a, char *))); va_end(a);
@@ -431,6 +432,7 @@ EMSCRIPTEN_KEEPALIVE uint8_t *spiel_karte(void) { return g_dng_map; }
 EMSCRIPTEN_KEEPALIVE const char *neuladen_meldung(void) { return neu_geladen ? "" : abenteuer_neuladen_meldung(); }	/* nach spiel_tun(8): "" = gelungen */
 EMSCRIPTEN_KEEPALIVE int spiel_breite(void) { return g_map_size_x; }
 EMSCRIPTEN_KEEPALIVE int gruppe_aus_uebergabe(void) { return abenteuer_uebernommen(); }	/* Helden, die beim letzten Neubeginn aus der Uebergabe kamen */
+EMSCRIPTEN_KEEPALIVE int skript_laeuft(void) { return g_skript_da; }
 EMSCRIPTEN_KEEPALIVE int spiel_ende(void) { return g_game_state == GAME_STATE_OUTRO; }	/* abenteuer_ende ist gelaufen */
 
 /* Pruefung der JSON-Dateien (daten.mjs) */

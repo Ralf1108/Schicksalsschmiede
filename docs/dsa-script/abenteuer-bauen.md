@@ -327,7 +327,7 @@ Einzelne Teile der Schicksalsklinge lassen sich auch ändern, statt ein neues Ab
 | Wo | Wie |
 |---|---|
 | Browser | Auswahl „Abenteuer“ auf der Startseite. `web/bauen_web.py` nimmt jeden Ordner aus `abenteuer/` mit |
-| Windows, Linux | `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner. Ohne alles startet die Schicksalsklinge im Original, mit `--skript` als Skript aus `abenteuer/schicksalsklinge` |
+| Windows, Linux | `--abenteuer ORDNER`, sonst Umgebungsvariable `DSA_ABENTEUER`, sonst `ABENTEUER` im Spielordner. Ohne alles startet die Schicksalsklinge im Original, dort im Startmenü „Sonderoptionen“ → „Skript-Modus“, mit `--skript` als Skript aus `abenteuer/schicksalsklinge` |
 
 ## Stolperstellen
 

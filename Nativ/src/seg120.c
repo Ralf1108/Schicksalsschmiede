@@ -756,6 +756,7 @@ void prepare_dirs(void)
 		} else if (access("SCHICK.DAT", 0) != 0 && game_dir && game_dir[0]) {
 			chdir(game_dir);
 		}
+		abenteuer_in_den_ordner();	/* eigene Abenteuer speichern in SPIELSTAND/<Name> */
 
 		MKDIR_PORT("TEMP");
 

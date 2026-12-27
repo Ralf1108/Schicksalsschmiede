@@ -4,7 +4,12 @@
 
 Auf dem Stand des Hauptprojekts, Version 1.5w mit nativ 1.9. Nichts zum Umstellen.
 
+**Spielstände eigener Abenteuer (Fehler behoben)**
+- Eigene Abenteuer speicherten im Ordner der Schicksalsklinge und überschrieben dort die Namen ihrer fünf Plätze. Nach einem Neustart fehlte der Stand des Abenteuers in seiner Liste. Jetzt hat jedes Abenteuer wirklich seinen eigenen Ordner.
+- Stände am falschen Platz ziehen beim nächsten Start des Abenteuers um, und die Schicksalsklinge findet ihre wieder. Gelöscht wird nichts.
+
 **Spiel**
+- Ohne VS Code gestartet, läuft das Original in C. Eigene Abenteuer stehen im Startmenü unter „Sonderoptionen“ → „Skript-Modus“.
 - Viele Schreibfehler in den Texten des Originals sind berichtigt, ebenso die Magieresistenz von 19 Gegnern und die Karte des Totenschiffs. Deine Spieldateien bleiben unverändert, das Spiel legt eine berichtigte Kopie zu den Spielständen.
 - Mit einer eigenen Musikdatei läuft auf Schiffsreisen das Schiffsstück. F10 schaltet zwischen CD-Musik, General MIDI, AdLib und aus um.
 - Die Heldenerschaffung würfelt wie das Original: „Neue Werte“ ergab bisher etwas zu gute Helden, und jede Zaubersteigerung gelang. Gaukler und Zwerge haben die richtigen Mindestwerte. Vorhandene Helden bleiben, wie sie sind.

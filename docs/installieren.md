@@ -108,7 +108,8 @@ Alles sucht im üblichen Ordner von GOG (`C:\Program Files\GOG Galaxy\Games\Real
 Nativ\build\SCHICK_PORT.EXE --abenteuer abenteuer\muehle --fenstermodus
 ```
 
-- Ohne `--abenteuer` startet die Schicksalsklinge im Original (C-Code), mit `--skript` ihre Fassung als Skript. Beide spielen sich gleich.
+- Ohne `--abenteuer` startet die Schicksalsklinge im Original (C-Code). Eigene Abenteuer wählst du dann im Startmenü: **„Sonderoptionen“ → „Skript-Modus“**. Dort steht jeder Ordner mit einer `start.abt`, der unter `abenteuer` neben der EXE, im Spielordner oder im Ordner der Spielstände liegt.
+- `--skript` startet gleich die Fassung der Schicksalsklinge als Skript. Sie spielt sich wie das Original und steht auch in der Auswahl.
 - Spielstände liegen in `Spielstaende` neben der EXE, der Spielordner bleibt unberührt. Beim ersten Start kopiert das Spiel vorhandene Stände von dort. Ein eigener Ordner: `$env:DSA_SAVE_DIR = "D:\Spielstaende"`.
 
 ## Im Browser spielen

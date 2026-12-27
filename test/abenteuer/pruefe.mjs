@@ -52,13 +52,13 @@ const SAAT = { feld: 3, truhe: 16, reise: 24, gebaeude: 24, auskunft: 48, gespra
 const ZIEL = arg('ziel', 'spiel');
 const erreicht = new Set(), skriptzeilen = new Set(), laufzeitfehler = new Set();
 const SKRIPTE = hat('ergaenzung') ? HIER + '/ergaenzung' : arg('abenteuer', HIER + '/../../abenteuer/schicksalsklinge');
-async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript'), SKRIPTE_ = SKRIPTE) {
+async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript'), SKRIPTE_ = SKRIPTE, vorab = null) {
   const SKRIPTE = SKRIPTE_;
   const { default: Fabrik } = await import(pathToFileURL(`${HIER}/build/${ziel}/spiel.mjs`));
   let zeilen = [], bereit = false, kaputt; const gesehen = new Set(), latin = new TextDecoder('latin1');
   const M = await Fabrik({ preRun: [m => { if ((hat('leer') || hat('sprache')) && m.ENV) m.ENV.DSA_FASSUNG = 'leer'; if (process.env.DSA_PROTOKOLL && m.ENV) m.ENV.DSA_PROTOKOLL = process.env.DSA_PROTOKOLL; if (hat('sprache') && m.ENV) m.ENV.DSA_TESTFASSUNGEN = '1'; }], print: s => hat('laut') && console.log(s), printErr: s => { if (s.startsWith('Skript:') && !bereit) kaputt ??= s; else if (s.startsWith('Skript:')) laufzeitfehler.add(s); if (hat('laut')) console.error(s); },
     zeile: p => { let e = p; while (M.HEAPU8[e]) e++; zeilen.push(latin.decode(M.HEAPU8.subarray(p, e))); },
-    antwort: (k, l) => M.spieler(Buffer.from(M.HEAPU8.subarray(k, M.HEAPU8.indexOf(0, k))).toString('latin1'), l ? Buffer.from(M.HEAPU8.subarray(l, M.HEAPU8.indexOf(0, l))).toString('latin1').split('\n').slice(0, -1) : []),
+    antwort: (k, l, wer) => (wer ?? M.spieler)(Buffer.from(M.HEAPU8.subarray(k, M.HEAPU8.indexOf(0, k))).toString('latin1'), l ? Buffer.from(M.HEAPU8.subarray(l, M.HEAPU8.indexOf(0, l))).toString('latin1').split('\n').slice(0, -1) : []),
     eingabe: (k, z) => { const l = p => Buffer.from(M.HEAPU8.subarray(p, M.HEAPU8.indexOf(0, p))).toString('latin1'), t = Buffer.from(M.eintippen?.(l(k)) ?? 'TEST', 'latin1'); M.HEAPU8.set(t, z); M.HEAPU8[z + t.length] = 0; },
     skriptzeile: (p, z) => { const k = p * 65536 + z; if (!gesehen.has(k)) { gesehen.add(k); skriptzeilen.add(M.UTF8ToString(p) + ':' + z); } },
     funktion: p => erreicht.add(M.UTF8ToString(p)),
@@ -71,10 +71,10 @@ async function lade(ziel, skript = !hat('leer') && !hat('ohne-skript'), SKRIPTE_
     FS.mkdirTree(`/spiel/abenteuer/${g}/skripte`); for (const n of skriptDateien(`${HIER}/../../abenteuer/${g}`)) FS.writeFile(`/spiel/abenteuer/${g}/${n}`, fs.readFileSync(`${HIER}/../../abenteuer/${g}/${n}`));
   }
   if (skript && fs.existsSync(SKRIPTE)) { FS.mkdir('/spiel/ABENTEUER'); const hinein = (von, nach, tiefe) => { for (const f of fs.readdirSync(von)) { const p = `${von}/${f}`; if (fs.statSync(p).isFile()) FS.writeFile(`${nach}/${f}`, fs.readFileSync(p)); else if (tiefe < 3 && !(tiefe === 0 && f === 'quelle')) { FS.mkdir(`${nach}/${f}`); hinein(p, `${nach}/${f}`, tiefe + 1); } } }; hinein(SKRIPTE, '/spiel/ABENTEUER', 0); }   // Unterordner: Bildersatz einer Stadt, bilder/ mit bilder/wand/
-  FS.chdir('/spiel');
+  FS.chdir('/spiel'); vorab?.vorher(M);   // menue.mjs: Abenteuer hinlegen, Antworten fürs Startmenü
   const stapel = M.stackSave();
-  try { M.callMain([]); throw new Error('Spiel endete, bevor ein Ort betreten wurde'); } catch (e) { if (e?.abbruch !== 1) throw kaputt ? new Error(kaputt) : e; }
-  if (kaputt) { console.error(kaputt); process.exit(3); }
+  try { M.callMain([]); throw new Error('Spiel endete, bevor ein Ort betreten wurde'); } catch (e) { if (e?.abbruch !== 1) throw kaputt && !vorab?.fehler ? new Error(kaputt) : e; }
+  if (kaputt && !vorab?.fehler) { console.error(kaputt); process.exit(3); }
   bereit = true; process.exitCode = 0;   // Emscripten hat beim gewollten Abbruch 1 gesetzt
   M.stackRestore(stapel);
   if (M._gruppe() < 1) throw new Error('keine Helden');
@@ -109,6 +109,7 @@ if (hat('ergaenzung')) {   // ersetzt Eingang und Schritt der Wolfshöhle, alles
 else if (hat('sprache')) { const { sprachtest } = await import('./sprache.mjs'); sprachtest(await lade(arg('ziel', 'spiel'), false)); }
 else if (hat('pruefung')) { const { pruefung } = await import('./pruefung.mjs'); pruefung(); }
 else if (hat('neuladen')) { const { neuladen } = await import('./neuladen.mjs'); await neuladen(o => lade(ZIEL, true, o), laufzeitfehler, `${HIER}/umstellung/alt`, `${HIER}/umstellung/neu`); }
+else if (hat('menue')) { const { menue } = await import('./menue.mjs'); await menue(lade, ZIEL, HIER); }
 else if (hat('helden')) { const { helden } = await import('./helden.mjs'); await helden(o => lade(ZIEL, true, o), laufzeitfehler, HIER); }
 else if (hat('umstellung')) { const { umstellung } = await import('./umstellung.mjs'); await umstellung(v => lade(ZIEL, true, `${HIER}/umstellung/${v}`), laufzeitfehler); }
 else if (hat('daten')) { const { datentest } = await import('./daten.mjs'); await datentest((await lade(ZIEL)).M, () => lade(ZIEL, true, `${HIER}/../../abenteuer/sonnenkoenig`), () => lade(ZIEL, true, `${HIER}/../../abenteuer/vorlage`)); }

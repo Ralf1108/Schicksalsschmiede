@@ -141,6 +141,14 @@ void abenteuer_waehlen(const char *pfad);	/* --abenteuer ORDNER, sonst DSA_ABENT
 const char *abenteuer_gewaehlt(void);
 const char *abenteuer_suchen(const char *name, const char *neben);	/* mitgelieferter Ordner oder NULL */
 void abenteuer_ordner(const char *pfad);
+int abenteuer_probenlog(const char *datei);	/* PROBEN.CSV zum Schreiben oeffnen, -1 = gibt es nicht */
+const char *abenteuer_ganzer_pfad(const char *p, char *z, size_t n);
+void abenteuer_in_den_ordner(void);		/* eigenstaendige Abenteuer: ihr Ordner fuer Spielstaende. Aufruf in prepare_dirs(), siehe prepare_sources.py */
+void abenteuer_ordner_nennen(const char *pfad);
+void abenteuer_ordner_geprueft(void);
+const char *abenteuer_mitgeliefert(int i, const char **name);	/* alle Ordner unter abenteuer/, i ab 0, NULL = keiner mehr */
+int abenteuer_wechseln(const char *pfad);	/* neuladen.c: aus dem Original in ein Abenteuer, 1 = gelungen */
+signed int start_waehlen(void);			/* menue.c: "WAS SOLL GESTARTET WERDEN?" mit SONDEROPTIONEN */
 int abenteuer_datei(const char *name, uint32_t *laenge);	/* eine Datei, die das Abenteuer aus JSON und PNG gebaut hat (Stadtplan, Dungeon, Wand- und Stadtbilder), sonst -1 */
 void abenteuer_kaempfe(int liste);
 uint8_t *abenteuer_bilderplatz(uint32_t laenge);
