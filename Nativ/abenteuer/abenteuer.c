@@ -137,51 +137,41 @@ void abenteuer_setzen(const struct abenteuer *a)
 	}
 }
 
-/* Mit -DABENTEUER_LADEN ist kein Abenteuer eingebaut, auch die Schicksalsklinge kommt aus ihrem Ordner. Ohne den Schalter
- * (Stufe 0 und 1) liegt unter den Skripten der C-Code des Originals. */
-#if defined(ABENTEUER_LADEN)
-#define ABENTEUER abenteuer_leer
-#else
-#define ABENTEUER abenteuer_schicksalsklinge
-#endif
+/* Eine Fassung wird beim Start gewaehlt: 0 = das Original, die Schicksalsklinge in C. 1 = ein Abenteuer aus Skripten. */
+int g_skript_da;
+static int klinge_als_skript;
+void abenteuer_klinge_als_skript(void) { klinge_als_skript = 1; }	/* --skript */
 
 /* Skripte laden: erst das ergaenzte Abenteuer (unten), dann dieses. Zahl der Dateien, 0 = kein Abenteuer, -1 = Fehler, Meldung in skript_meldung() */
 static int skripte(const char *ordner, const char *unten)
 {
-	abenteuer_setzen(&ABENTEUER);
+	abenteuer_setzen(&abenteuer_leer);
 	if (unten && skript_lade_ordner(unten) < 0) return -1;
-	return abenteuer_skript_laden(ordner, &ABENTEUER);
+	return abenteuer_skript_laden(ordner, &abenteuer_leer);
 }
 
 void abenteuer_start(void)
 {
-	const char *ordner = abenteuer_gewaehlt(), *unten = NULL;
+	const char *ordner = abenteuer_gewaehlt(), *unten = NULL; char ergaenzt[64];
 
-	abenteuer_setzen(&ABENTEUER);	/* auch ohne Abenteuer: das Grundverhalten */
-#if defined(ABENTEUER_LADEN)
-	{
-		char ergaenzt[64];
-
-		if (!strcmp(ordner, "ABENTEUER") && !skript_ordner(ordner, ergaenzt, sizeof(ergaenzt))) {	/* nichts gewaehlt */
-			if (!(ordner = abenteuer_suchen("schicksalsklinge", NULL))) ordner = "ABENTEUER";
-		}
-		if (!skript_ordner(ordner, ergaenzt, sizeof(ergaenzt))) {
+	g_skript_da = 0; abenteuer_setzen(&abenteuer_schicksalsklinge);
+	if (!strcmp(ordner, "ABENTEUER") && !skript_ordner(ordner, ergaenzt, sizeof(ergaenzt))) {	/* nichts gewaehlt */
 #if defined(SKRIPT_PRUEFUNG)
-			return;		/* Tests: Basissystem ohne Abenteuer */
+		if (getenv("DSA_FASSUNG") && !strcmp(getenv("DSA_FASSUNG"), "leer")) { g_skript_da = 1; abenteuer_setzen(&abenteuer_leer); return; }	/* Tests: Basissystem ohne Abenteuer */
 #endif
+		if (!klinge_als_skript) return;
+		if (!(ordner = abenteuer_suchen("schicksalsklinge", NULL))) {
 			fprintf(stderr, "Kein Abenteuer gefunden: der Ordner abenteuer/schicksalsklinge muss neben dem Programm liegen.\n"); exit(1);
 		}
-		if (ergaenzt[0] && !(unten = abenteuer_suchen(ergaenzt, ordner))) {
-			fprintf(stderr, "Abenteuer %s nicht gefunden, %s baut darauf auf\n", ergaenzt, ordner); exit(1);
-		}
-		abenteuer_neuladen_vorbereiten(ordner, unten);
-		if (skripte(ordner, unten) < 0) exit(1);	/* die Meldung steht schon da */
-		abenteuer_ordner(ordner);
 	}
-#else
+	if (!skript_ordner(ordner, ergaenzt, sizeof(ergaenzt))) { fprintf(stderr, "Kein Abenteuer gefunden: in %s fehlt start.abt\n", ordner); exit(1); }
+	if (ergaenzt[0] && !(unten = abenteuer_suchen(ergaenzt, ordner))) {
+		fprintf(stderr, "Abenteuer %s nicht gefunden, %s baut darauf auf\n", ergaenzt, ordner); exit(1);
+	}
+	g_skript_da = 1;
 	abenteuer_neuladen_vorbereiten(ordner, unten);
-	if (skripte(ordner, unten) > 0) abenteuer_ordner(ordner);
-#endif
+	if (skripte(ordner, unten) < 0) exit(1);	/* die Meldung steht schon da */
+	abenteuer_ordner(ordner);
 }
 
 /* Fuer das Neuladen im laufenden Spiel (neuladen.c): wie abenteuer_start, dazu was abenteuer_ordner() prueft, aber ohne Ende bei einem Fehler */

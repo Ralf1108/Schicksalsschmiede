@@ -1588,6 +1588,8 @@ int main(int argc, char** argv)
 				dsa_platform_set_save_dir(argv[++arg_i]);
 			} else if (strcmp(argv[arg_i], "--abenteuer") == 0 && arg_i + 1 < argc) {
 				abenteuer_waehlen(argv[++arg_i]);
+			} else if (strcmp(argv[arg_i], "--skript") == 0) {
+				abenteuer_klinge_als_skript();
 			} else if (argv[arg_i][0] != '-') {
 				dsa_platform_set_game_dir(argv[arg_i]);
 				explicit_gamedir = 1;

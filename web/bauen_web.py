@@ -29,8 +29,6 @@ PLAT = [*OPT, f'-I{N}/src', f'-I{N}/platform', f'-I{N}/third_party/dbopl', '-sUS
 J = [(p, SPIEL, False) for d in ('src', 'abenteuer') for p in sorted((N / d).glob('*.c'))]
 J += [(N / 'platform/vgalib.c', ['-std=gnu99', *PLAT], False), (N / 'third_party/stb_vorbis/stb_vorbis.c', [*OPT, '-w'], False)]
 J += [(N / x, PLAT, True) for x in ('third_party/dbopl/dbopl.cpp', 'platform/dsa_platform_sdl2.cpp', 'platform/dsa_intro.cpp')]
-sys.path.insert(0, str(N / 'tools')); import module
-if a.stufe == 2: J = [j for j in J if j[0].stem not in module.ABENTEUER]; SPIEL.append(module.SCHALTER)   # die Schicksalsklinge kommt als Skript
 KOPF = max(p.stat().st_mtime for d in ('src', 'abenteuer', 'platform', 'third_party/dbopl') for p in (N / d).glob('*.h'))
 
 def uebersetze(j):

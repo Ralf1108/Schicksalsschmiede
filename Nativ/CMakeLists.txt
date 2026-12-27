@@ -39,13 +39,6 @@ file(GLOB SCHICK_GAME_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/abenteuer/*.c"
 )
 
-# Stufe 2: die Schicksalsklinge kommt als Skript aus abenteuer/ neben dem Programm, ihr C-Code bleibt draussen
-# (Liste wie in tools/module.py). Stufe 0 und 1 behalten den C-Code des Originals.
-if(FIX_BUGS STREQUAL "2")
-    list(FILTER SCHICK_GAME_SOURCES EXCLUDE REGEX "/seg(06[89]|07[0-37-9]|08[0-9]|09[01]|109|11[0-8])\\.c$")
-    list(FILTER SCHICK_GAME_SOURCES EXCLUDE REGEX "/(schicksalsklinge|sk_sonderfaelle|sk_wege)\\.c$")
-endif()
-
 find_package(SDL2 QUIET)
 
 add_executable(SCHICK_PORT
@@ -73,7 +66,6 @@ target_compile_definitions(SCHICK_PORT PRIVATE
 )
 
 if(FIX_BUGS STREQUAL "2")
-    target_compile_definitions(SCHICK_PORT PRIVATE ABENTEUER_LADEN)
     add_custom_command(TARGET SCHICK_PORT POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/../abenteuer" "$<TARGET_FILE_DIR:SCHICK_PORT>/abenteuer"
     )

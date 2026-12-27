@@ -130,7 +130,9 @@ struct abenteuer {
 extern uint8_t g_trv_journey_random_encounter_stats[14][7];	/* aus der Spieldatei */
 void hero_disappear(struct struct_hero *, const signed int, const signed int);	/* steht in abenteuer.c */
 extern struct abenteuer g_abenteuer;
-void abenteuer_start(void);			/* beim Programmstart: das eingebaute Abenteuer */
+extern int g_skript_da;				/* 1 = ein Abenteuer aus Skripten laeuft, 0 = das Original in C */
+void abenteuer_start(void);			/* beim Programmstart: Fassung waehlen und laden */
+void abenteuer_klinge_als_skript(void);		/* --skript: die Schicksalsklinge aus abenteuer/schicksalsklinge statt aus C */
 void abenteuer_setzen(const struct abenteuer *a);
 
 /* Ordner des Abenteuers, siehe paket.c */
