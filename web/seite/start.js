@@ -98,7 +98,7 @@ const standJetzt = a => {
   return { ordner: a.ordner, titel: s.titel || a.grundtitel || a.titel, ergaenzt: s.ergaenzt, eigen: !!s.titel, zeit: Date.now(), dateien };
 };
 async function standMerken(a) {
-  a.schluessel ||= `stand:${ordner}:${Date.now()}`;   // wer von vorn beginnt, bekommt einen eigenen Stand und überschreibt keinen alten
+  a.schluessel ||= `stand:${ordner}:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;   // wer von vorn beginnt, bekommt einen eigenen Stand und überschreibt keinen alten
   const o = await lager('readwrite'), t = o.transaction;   // erst nach dem Abschluss liegt es wirklich da, ein voller Speicher meldet sich oft erst dann
   await new Promise((ok, f) => { t.oncomplete = ok; t.onabort = t.onerror = () => f(t.error || new Error('abgebrochen')); try { o.put(standJetzt(a), a.schluessel); } catch (e) { f(e); } });
 }

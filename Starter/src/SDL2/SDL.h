@@ -167,6 +167,7 @@ void          SDL_DestroyWindow(SDL_Window *window);
 void          SDL_SetWindowTitle(SDL_Window *window, const char *title);
 void          SDL_SetWindowSize(SDL_Window *window, int w, int h);
 void          SDL_GetWindowSize(SDL_Window *window, int *w, int *h);
+void          SDL_SetWindowMinimumSize(SDL_Window *window, int min_w, int min_h);
 void          SDL_SetWindowPosition(SDL_Window *window, int x, int y);
 void          SDL_GetWindowPosition(SDL_Window *window, int *x, int *y);
 int           SDL_SetWindowFullscreen(SDL_Window *window, Uint32 flags);
@@ -177,6 +178,7 @@ void          SDL_RaiseWindow(SDL_Window *window);
 SDL_Renderer *SDL_CreateRenderer(SDL_Window *window, int index, Uint32 flags);
 void          SDL_DestroyRenderer(SDL_Renderer *renderer);
 int           SDL_RenderSetLogicalSize(SDL_Renderer *renderer, int w, int h);
+int           SDL_SetRenderDrawColor(SDL_Renderer *renderer, Uint8 r, Uint8 g, Uint8 b, Uint8 a);
 int           SDL_RenderClear(SDL_Renderer *renderer);
 int           SDL_RenderCopy(SDL_Renderer *renderer, SDL_Texture *texture, const SDL_Rect *srcrect, const SDL_Rect *dstrect);
 void          SDL_RenderPresent(SDL_Renderer *renderer);
@@ -191,6 +193,10 @@ Uint32        SDL_GetMouseState(int *x, int *y);
 void          SDL_WarpMouseInWindow(SDL_Window *window, int x, int y);
 int           SDL_ShowCursor(int toggle);
 void          SDL_SetHandCursor(int hand);
+
+/* Keine SDL-Funktionen, sondern Zusaetze des eingebauten Win32-Providers */
+SDL_Rect      SDL_FitLogicalRect(int win_w, int win_h, int logical_w, int logical_h); /* zentriert, Seitenverhaeltnis bleibt */
+void          SDL_SetResizeCallback(void (*callback)(void)); /* neu zeichnen, waehrend am Fensterrand gezogen wird */
 
 Uint32        SDL_GetTicks(void);
 void          SDL_Delay(Uint32 ms);

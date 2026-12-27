@@ -53,7 +53,7 @@
 51	seg002	mouse_cursor
 52	seg002	mouse_motion
 53	seg002	bioskey
-54	seg002	handle_gui_input
+1210	seg002	read_gui_input
 55	seg002	get_mouse_action
 56	seg002	handle_input
 57	seg002	flush_keyboard_queue_alt

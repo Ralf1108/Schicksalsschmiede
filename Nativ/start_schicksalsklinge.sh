@@ -16,6 +16,58 @@ if [[ $# -ge 1 && ( "$1" == "--probenlog" || "$1" == "log" ) ]]; then
     shift
 fi
 
+# Nur die bekannten Einstellungen lesen, keinen Dateiinhalt als Shellcode ausfuehren.
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/schicksalsklinge"
+config="$config_dir/einstellungen.ini"
+musik=cd
+cue=
+wsad=1
+if [[ -r "$config" ]]; then
+    while IFS= read -r line; do
+        case "$line" in
+            musik=cd|musik=gm|musik=off) musik="${line#*=}" ;;
+            cue=*) cue="${line#*=}" ;;
+            wsad=0|wsad=1) wsad="${line#*=}" ;;
+        esac
+    done < "$config"
+fi
+
+speichern=0
+args=()
+for arg in "$@"; do
+    case "$arg" in
+        --optionen)
+            printf 'Musik (cd = CD-Audio/OGG/CUE, gm = Synth, off = Aus) [%s]: ' "$musik"
+            read -r eingabe
+            musik="${eingabe:-$musik}"
+            printf 'WSAD in Stadt und Dungeon (1 = an, 0 = aus) [%s]: ' "$wsad"
+            read -r eingabe
+            wsad="${eingabe:-$wsad}"
+            printf 'CUE-Datei (Pfad, - zum Abwaehlen) [%s]: ' "$cue"
+            IFS= read -r eingabe || eingabe=
+            cue="${eingabe:-$cue}"
+            if [[ "$cue" == - ]]; then cue=; fi
+            speichern=1 ;;
+        --cue=*) cue="${arg#*=}"; speichern=1 ;;
+        --musik=*) musik="${arg#*=}"; speichern=1 ;;
+        --wsad=*) wsad="${arg#*=}"; speichern=1 ;;
+        *) args+=("$arg") ;;
+    esac
+done
+set -- "${args[@]}"
+if [[ "$speichern" == 1 ]]; then
+    if [[ ! "$musik" =~ ^(cd|gm|off)$ || ! "$wsad" =~ ^[01]$ || "$cue" == *$'\n'* ]]; then
+        echo 'Bitte --musik=cd|gm|off und --wsad=1|0 verwenden.' >&2
+        exit 2
+    fi
+    if [[ -n "$cue" && "$cue" != /* ]]; then cue="$PWD/$cue"; fi
+    mkdir -p "$config_dir"
+    printf 'musik=%s\nwsad=%s\ncue=%s\n' "$musik" "$wsad" "$cue" > "$config"
+    echo "Optionen gespeichert in $config"
+fi
+export DSA_CUE="${DSA_CUE:-$cue}"
+export DSA_MUSIC="${DSA_MUSIC:-$musik}" DSA_WSAD="${DSA_WSAD:-$wsad}"
+
 has_schick_dat() {
     local d="$1"
     [[ -d "$d" ]] && ( find "$d" -maxdepth 1 -iname "SCHICK.DAT" -print -quit 2>/dev/null | grep -q . || \
@@ -96,17 +148,10 @@ if [[ -z "$PORT_BIN" ]]; then
     exit 1
 fi
 
-# 4. Pruefen, ob Spielordner beschreibbar ist; sonst nach Spielstaende/ neben dem Binary umleiten
-SAVEDIR="$SPIELPFAD"
-if [[ "${DSA_FORCE_READONLY_GAMEDIR:-0}" == "1" ]] || ! touch "$SPIELPFAD/.schick_wtest_$$" 2>/dev/null; then
-    SAVEDIR="$(dirname "$PORT_BIN")/Spielstaende"
-    export DSA_SAVE_DIR="$SAVEDIR"
-    mkdir -p "$SAVEDIR/TEMP"
-    echo "[HINWEIS] Der Spielordner '$SPIELPFAD' ist nicht beschreibbar."
-    echo "          Spielstaende und PROBEN.CSV werden nach '$SAVEDIR' umgeleitet."
-else
-    rm -f "$SPIELPFAD/.schick_wtest_$$"
-fi
+# 4. Nur im Spielstandordner schreiben, auch bei beschreibbarer Installation.
+SAVEDIR="$(dirname "$PORT_BIN")/Spielstaende"
+export DSA_SAVE_DIR="$SAVEDIR"
+mkdir -p "$SAVEDIR/TEMP" || echo "[HINWEIS] Spielstandordner nicht beschreibbar."
 
 # 5. Probenlog: altes PROBEN.CSV mit Datum nach Probenlogs/ verschieben
 if [[ -f "$SAVEDIR/PROBEN.CSV" ]]; then

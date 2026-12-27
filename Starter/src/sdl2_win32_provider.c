@@ -31,6 +31,8 @@ static int           (__cdecl *p_SDL_SetWindowFullscreen)(SDL_Window *, Uint32) 
 static SDL_Renderer *(__cdecl *p_SDL_CreateRenderer)(SDL_Window *, int, Uint32) = NULL;
 static void          (__cdecl *p_SDL_DestroyRenderer)(SDL_Renderer *) = NULL;
 static int           (__cdecl *p_SDL_RenderSetLogicalSize)(SDL_Renderer *, int, int) = NULL;
+static void          (__cdecl *p_SDL_SetWindowMinimumSize)(SDL_Window *, int, int) = NULL;
+static int           (__cdecl *p_SDL_SetRenderDrawColor)(SDL_Renderer *, Uint8, Uint8, Uint8, Uint8) = NULL;
 static int           (__cdecl *p_SDL_RenderClear)(SDL_Renderer *) = NULL;
 static int           (__cdecl *p_SDL_RenderCopy)(SDL_Renderer *, SDL_Texture *, const SDL_Rect *, const SDL_Rect *) = NULL;
 static void          (__cdecl *p_SDL_RenderPresent)(SDL_Renderer *) = NULL;
@@ -52,6 +54,8 @@ struct SDL_Window {
     int    win_h;
     int    logical_w;
     int    logical_h;
+    int    min_w;
+    int    min_h;
     int    fullscreen;
     LONG   saved_style;
     RECT   saved_rect;
@@ -62,6 +66,7 @@ struct SDL_Renderer {
     SDL_Texture *active_tex;
     int          logical_w;
     int          logical_h;
+    COLORREF     clear_color;
 };
 
 struct SDL_Texture {
@@ -82,6 +87,8 @@ static Uint32      g_mouse_buttons = 0;
 static int         g_show_cursor = 1;
 static int         g_hand_cursor = 0;
 static DWORD       g_start_ticks = 0;
+static SDL_Renderer *g_main_ren = NULL;
+static void        (*g_resize_callback)(void) = NULL;
 
 static void evq_push(const SDL_Event *ev) {
     int next = (g_evq_tail + 1) % EVQ_CAP;
@@ -91,22 +98,69 @@ static void evq_push(const SDL_Event *ev) {
     }
 }
 
+/* Groesstes Rechteck im Seitenverhaeltnis logical_w:logical_h, zentriert im Fenster */
+SDL_Rect SDL_FitLogicalRect(int win_w, int win_h, int logical_w, int logical_h) {
+    SDL_Rect vp;
+    if (win_w < 1) win_w = 1;
+    if (win_h < 1) win_h = 1;
+    if ((long long)win_w * logical_h <= (long long)win_h * logical_w) {
+        vp.w = win_w;
+        vp.h = (int)(((long long)win_w * logical_h + logical_w / 2) / logical_w);
+    } else {
+        vp.h = win_h;
+        vp.w = (int)(((long long)win_h * logical_w + logical_h / 2) / logical_h);
+    }
+    if (vp.w < 1) vp.w = 1;
+    if (vp.h < 1) vp.h = 1;
+    vp.x = (win_w - vp.w) / 2;
+    vp.y = (win_h - vp.h) / 2;
+    return vp;
+}
+
+void SDL_SetResizeCallback(void (*callback)(void)) {
+    g_resize_callback = callback;
+}
+
+/* Punkte im Rand neben dem Bild ergeben Koordinaten ausserhalb von 0..log_w-1 / 0..log_h-1 */
 static void scale_client_to_logical(HWND hwnd, int cx, int cy, int *lx, int *ly) {
     RECT rc;
-    int cw, ch, log_w, log_h;
+    SDL_Rect vp;
+    int log_w, log_h, dx, dy;
     GetClientRect(hwnd, &rc);
-    cw = rc.right - rc.left;
-    ch = rc.bottom - rc.top;
     log_w = (g_main_win && g_main_win->logical_w > 0) ? g_main_win->logical_w : 640;
     log_h = (g_main_win && g_main_win->logical_h > 0) ? g_main_win->logical_h : 400;
-    if (cw <= 0) cw = 1;
-    if (ch <= 0) ch = 1;
-    *lx = (cx * log_w) / cw;
-    *ly = (cy * log_h) / ch;
-    if (*lx < 0) *lx = 0;
-    if (*ly < 0) *ly = 0;
-    if (*lx >= log_w) *lx = log_w - 1;
-    if (*ly >= log_h) *ly = log_h - 1;
+    vp = SDL_FitLogicalRect(rc.right - rc.left, rc.bottom - rc.top, log_w, log_h);
+    dx = cx - vp.x;
+    dy = cy - vp.y;
+    *lx = (dx < 0) ? -1 : (dx * log_w) / vp.w;
+    *ly = (dy < 0) ? -1 : (dy * log_h) / vp.h;
+}
+
+/* Haelt beim Ziehen am Fensterrand das Seitenverhaeltnis. Oben/unten bestimmt die Hoehe, links/rechts die Breite,
+ * an den Ecken das groessere von beiden. Die gegenueberliegende Kante bzw. Ecke bleibt stehen. */
+static void keep_aspect_while_sizing(HWND hwnd, int edge, RECT *r) {
+    RECT frame = {0, 0, 0, 0};
+    int log_w = g_main_win->logical_w, log_h = g_main_win->logical_h;
+    int fw, fh, cw, ch, from_h;
+    if (log_w <= 0 || log_h <= 0) return;
+    AdjustWindowRect(&frame, (DWORD)GetWindowLongA(hwnd, GWL_STYLE), FALSE);
+    fw = frame.right - frame.left;
+    fh = frame.bottom - frame.top;
+    cw = (r->right - r->left) - fw;
+    ch = (r->bottom - r->top) - fh;
+    if (cw < 1) cw = 1;
+    if (ch < 1) ch = 1;
+
+    from_h = (int)(((long long)ch * log_w + log_h / 2) / log_h);
+    if (edge == WMSZ_TOP || edge == WMSZ_BOTTOM) cw = from_h;
+    else if (edge != WMSZ_LEFT && edge != WMSZ_RIGHT && from_h > cw) cw = from_h;
+    if (cw < g_main_win->min_w) cw = g_main_win->min_w;
+    ch = (int)(((long long)cw * log_h + log_w / 2) / log_w);
+
+    if (edge == WMSZ_LEFT || edge == WMSZ_TOPLEFT || edge == WMSZ_BOTTOMLEFT) r->left = r->right - (cw + fw);
+    else r->right = r->left + cw + fw;
+    if (edge == WMSZ_TOP || edge == WMSZ_TOPLEFT || edge == WMSZ_TOPRIGHT) r->top = r->bottom - (ch + fh);
+    else r->bottom = r->top + ch + fh;
 }
 
 static Uint16 get_win32_kmod(void) {
@@ -126,6 +180,42 @@ static LRESULT CALLBACK starter_wndproc(HWND hwnd, UINT msg, WPARAM wParam, LPAR
     ev.key.timestamp = GetTickCount() - g_start_ticks;
 
     switch (msg) {
+    case WM_GETMINMAXINFO:
+        if (g_main_win && g_main_win->hwnd == hwnd && g_main_win->min_w > 0 && !g_main_win->fullscreen) {
+            MINMAXINFO *mmi = (MINMAXINFO *)lParam;
+            RECT rc = {0, 0, g_main_win->min_w, g_main_win->min_h};
+            AdjustWindowRect(&rc, (DWORD)GetWindowLongA(hwnd, GWL_STYLE), FALSE);
+            mmi->ptMinTrackSize.x = rc.right - rc.left;
+            mmi->ptMinTrackSize.y = rc.bottom - rc.top;
+            return 0;
+        }
+        break;
+
+    case WM_SIZING:
+        if (g_main_win && g_main_win->hwnd == hwnd && !g_main_win->fullscreen) {
+            keep_aspect_while_sizing(hwnd, (int)wParam, (RECT *)lParam);
+            return TRUE;
+        }
+        break;
+
+    case WM_SIZE:
+        if (wParam != SIZE_MINIMIZED && g_resize_callback) g_resize_callback();
+        break;
+
+    case WM_ERASEBKGND:
+        if (g_main_ren) return 1; /* WM_PAINT deckt das ganze Fenster ab, Loeschen wuerde nur flackern */
+        break;
+
+    case WM_PAINT:
+        if (g_main_ren) {
+            PAINTSTRUCT ps;
+            BeginPaint(hwnd, &ps);
+            EndPaint(hwnd, &ps);
+            SDL_RenderPresent(g_main_ren);
+            return 0;
+        }
+        break;
+
     case WM_SETCURSOR:
         if (LOWORD(lParam) == HTCLIENT) {
             if (!g_show_cursor) {
@@ -299,6 +389,8 @@ int SDL_Init(Uint32 flags) {
             p_SDL_CreateRenderer       = (void *)GetProcAddress(g_sdl_dll, "SDL_CreateRenderer");
             p_SDL_DestroyRenderer      = (void *)GetProcAddress(g_sdl_dll, "SDL_DestroyRenderer");
             p_SDL_RenderSetLogicalSize = (void *)GetProcAddress(g_sdl_dll, "SDL_RenderSetLogicalSize");
+            p_SDL_SetWindowMinimumSize = (void *)GetProcAddress(g_sdl_dll, "SDL_SetWindowMinimumSize");
+            p_SDL_SetRenderDrawColor   = (void *)GetProcAddress(g_sdl_dll, "SDL_SetRenderDrawColor");
             p_SDL_RenderClear          = (void *)GetProcAddress(g_sdl_dll, "SDL_RenderClear");
             p_SDL_RenderCopy           = (void *)GetProcAddress(g_sdl_dll, "SDL_RenderCopy");
             p_SDL_RenderPresent        = (void *)GetProcAddress(g_sdl_dll, "SDL_RenderPresent");
@@ -469,6 +561,17 @@ void SDL_GetWindowSize(SDL_Window *window, int *w, int *h) {
     }
 }
 
+void SDL_SetWindowMinimumSize(SDL_Window *window, int min_w, int min_h) {
+    if (g_using_dll) {
+        if (p_SDL_SetWindowMinimumSize) p_SDL_SetWindowMinimumSize(window, min_w, min_h);
+        return;
+    }
+    if (window) {
+        window->min_w = min_w;
+        window->min_h = min_h;
+    }
+}
+
 void SDL_SetWindowPosition(SDL_Window *window, int x, int y) {
     if (g_using_dll && p_SDL_SetWindowPosition) {
         p_SDL_SetWindowPosition(window, x, y);
@@ -546,6 +649,7 @@ SDL_Renderer *SDL_CreateRenderer(SDL_Window *window, int index, Uint32 flags) {
     ren->window = window;
     ren->logical_w = window ? window->logical_w : 640;
     ren->logical_h = window ? window->logical_h : 400;
+    g_main_ren = ren;
     return ren;
 }
 
@@ -554,6 +658,7 @@ void SDL_DestroyRenderer(SDL_Renderer *renderer) {
         p_SDL_DestroyRenderer(renderer);
         return;
     }
+    if (g_main_ren == renderer) g_main_ren = NULL;
     if (renderer) free(renderer);
 }
 
@@ -569,6 +674,14 @@ int SDL_RenderSetLogicalSize(SDL_Renderer *renderer, int w, int h) {
             renderer->window->logical_h = h;
         }
     }
+    return 0;
+}
+
+int SDL_SetRenderDrawColor(SDL_Renderer *renderer, Uint8 r, Uint8 g, Uint8 b, Uint8 a) {
+    if (g_using_dll) {
+        return p_SDL_SetRenderDrawColor ? p_SDL_SetRenderDrawColor(renderer, r, g, b, a) : 0;
+    }
+    if (renderer) renderer->clear_color = RGB(r, g, b);
     return 0;
 }
 
@@ -600,9 +713,24 @@ void SDL_RenderPresent(SDL_Renderer *renderer) {
     cw = rc.right - rc.left;
     ch = rc.bottom - rc.top;
     if (cw > 0 && ch > 0 && tex->pixels) {
+        HDC hdc = renderer->window->hdc;
+        SDL_Rect vp = SDL_FitLogicalRect(cw, ch, renderer->logical_w, renderer->logical_h);
+        RECT bars[4] = {
+            {0, 0, cw, vp.y},
+            {0, vp.y + vp.h, cw, ch},
+            {0, vp.y, vp.x, vp.y + vp.h},
+            {vp.x + vp.w, vp.y, cw, vp.y + vp.h}
+        };
+        int i;
+        SetDCBrushColor(hdc, renderer->clear_color);
+        for (i = 0; i < 4; ++i) {
+            if (bars[i].right > bars[i].left && bars[i].bottom > bars[i].top) {
+                FillRect(hdc, &bars[i], (HBRUSH)GetStockObject(DC_BRUSH));
+            }
+        }
         StretchDIBits(
-            renderer->window->hdc,
-            0, 0, cw, ch,
+            hdc,
+            vp.x, vp.y, vp.w, vp.h,
             0, 0, tex->w, tex->h,
             tex->pixels, &tex->bmi,
             DIB_RGB_COLORS, SRCCOPY
@@ -626,7 +754,6 @@ SDL_Texture *SDL_CreateTexture(SDL_Renderer *renderer, Uint32 format, int access
     tex->bmi.bmiHeader.biPlanes      = 1;
     tex->bmi.bmiHeader.biBitCount    = 32;
     tex->bmi.bmiHeader.biCompression = BI_RGB;
-    if (renderer) renderer->active_tex = tex;
     return tex;
 }
 
@@ -636,6 +763,7 @@ void SDL_DestroyTexture(SDL_Texture *texture) {
         return;
     }
     if (texture) {
+        if (g_main_ren && g_main_ren->active_tex == texture) g_main_ren->active_tex = NULL;
         free(texture->pixels);
         free(texture);
     }

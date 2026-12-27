@@ -680,7 +680,7 @@ void tevent_144(void)
 	}
 }
 
-/* TODO: this function is unused */
+/* Ab Fix 465 nach der Vorbereitung. */
 void tevent_144_unused(void)
 {
 	GUI_output(get_tx2(16)); /* "<DER KAMPF MÖGE BEGINNEN!>" */

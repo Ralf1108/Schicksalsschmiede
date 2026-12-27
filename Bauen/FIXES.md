@@ -1,6 +1,6 @@
 # Fehlerbehebungen per Schalter (FIXES) - Die Schicksalsklinge
 
-**Teststand (1.5s):** 271 von 306 Korrekturen von Andrean im Spiel getestet. 35 gelten noch als offen: 3 von uns im Spiel nachgestellt, 2 neue Fixes mit kontrollierten Quelltests, 30 nicht gezielt pruefbar. Alle Nummern und Nachweise: `BUGFIXES.md`, Abschnitt Teststand.
+**Teststand 1.5w** · 276 von 314 Korrekturen im Spiel getestet, 30 nicht gezielt prüfbar, 8 offen. Siehe BUGFIXES.md.
 
 Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.py` aus `Analyse/Fehler/Fehler_Raster.tsv`, `Werkzeuge/fix_status.tsv` und den Kommentaren `/* Fix n: ... */` im Quelltext.
 
@@ -8,7 +8,9 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 
 **Bauen:** `Bauen\BAUEN.bat wichtig` bzw. `Bauen\BAUEN.bat alles` -> `Build\BLADEM_FIX_WICHTIG.EXE` bzw. `Build\BLADEM_FIX_ALLES.EXE`; starten mit `BLADEM_FIX_WICHTIG_STARTEN.bat` / `BLADEM_FIX_ALLES_STARTEN.bat` (eigener Ordner, eigene Testspielstaende).
 
-**Grenzen:** Keine Behebung aendert Strukturen, das Spielstandformat, das Datensegment, die Spieldaten oder die Lage der residenten Segmente. Fehler, die das braeuchten, und Fehler mit unklarer Absicht (Balance) sind mit Grund als "nein" gefuehrt. Der Kopierschutz ist unberuehrt.
+**Datenpatch.** Nr. 3 und 333 sind gemeinsam ab WICHTIG in SCHICK.DAT.ndp enthalten. Einzelschalter ändern diese Daten nicht.
+
+**Grenzen:** Keine Behebung aendert Strukturen, das Spielstandformat, das Datensegment oder die Lage der residenten Segmente. Fehler, die das braeuchten, und Fehler mit unklarer Absicht (Balance) sind mit Grund als "nein" gefuehrt. Der Kopierschutz ist unberuehrt.
 
 **Spalten:** Stufe = ab welcher Stufe der Schalter an ist; umgesetzt = ja / teilweise / nein; "Aenderung / Grund" nennt die Kommentare an den `#if FIX_nnnn`-Stellen bzw. warum nicht oder nur teilweise behoben wurde.
 
@@ -16,9 +18,9 @@ Quelle der Tabelle: `Werkzeuge/fix_schalter.tsv`, erzeugt von `Werkzeuge/mkfix.p
 
 | Stufe | ja | teilweise | nein | kein Fehler |
 |---|---|---|---|---|
-| wichtig (kritisch + mittel) | 148 | 6 | 29 | - |
-| alles (zusaetzlich egal) | 143 | 9 | 78 | - |
-| - (laut Raster kein Fehler) | - | - | - | 36 |
+| wichtig (kritisch + mittel) | 152 | 6 | 28 | - |
+| alles (zusaetzlich egal) | 147 | 9 | 76 | - |
+| - (laut Raster kein Fehler) | - | - | - | 37 |
 
 Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den residenten Modulen (seg001..seg007) darf kein Segment laenger werden; in seg002 entfallen dafuer mit den Behebungen nie aufgerufene Funktionen (Schalter `FIX_PLATZ_SEG002`, aus den Schaltern des Moduls abgeleitet).
 
@@ -28,7 +30,7 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 |---|---|---|---|---|---|---|---|
 | 1 | Speer wird als Fernkampfwaffe behandelt | mittel | nein | wichtig | nein | unsicher (Wurfspeer moeglich); braucht Aenderungen der Waffentabelle im Datensegment |  |
 | 2 | Wurfwaffe Schneidzahn hat keine Entfernungstabelle | mittel | nein | wichtig | nein | braucht eine Fernkampftabelle im Datensegment |  |
-| 3 | MR von 19 Gegnertypen wird mit 15W4 statt 1W6 ausgewürfelt | mittel | nein | wichtig | nein | Datenfehler in MONSTER.DAT (Spieldaten) |  |
+| 3 | MR von 19 Gegnertypen wird mit 15W4 statt 1W6 ausgewürfelt | mittel | nein | wichtig | ja | MONSTER.DAT, alle 19 MR-Würfelbytes von FF auf 11, Zuschläge unverändert. Sechs Ergänzungen in 1.5u. Gemeinsamer Datenpatch ab WICHTIG. | SCHICK.DAT.ndp |
 | 4 | Doppelgegner überschreibt beim Zug über eine Leiche deren Feldinhalt | egal | nein | alles | nein | residentes Modul seg005 hat keinen Platz (die Behebung wuerde das Segment um 6 Byte verlaengern, dort gibt es keinen toten Code zum Ausgleich) |  |
 | 5 | Schwanzteil fliehender oder selbst getöteter Doppelgegner bleibt auf dem Feld | egal | nein | alles | nein | residentes Modul seg005 hat keinen Platz (+68 Byte, kein toter Code zum Ausgleich); der Teil fuer den Patzer-Tod steht unter Nr. 8 (seg032) |  |
 | 6 | „Orig_BUG: I had this loop running infinitely“ | egal | nein | - | kein Fehler | laut Raster kein Fehler |  |
@@ -69,7 +71,7 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 41 | Verhaftung nur ab Platz 0, solange die Plätze zur Gruppe gehören | egal | nein | alles | ja | alle 7 Plaetze der aktiven Gruppe verhaften (auch den NSC) | SEG025.C |
 | 42 | Fehlende Haustypen 1 und 2: arr[1] bleibt ungesetzt | egal | nein | alles | nein | ohne Wirkung: keine Stadt hat die Kombination (Haustyp 1 und 2 fehlen) |  |
 | 43 | Statusleiste setzt 6 statt 4 Werte je Held, beim NSC wird die Krankheitstabelle überschrieben | mittel | ja | wichtig | ja | das Feld hat 4 Werte je Held (sonst wird beim NSC g_disease_strength ueberschrieben) | SEG029.C |
-| 44 | Antworten werden gemischt, das Ergebnis aber nie benutzt | egal | nein | alles | nein | Absicht unklar: die gemischten Antworten zu benutzen waere eine sichtbare Spielaenderung, das Mischen zu streichen aendert nichts Sichtbares |  |
+| 44 | Antworten werden gemischt, das Ergebnis aber nie benutzt | egal | nein | alles | nein | CD 3.02de mischt in seg031 bei Wirten und Händlern Text und Folgezustand gemeinsam. In seg030 etwa bei Jurge wird die Mischung verworfen. Laut dsrys mischt die Diskette gar nicht. Ob die festen Antworten geändert werden sollten, bleibt offen. Kein Eingriff. |  |
 | 45 | Nicht vorhandene Antworten werden mitgemischt | mittel | nein | wichtig | ja | fehlende Antworten auf txt_offset setzen, dann schuetzt sie die Pruefung beim Mischen | SEG031.C |
 | 46 | Tempel: bei 20, 30, … Helden eine leere Seite | egal | nein | alles | ja | auch bei genau 20, 30, ... Helden zurueck zur ersten Seite | SEG047.C |
 | 47 | leave_location() dreht die Gruppe auch dort um, wo sie nicht umdrehen soll | egal | nein | alles | teilweise | Drehung nach dem Lager zuruecknehmen (Bright-Eyes-Fix zu Original-Bug 26); Drehung von leave_location() zuruecknehmen (Bright-Eyes-Fix zu Original-Bug 27) - nach dem Lager in Stadt und Dungeon und nach dem Strassenhaendler wird die Drehung zurueckgenommen (Bright-Eyes-Fix); die mehrfachen Aufrufe in Haeusern mit Taverne und Herberge (THO_tav_inn_combi, do_special_buildings) bleiben, dort haengt die Richtung vom Ablauf ab | SEG052.C SEG067.C |
@@ -186,7 +188,7 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 158 | Steilhang: Strickleiter macht den Sturz schlimmer | mittel | nein | wichtig | ja | schwerer Sturz nur ohne Seil und ohne Strickleiter; 1.5p: tote und versteinerte Helden zaehlen bei der Gegenstandspruefung nicht mehr mit (fix_erster_lebend_mit), Probenlog Typ 20 nennt den Traegerplatz | SEG111.C |
 | 159 | Gorahs Hütte: Silentium-Auswahl wird nie wiederholt | mittel | ja | wichtig | ja | Nicht-Magier oder misslungener Silentium fuehren zurueck in die Auswahl | SEG111.C |
 | 160 | Hütte bei Orvil: Frage passt nicht zu den Antworten | egal | nein | alles | ja | die zur Antwort passende Frage (Text 91) | SEG112.C |
-| 161 | Kräuterbonus für Gegenstände über 127 greift nie | mittel | nein | wichtig | ja | Kraeuternummern ueber 127 (int8_t) richtig vergleichen | SEG051.C |
+| 161 | Kräuterbonus über 127 im Port | mittel | nein | - | kein Fehler | Kein Fehler im Original. SCHICKM.EXE vergleicht bei 422C6 und 42354 hex AL mit dem Byte DS 66D0. Der Port bildet den Bytevergleich in allen Stufen nach. | SEG051.C |
 | 162 | Wegzoll 15 Dukaten insgesamt statt pro Person | mittel | ja | wichtig | ja | 15 Dukaten pro Person, wie im Text verlangt | SEG112.C |
 | 163 | Tatzelwurm-Spuren: Name aus einem Nullzeiger | egal | nein | alles | ja | ohne Jaeger (hero == NULL) den ersten verfuegbaren Helden nennen | SEG113.C |
 | 164 | Waten durch den Bach mit uninitialisiertem Helden | kritisch | nein | wichtig | ja | Held ist hier nicht gesetzt - den ersten verfuegbaren nehmen | SEG113.C |
@@ -358,7 +360,7 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 330 | Zufällige Zugreihenfolge statt Initiative | egal | nein | - | kein Fehler | laut Raster kein Fehler |  |
 | 331 | Markt- und Hafenangebot stehen nicht im Spielstand | egal | ja | alles | nein | Neuberechnen beim Laden aenderte das Angebot gegenueber dem Original auch ohne Ausnutzen; welcher Stand gelten soll, ist offen |  |
 | 332 | Öffnungszeit 8–19 Uhr gilt auch für Straßenhändler und Treborn Kolberg | egal | nein | alles | ja | Strassenhaendler und Treborn Kolberg haben keine Ladenzeiten | SEG055.C |
-| 333 | Tavernengerüchte in Serske: Lesen hinter dem Dateiende | egal | nein | alles | nein | Tabelle der Geruechte im Datensegment, Datenfehler |  |
+| 333 | Tavernengerüchte in Serske: Lesen hinter dem Dateiende | egal | nein | wichtig | ja | SERSKE.LTX enthält im DOS-Datenpatch bereits die von seg073 gewählten Texte 6 bis 19. Seit 1.5u auch nativ ab WICHTIG. | SCHICK.DAT.ndp |
 | 334 | Beleidigter Wirt wirft nicht hinaus | egal | nein | alles | ja | hat der Wirt die Gruppe hinausgeworfen, spricht er sie an (Dialog im Rauswurf-Zustand) und sie muss gehen; wirft der Wirt im Gespraech hinaus, verlaesst die Gruppe die Herberge (Beleg: Osterpatch NRS 2016; der Rauswurf gilt fuer den naechsten Besuch und wird danach geloescht (alte Spielstaende mit Merkern aus Fehler 425 sperren so keine Herberge fuer immer) (Version 1.2)) | SEG054.C |
 | 335 | Wein und Schnaps ohne Zechenprobe | egal | nein | alles | nein | unsicher: ob Wein/Schnaps eine Zechenprobe haben sollen, ist nicht belegt (Balance) |  |
 | 336 | Essen in der Taverne verbraucht zusätzlich Proviant | egal | nein | alles | ja | erst essen, dann die Stunde vergehen lassen (sonst isst herokeeping() vorher Proviant) | SEG059.C |
@@ -440,7 +442,7 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 412 | Namenlose Tage im Tagebuch als −5. bis −1. Swafnir | egal | nein | alles | nein | die Formatstrings des Tagebuchs (Datensegment) verlangen Tag und Monatsnamen; eine eigene Zeile fuer die Namenlosen Tage braucht einen neuen Text |  |
 | 413 | Zeitvorspulen ohne Bremse | egal | nein | alles | nein | keine Fehlfunktion des Spiels, haengt vom Rechner bzw. den DOSBox-Zyklen ab |  |
 | 414 | Einhorn: Held als Zeiger im Spielstand | mittel | nein | wichtig | teilweise | Heldenzeiger aus der gespeicherten Heldenposition neu setzen, der Speicherzeiger im Spielstand gilt nach dem Laden nicht mehr - Beleg: Osterpatch NRS 2016 (SEG116, setzt dort nur den Segmentteil des Zeigers auf das Segment von g_heroes); die Position statt des Segments ist robuster. Nach dem Laden behoben; tauschen Helden zwischen den Begegnungen die Plaetze, trifft es wie im Original den neuen Platzinhaber (dafuer waere ein neues Feld noetig). (Version 1.2) | SEG116.C |
-| 415 | Schiffsreise mit Händlermusik | egal | nein | alles | nein | es gibt keine eigene Reisemusik; welches Stueck gemeint war, ist nicht belegbar |  |
+| 415 | Schiffsreise mit Händlermusik | egal | nein | wichtig | ja | Eigene Musikdatei nötig. seg063 wählt an beiden Stellen CD-Titel 16, wenn die CD einen hat (DOS) oder der Spieler TRACK16.WAV, die ZIP von NRS, Track16.OGG oder ein CUE/BIN mit 16 Titeln besitzt (nativ, Browser). Sonst Händlermusik wie bisher. Die Startdateien ergänzen die CD-Beschreibung im eigenen Build-Ordner. | seg063.c |
 | 416 | Zufallswurf vor der Erledigt-Prüfung | egal | nein | alles | nein | folgenlos: do_fight() prueft selbst, ob der Kampf erledigt ist |  |
 | 417 | Textfenster schließen bei jeder Taste | egal | nein | - | kein Fehler | laut Raster kein Fehler |  |
 | 418 | Schatzkarte: wer nur Hjores Kartenteil 9 hat, bekommt „keine Kartenteile gefunden“ | egal | nein | alles | ja | Hjores Kartenteil 9 zaehlt bei der Pruefung mit, ob ueberhaupt ein Teil da ist (gezeichnet wird es ja auch) (Beleg: Osterpatch NRS 2016 (Version 1.2)) | SEG025.C |
@@ -475,3 +477,9 @@ Nr. 51 ist dieselbe Stelle wie Nr. 50 (`FIX_0051` folgt `FIX_0050`). In den resi
 | 458 | Mine Prem: Einsturzgefaehrdete Decke stuerzt bei einem einzelnen Helden nie ein | egal | ja | alles | ja | DNG13_collapsing_ceiling() und _hard() verlangen fails > 1; bei nur einem geprueften Helden genuegt jetzt sein Misserfolg (Gruppen ab zwei Helden unveraendert, gleiche Proben in gleicher Reihenfolge). Ein Einzelheld kam sonst immer gefahrlos durch und sammelte Deckenfelder fuer den AP-Bonus am Ausgang (vgl. Nr. 359) (gemeldet von Andrean im Crystals-Forum (06.12.2026)) | SEG091.C |
 | 459 | Lagerwachen lassen sich nicht mit ESC abbrechen | egal | nein | alles | ja | ESC an jeder der drei Auswahlen bricht die neue Einteilung ab und stellt alle bisherigen Wachen und Wachstatus wieder her. Gemeldet von Andrean. | SEG051.C, SEG052.C |
 | 460 | Harikas Abschied benutzt alte Steigerungszaehler aus dem Grafikpuffer | egal | nein | alles | ja | Je lebendem Held der aktiven Gruppe hoechstens drei eigene Schleichen-Steigerungsversuche; Ende nach einem Erfolg oder ab Wert 18. Kein Zugriff auf den Stufenanstiegszaehler. Fix 255 erhaelt wie bisher den Vorrat. Gemeldet von Andrean. | SEG095.C, SEG050.C |
+| 461 | Zwei Helden auf demselben Startfeld | kritisch | nein | wichtig | ja | Der zweite Held erhält ein freies Nachbarfeld. gefunden und behoben von Ralf1108 (GitHub). | SEG039.C |
+| 462 | Lindwurm mit negativer Lebensenergie | egal | nein | alles | ja | Der Lindwurm startet nach dem üblichen Abschlag mit 125 LE. gefunden und behoben von Ralf1108 (GitHub). | SEG039.C |
+| 463 | Ersatz für verbrauchte Kukriswaffen | mittel | nein | wichtig | ja | Dolch oder Mengbilar kommen direkt in die rechte Hand. Ein zweites Exemplar bleibt im Gepäck. gefunden und behoben von Ralf1108 (GitHub). | SEG041.C |
+| 464 | Kräuterplatz am Hjaldorval | egal | nein | alles | ja | Zwischen Oberorken und Felsteyn kann die Gruppe Gulmond am anderen Ufer entdecken. gefunden und behoben von Ralf1108 (GitHub). | SEG112.C |
+| 465 | Garzlokhs fehlender Kampfruf | egal | nein | alles | ja | Nach der Vorbereitung auf das Duell erscheint der Kampfruf als Dialog. Der gleichlautende Schriftzug auf dem Duellbild entfällt. gefunden und behoben von Ralf1108 (GitHub). | SEG065.C SEG116.C |
+| 466 | Speerwurf prüft das falsche Talent | egal | nein | alles | ja | Beim Werfen beider Speere gilt Wurfwaffen. Wie Sternenschweif Nr. 387. | SEG041.C |

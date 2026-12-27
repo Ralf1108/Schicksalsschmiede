@@ -696,7 +696,7 @@ void tevent_144(void)
 	}
 }
 
-/* TODO: this function is unused */
+/* Ab Fix 465 nach der Vorbereitung. */
 void tevent_144_unused(void)
 {
 	dsa_trace_enter(1160, "seg116:tevent_144_unused");

@@ -1,6 +1,6 @@
 # Fehler des Originals, hier gefunden
 
-Für die Weitergabe an das Hauptprojekt. Sie stehen nicht in dessen `BUGFIXES.md`. Nummern und Schalter folgen dessen Verfahren (`FIX_nnnn` in `Quelle/s_fix.h`); vergibt das Hauptprojekt 461 bis 465 selbst, hier umnummerieren.
+Das Hauptprojekt hat alle fünf am 22.12.2026 in Version 1.5t übernommen, unter denselben Nummern und auch für DOS. Seit dem Merge von 1.5w (27.12.2026) gilt hier seine Fassung. Neue Funde: nächste freie Nummer in dessen `BUGFIXES.md` und `FIX_nnnn` in `Quelle/s_fix.h`.
 
 | Nr. | Stufe | Fehler | Stelle |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Für die Weitergabe an das Hauptprojekt. Sie stehen nicht in dessen `BUGFIXES.md
 
 ## Weitergabe als Pull Request
 
-Am 14.12.2026 beim Hauptprojekt angelegt, Stand dort: offen.
+Am 14. und 15.12.2026 beim Hauptprojekt angelegt, alle in 1.5t übernommen.
 
 | Fehler | Pull Request |
 |---|---|
@@ -86,7 +86,7 @@ Automatisch, ohne Bild und Ton, nativer Port auf Stufe 2:
 - Jede Korrektur behebt allein ihren Fehler, ohne sie tritt er wieder auf (Kämpfe 121, 146 und 99, Saaten 100027, 100027, 100022 mit `--wild`).
 - In der Referenz ändern sich genau sechs Kämpfe: 71, 116, 121, 146, 170 und 187.
 
-Unter Borland sind die drei Schalter aus, der DOS-Bau bleibt unverändert. Vor der Weitergabe dort einschalten (Bedingung `__BORLANDC__` in `s_fix.h` entfernen), bauen und im Spiel prüfen. Noch niemand hat die drei Korrekturen von Hand im Spiel getestet.
+Laut Hauptprojekt hat noch niemand die Korrekturen von Hand im Spiel getestet.
 
 ## Schon länger behoben, ohne eigene Nummer
 

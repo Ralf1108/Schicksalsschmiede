@@ -68,6 +68,7 @@ void     dsa_platform_delay_ms(uint32_t ms);
 void        dsa_platform_set_game_dir(const char *path);
 const char *dsa_platform_get_game_dir(void);
 void        dsa_platform_set_save_dir(const char *path);
+const char *dsa_platform_archive(int fix_level);
 const char *dsa_platform_get_save_dir(void);
 int         dsa_platform_is_save_dir_redirected(void);
 int         dsa_platform_is_replay_active(void);
@@ -79,10 +80,12 @@ int         dsa_platform_unlink_ci(const char *fname);
 #define DSA_MUSIC_MODE_CD  0
 #define DSA_MUSIC_MODE_GM  1
 #define DSA_MUSIC_MODE_OPL 2
+#define DSA_MUSIC_MODE_OFF 3
 
 void dsa_platform_set_music_mode(int mode);
 int  dsa_platform_get_music_mode(void);
 int  dsa_platform_play_cd_track(int track_no);
+int  dsa_platform_has_ship_track(void); /* Schiffsmusik (Fix 415): eigene Spur 16 vorhanden? */
 void dsa_platform_pause_cd_audio(int pause_on);
 void dsa_platform_stop_cd_audio(void);
 void dsa_platform_load_adlib_bank(const unsigned char *data, uint32_t len);

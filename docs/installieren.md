@@ -109,7 +109,7 @@ Nativ\build\SCHICK_PORT.EXE --abenteuer abenteuer\muehle --fenstermodus
 ```
 
 - Ohne `--abenteuer` startet die Schicksalsklinge.
-- Spielstände: In den Spielordner schreibt das Spiel nur, wenn es darf, sonst nach `Spielstaende` neben der EXE. Ein eigener Ordner: `$env:DSA_SAVE_DIR = "D:\Spielstaende"`.
+- Spielstände liegen in `Spielstaende` neben der EXE, der Spielordner bleibt unberührt. Beim ersten Start kopiert das Spiel vorhandene Stände von dort. Ein eigener Ordner: `$env:DSA_SAVE_DIR = "D:\Spielstaende"`.
 
 ## Im Browser spielen
 

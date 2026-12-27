@@ -36,7 +36,7 @@ def mitgeliefert():
     if offen: raise SystemExit('Erst committen, sonst passt das Paket nicht zum Quelltext:\n' + offen)
     for bau in ('Nativ/bauen_port.py alles', 'test/abenteuer/bauen.py'):
         print('Baue:', bau, flush=True); subprocess.run([sys.executable, *bau.split()], cwd=REPO, check=True, stdout=subprocess.DEVNULL)
-    m = {'SCHICK_PORT.EXE': REPO / 'Nativ/build/SCHICK_PORT.EXE', 'HERKUNFT.txt': REPO / 'Nativ/COPYING', 'BIBLIOTHEKEN.txt': HIER / 'lizenzen/bibliotheken.txt'}
+    m = {'SCHICK_PORT.EXE': REPO / 'Nativ/build/SCHICK_PORT.EXE', 'SCHICK.DAT.ndp': REPO / 'Nativ/SCHICK.DAT.ndp', 'HERKUNFT.txt': REPO / 'Nativ/COPYING', 'BIBLIOTHEKEN.txt': HIER / 'lizenzen/bibliotheken.txt'}
     for f in ('spiel.mjs', 'spiel.wasm'): m['test/abenteuer/build/spiel/' + f] = REPO / 'test/abenteuer/build/spiel' / f
     for f in ('pruefen.mjs', 'versionen.mjs', 'nutzung.mjs'): m['abenteuer/' + f] = REPO / 'abenteuer' / f
     for o in ('schicksalsklinge', 'vorlage', 'muehle', 'sonnenkoenig', 'suedweg'):

@@ -96,7 +96,7 @@ def main() -> int:
     cmd_link = (
         "g++.exe -m32 -mwindows -O2 -s -fno-ident "
         "-o NORDLANDTRILOGIE.EXE starter_main.o sdl2_win32_provider.o starter_icon.res "
-        "-lgdi32 -luser32 -lshell32 -lole32 -lwinmm"
+        "-lgdi32 -luser32 -lshell32 -lole32 -lwinmm -lcomdlg32"
     )
     rc, out = run_mingw(cmd_link, cwd=WIN_STAGE_DIR)
     if rc != 0:

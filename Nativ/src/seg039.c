@@ -472,7 +472,8 @@ static void fix_free_start_square(signed int *p_x, signed int *p_y)
 	signed int best_x = *p_x;
 	signed int best_y = *p_y;
 
-	if (get_cb_val(*p_x, *p_y) <= 0) {
+	/* Nur doppelte Heldenplaetze korrigieren. */
+	if (get_cb_val(*p_x, *p_y) <= 0 || get_cb_val(*p_x, *p_y) > 7) {
 		return;
 	}
 

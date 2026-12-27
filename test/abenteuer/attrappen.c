@@ -201,6 +201,7 @@ void __real_do_town(void);
 void __wrap_do_town(void) { if (!laeuft) js_abbruch(1); __real_do_town(); }	/* oder auf der Straße */
 void __wrap_do_dungeon(void) { if (!laeuft) js_abbruch(1); __real_do_dungeon(); }	/* eigenes Abenteuer beginnt im Dungeon */
 void __wrap_handle_gui_input(void) { if (spielt) { g_action_id = eingabe; eingabe = 0; return; } static const int a[] = { 0, 0, 1, 129, 130, 131, 132, 133, 134, 135, 136, 137 }; g_action_id = a[wuerfel(12)]; logge("handle_gui_input()=%d", (int)g_action_id); }
+void __wrap_handle_movement_input(void) { __wrap_handle_gui_input(); }	/* WASD des Hauptprojekts: dieselbe Eingabe beim Laufen */
 
 #define STUMM0(n) void __wrap_##n(void) { logge(#n "()"); }
 #define STUMM1(n) void __wrap_##n(const signed int a) { logge(#n "(%d)", a); }

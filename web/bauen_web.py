@@ -45,6 +45,7 @@ for o, aus in F: print(f'--- {o.stem}\n{aus[:3000]}')
 if F: sys.exit(f'{len(F)} von {len(R)} Dateien fehlerhaft')
 LINK = [*OPT, '-sUSE_SDL=2', '-sASYNCIFY', '-sASYNCIFY_STACK_SIZE=131072', '-sSTACK_SIZE=2097152', '-sINITIAL_MEMORY=134217728', '-sALLOW_MEMORY_GROWTH', '-sFORCE_FILESYSTEM', '-sINVOKE_RUN=0',
         '-sEXIT_RUNTIME=1', '-sMODULARIZE', '-sEXPORT_NAME=Schick', '-sENVIRONMENT=web', '-lidbfs.js', '-sEXPORTED_RUNTIME_METHODS=FS,IDBFS,callMain,ENV,ccall', '-sEXPORTED_FUNCTIONS=_main', '--profiling-funcs']
+LINK += ['--embed-file', f'{(N / "SCHICK.DAT.ndp").as_posix()}@/SCHICK.DAT.ndp']   # Textkorrekturen fürs Spielarchiv (dsa_platform_archive)
 if a.debug: LINK += ['-sASSERTIONS=1']
 rsp = BAU / 'objekte.rsp'; rsp.write_text('\n'.join(f'"{o.as_posix()}"' for o, _, _ in R))
 rc, aus = emcc(*LINK, f'@{rsp.as_posix()}', '-o', DIST / 'schick.js', cxx=True)

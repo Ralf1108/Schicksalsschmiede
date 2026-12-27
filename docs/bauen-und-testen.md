@@ -85,6 +85,20 @@ Geprüft am 16.12.2026 mit dem Spielstand über 64 KB: Arbeiten zwei Sitzungen g
 
 Das Vorspulen ändert die Dateien im Hauptordner. Arbeitet dort gerade eine andere Sitzung, vorher fragen.
 
+## Neues vom Hauptprojekt holen
+
+Zuletzt am 27.12.2026: Version 1.5w (`dd9e398`).
+
+1. `git fetch https://github.com/MeowMuhMuhCow/schicksalsklinge main:refs/remotes/upstream/main`, dann `git merge --no-ff --no-commit upstream/main`. **Nie als Squash:** nur ein echter Merge-Commit lässt GitHub „0 commits behind“ zeigen.
+2. Konflikte in `Quelle/`: seine Korrekturen nehmen, unsere Fragen aus `abenteuer.h` behalten. `README.md` bleibt unseres, sein README kommt nach `README_HAUPTPROJEKT.md`. Danach `quellen_neu.py`.
+3. **Abenteuercode** (Liste in `Nativ/tools/module.py`): Jede Änderung dort muss auch ins Skript unter `abenteuer/schicksalsklinge/`. Beweis: `python test/abenteuer/bauen.py --mit-c --ziel c`, dann `node test/abenteuer/pruefe.mjs --gegen c --saaten 3`.
+4. `node test/alles.mjs --alle`. Weicht nur „prüfe Standard“ ab, den alten Stand in einem Worktree bauen und beide vergleichen. Erst wenn jeder Unterschied erklärt ist: `pruefe.mjs --aufnehmen`. Fälle, die es nicht mehr gibt, von Hand aus `referenz.tsv` nehmen.
+
+Aus 1.5w dabei gelernt (geprüft):
+- **Datenpatch:** Beim Start entsteht aus `SCHICK.DAT` und `SCHICK.DAT.ndp` (neben der EXE, im Browser eingebettet) eine `SCHICK_FIX.DAT` mit Textkorrekturen, Magieresistenz der Gegner und der berichtigten Karte des Totenschiffs. Fehlt der Patch, nimmt das Spiel das Original.
+- **Spielstandordner:** Das Hauptprojekt schreibt nie mehr in den Spielordner. Im Browser bleibt es bei uns bei `/spiel`, das ist schon eine eigene Kopie. Unter Windows nimmt `staende_mitnehmen()` in `paket.c` alte Stände eigener Abenteuer mit.
+- **`struct stat` und `-fpack-struct`:** Das Spiel wird gepackt übersetzt, unter Windows las `stat()` deshalb falsche Größen und Zeiten. `sys/stat.h` steht darum in `#pragma pack(push, 8)`.
+
 ## Weitere Fundstellen
 
 - `D:\Projects\DSA1\LLM-Wiki\`: Regeln, Formate, Daten als JSON, alle Dungeons, Handlung. Nicht veröffentlichen.

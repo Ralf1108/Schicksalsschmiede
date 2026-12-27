@@ -1672,7 +1672,7 @@ signed int town_step(void)
 	gs_x_bak = gs_x;
 	gs_y_bak = gs_y;
 
-	handle_gui_input();
+	handle_movement_input();
 
 	if (g_mouse_rightclick_event || g_action_id == KEY_SCAN_CODE_PAGE_UP) {
 

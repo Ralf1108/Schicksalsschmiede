@@ -41,6 +41,7 @@ signed int zeiger_ueber_rect(const signed int, const signed int, const signed in
 signed int zeiger_puffer(const signed int, uint8_t*, const signed int);
 #endif
 void handle_gui_input(void);
+void handle_movement_input(void);
 signed int get_mouse_action(const signed int, const signed int, const struct mouse_action*);
 void handle_input(void);
 void flush_keyboard_queue_alt(void);

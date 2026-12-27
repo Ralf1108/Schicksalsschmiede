@@ -7,7 +7,7 @@
  *            setzt alle Goetter auf 0), Leiche mit dem Einhornbrief, Wegelagerer (tevent_074) und
  *            Raeuber (tevent_077) mit ihrem Lager (tevent_075), Zugang zur Goblinhoehle (tevent_076).
  *            TRV_swimm() laesst die Gruppe einen Fluss durchschwimmen.
- * Aufrufer:  TRV_event() (seg109); tevent_unused_herb_swim() wird nie aufgerufen.
+ * Aufrufer:  TRV_event() (seg109); tevent_unused_herb_swim() ab Fix 464.
  * Daten:     g_tevent067_chest (Fund in der Huette).
  * Besonders: Neu: Wegzoll "FUENFZEHN DUKATEN PRO PERSON", abgezogen werden 15 D fuer die ganze Gruppe
  *            (tevent_074/077); Jorugawurzel als Spezialkraut wirkt nie (Item-ID > 127 in int8_t,
@@ -369,7 +369,7 @@ void TRV_swimm(const signed int handicap, const signed int percent)
 }
 
 /* a herb place you need to swim to */
-/* Kraeuterplatz (Gulmond) am anderen Ufer des Hjaldorval; Texte FEATURE4.LTX 29..41; nie aufgerufen */
+/* Kraeuterplatz (Gulmond) am anderen Ufer des Hjaldorval; Texte FEATURE4.LTX 29..41; ab Fix 464 */
 void tevent_unused_herb_swim(void)
 {
 	dsa_trace_enter(1094, "seg112:tevent_unused_herb_swim");

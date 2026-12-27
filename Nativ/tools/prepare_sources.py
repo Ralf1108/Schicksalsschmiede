@@ -554,6 +554,11 @@ void set_palette(uint8_t *ptr, const signed int first_color, const signed int co
         "#if defined(__BORLANDC__)\nvoid sub_light_timers();\n#else\nvoid sub_light_timers(const int32_t);\n#endif",
         "seg002.h:sub_light_timers",
     )
+    s2h_txt = replace_once(
+        s2h_txt, "void handle_gui_input(void);",
+        "void handle_gui_input(void);\nvoid handle_movement_input(void);",
+        "seg002.h:movement",
+    )
     s2h_p.write_text(s2h_txt, encoding="latin-1")
 
     # seg002.c
@@ -650,6 +655,16 @@ static inline uint32_t readds(uint8_t *p)
     )
     s2_txt = replace_once(
         s2_txt,
+        "\t\t\tCD_set_track(index);",
+        """			CD_set_track(index);
+#if !defined(__BORLANDC__)
+			/* XMIDI auch fuer F10 und fehlende OGG-Spuren bereithalten. */
+			do_play_music_file(index);
+#endif""",
+        "seg002.c:live_music",
+    )
+    s2_txt = replace_once(
+        s2_txt,
         """	}
 #endif
 }
@@ -657,10 +672,9 @@ static inline uint32_t readds(uint8_t *p)
 /* reserviert den MIDI-Puffer und startet AIL.""",
         """	}
 #else
-	/* Uebernommen aus MobileEyes (Commit 4638425f, GPL v3, Gero Ohrner):
-	 * Standard = Musik ueber die Audio-CD (MUSIC/TrackNN.OGG der GOG-Fassung, g_use_cdaudio_flag = 1),
-	 * bei Schalter --music=gm oder --music=opl hingegen XMIDI (g_use_cdaudio_flag = 0). */
-	g_use_cdaudio_flag = (dsa_platform_get_music_mode() == DSA_MUSIC_MODE_CD) ? 1 : 0;
+	/* CD_set_track merkt die Spurnummer. Pause und Fortsetzen betreffen
+	 * beide Quellen, die Plattform waehlt die hoerbare Musik. */
+	g_use_cdaudio_flag = 1;
 	g_ail_music_inactive = 0;
 	g_snd_voc_enabled = 1;
 	g_snd_effects_enabled = 1;
@@ -883,7 +897,8 @@ static void stop_midi_playback(void)
 #else
 	if (!g_ail_music_inactive) {
 		stop_midi_playback();
-		if (load_midi_file(index)) {
+		/* Schiffsmusik (Index 307 = CD-Titel 16) gibt es nur als Tonspur, der Synth behaelt die Haendlermusik */
+		if (load_midi_file(index == ARCHIVE_FILE_OUTRO_XMI ? ARCHIVE_FILE_TERMS_XMI : index)) {
 			start_midi_playback(0);
 		}
 	}
@@ -1538,6 +1553,8 @@ int main(int argc, char** argv)
 				g_dsa_coverage_enabled = 1;
 			} else if (strcmp(argv[arg_i], "--fast-replay") == 0) {
 				dsa_platform_set_fast_replay(1);
+			} else if (strcmp(argv[arg_i], "--music=off") == 0) {
+				dsa_platform_set_music_mode(DSA_MUSIC_MODE_OFF);
 			} else if (strcmp(argv[arg_i], "--cd") == 0 || strcmp(argv[arg_i], "--music=cd") == 0 || strcmp(argv[arg_i], "--music=ogg") == 0) {
 				dsa_platform_set_music_mode(DSA_MUSIC_MODE_CD);
 			} else if (strcmp(argv[arg_i], "--gm") == 0 || strcmp(argv[arg_i], "--music=gm") == 0 || strcmp(argv[arg_i], "--music=midi") == 0) {
@@ -1546,7 +1563,9 @@ int main(int argc, char** argv)
 				dsa_platform_set_music_mode(DSA_MUSIC_MODE_OPL);
 			} else if (strcmp(argv[arg_i], "--music") == 0 && arg_i + 1 < argc) {
 				const char *m = argv[++arg_i];
-				if (strcmp(m, "opl") == 0 || strcmp(m, "adlib") == 0) {
+				if (strcmp(m, "off") == 0) {
+					dsa_platform_set_music_mode(DSA_MUSIC_MODE_OFF);
+				} else if (strcmp(m, "opl") == 0 || strcmp(m, "adlib") == 0) {
 					dsa_platform_set_music_mode(DSA_MUSIC_MODE_OPL);
 				} else if (strcmp(m, "gm") == 0 || strcmp(m, "midi") == 0) {
 					dsa_platform_set_music_mode(DSA_MUSIC_MODE_GM);
@@ -1576,6 +1595,7 @@ int main(int argc, char** argv)
 		}
 		{
 			const char *sd = dsa_platform_get_save_dir();
+			dsa_platform_archive(FIX_BUGS);
 			if (sd && sd[0]) {
 				chdir(sd);
 			} else if (access("SCHICK.DAT", 0) != 0) {
@@ -1607,10 +1627,7 @@ int main(int argc, char** argv)
 #if defined(__BORLANDC__)
 	if ( (handle = open(g_fname_schick_dat, O_BINARY | O_RDONLY)) != -1) {
 #else
-	char schick_dat_buf[512];
-	const char *schick_dat_path = (access(g_fname_schick_dat, 0) == 0)
-		? g_fname_schick_dat
-		: dsa_platform_resolve_path(g_fname_schick_dat, schick_dat_buf, sizeof(schick_dat_buf));
+	const char *schick_dat_path = dsa_platform_archive(FIX_BUGS);
 	if ( (handle = _open(schick_dat_path, O_BINARY | O_RDONLY)) != -1) {
 #endif""",
         "seg002.c:open_and_seek_dat_resolve",
@@ -1729,6 +1746,35 @@ int main(int argc, char** argv)
 #endif
 	signed int i;""",
         "seg002.c:copy_protection",
+    )
+    # Nur die beiden 3D-Schritte rufen die Bewegungsvariante auf.
+    s2_txt = replace_once(
+        s2_txt, "void handle_gui_input(void)\n{",
+        """static void read_gui_input(int movement);
+void handle_gui_input(void) { read_gui_input(0); }
+void handle_movement_input(void) { read_gui_input(1); }
+
+static void read_gui_input(int movement)
+{""", "seg002.c:movement",
+    )
+    s2_txt = replace_once(
+        s2_txt, "\t\tg_keystroke_ascii_code &= 0xff;\n\n\t\t/* J is mapped to Y */",
+        """		g_keystroke_ascii_code &= 0xff;
+
+		/* Nur Buchstaben, insbesondere kein Strg+S (Tonmenue). */
+		if (movement && !(dsa_platform_key_shift_status() & 0x0c)) {
+			const char *wsad = getenv("DSA_WSAD");
+			if (!wsad || wsad[0] != '0') {
+				switch (g_keystroke_ascii_code) {
+				case 'w': case 'W': action_id = KEY_SCAN_CODE_ARROW_UP; break;
+				case 's': case 'S': action_id = KEY_SCAN_CODE_ARROW_DOWN; break;
+				case 'a': case 'A': action_id = KEY_SCAN_CODE_ARROW_LEFT; break;
+				case 'd': case 'D': action_id = KEY_SCAN_CODE_ARROW_RIGHT; break;
+				}
+			}
+		}
+
+		/* J is mapped to Y */""", "seg002.c:wsad",
     )
     s2_p.write_text(s2_txt, encoding="latin-1")
 
@@ -3218,9 +3264,20 @@ void dsa_web_reload_savegame_names(void)
     )
     s40_p.write_text(s40_txt, encoding="latin-1")
 
-    # seg063.c: sea_travel course check
+    # seg063.c: Schiffsmusik (Fix 415) und sea_travel course check
     s63_p = SRC_DIR / "seg063.c"
     s63_txt = s63_p.read_text(encoding="latin-1")
+    s63_txt = replace_once(
+        s63_txt,
+        """ARCHIVE_FILE_OUTRO_XMI : ARCHIVE_FILE_TERMS_XMI)
+#endif""",
+        """ARCHIVE_FILE_OUTRO_XMI : ARCHIVE_FILE_TERMS_XMI)
+#else
+#include "dsa_platform.h"
+#define SHIP_AUDIO_TRACK (dsa_platform_has_ship_track() ? ARCHIVE_FILE_OUTRO_XMI : ARCHIVE_FILE_TERMS_XMI)
+#endif""",
+        "seg063.c:SHIP_AUDIO_TRACK",
+    )
     s63_txt = replace_once(
         s63_txt,
         "\t\t} while (gs_travel_course_ptr[0] != -1);",
@@ -3386,6 +3443,15 @@ void dsa_web_reload_savegame_names(void)
         "seg066.c:get_town_tile_type_bounds",
     )
     s66_p.write_text(s66_txt, encoding="latin-1")
+
+    for step in (s66_p, SRC_DIR / "seg076.c"):
+        text = step.read_text(encoding="latin-1")
+        text = replace_once(
+            text, "\n\thandle_gui_input();\n\n\tif (g_mouse_rightclick_event || g_action_id == KEY_SCAN_CODE_PAGE_UP)",
+            "\n\thandle_movement_input();\n\n\tif (g_mouse_rightclick_event || g_action_id == KEY_SCAN_CODE_PAGE_UP)",
+            step.name + ":movement",
+        )
+        step.write_text(text, encoding="latin-1")
 
     # seg049.c: GRP_move_hero bounds check (prevent UB & GCC VRP removing dst_pos < 0 clamp when !FIX_0298)
     s49_p = SRC_DIR / "seg049.c"
@@ -3684,8 +3750,8 @@ const uint8_t g_palette_fight2[32][3] = {
 
 #endif""",
         """#else
-	/* 64 KB wie das VGA-Segment unter DOS: Kampftexte stehen in Zeile 194 (fight_printer in seg005, Zaubername
-	 * in seg042), ihre Zeichen sind 7 Pixel hoch und reichen bis Zeile 200. Mit 64000 Bytes ueberschrieben sie den naechsten Speicherblock. */
+	/* 64 KB wie das VGA-Segment unter DOS: Der Zaubername im automatischen Kampf steht in Zeile 194
+	 * (seg042). Die sieben Pixel hohen Zeichen reichen bis Zeile 200, hinter das sichtbare Bild. */
 	g_vga_memstart = (unsigned char*)calloc(0x10000, sizeof(unsigned char));
 	g_vga_backbuffer = g_vga_memstart;
 	g_buffer_xx = (uint8_t*)calloc(320 * 200, sizeof(uint8_t));
@@ -4455,11 +4521,7 @@ static signed short get_bioskey(const int cmd)
 {
 	/* Uebernommen aus MobileEyes (Commit 734d7dca, GPL v3, Gero Ohrner):
 	 * ngen spielt ab dem Start CD-Track 4 ("A New Life is Born", MUSIC/Track04.OGG) in Schleife */
-	if (dsa_platform_get_music_mode() == DSA_MUSIC_MODE_CD) {
-		if (dsa_platform_play_cd_track(4)) {
-			return;
-		}
-	}
+	dsa_platform_play_cd_track(4);
 	int handle = open_datfile(track);
 	if (handle != -1) {
 		signed long flen = get_filelength();
@@ -4739,6 +4801,8 @@ def instrument_coverage_and_stubs() -> None:
     )
     skip_names = {"if", "for", "while", "switch", "schick_format_crash_state", "status_to_dos", "status_from_dos", "has_suffix_ci", "open_file_ci", "sdl_timer_emulation", "sdl_poll_input", "sdl_wait_vsync", "readb", "readws", "readds", "schick_rotl16", "dsa_web_reload_savegame_names"}
     catalog_lines = ["# id\tmodul\tfunktion"]
+    # Die neuen Helfer aus PR 6 und 8 behalten ihre IDs, ebenso alle bisherigen Funktionen.
+    extra_ids = {("seg039", "fix_free_start_square"): 1205, ("seg041", "fix_equip_replacement"): 1206}
     func_id = 0
 
     for seg_p in sorted(SRC_DIR.glob("seg*.c")):
@@ -4779,8 +4843,12 @@ def instrument_coverage_and_stubs() -> None:
             fn_name = m.group(1)
             if fn_name in skip_names or is_in_borland(m.start()):
                 return m.group(0)
-            cur_id = func_id
-            func_id += 1
+            cur_id = extra_ids.get((seg_name, fn_name))
+            if cur_id is None:
+                while func_id in extra_ids.values():
+                    func_id += 1
+                cur_id = func_id
+                func_id += 1
             catalog_lines.append(f"{cur_id}\t{seg_name}\t{fn_name}")
             return m.group(0) + f'\tdsa_trace_enter({cur_id}, "{seg_name}:{fn_name}");\n'
 
@@ -4788,7 +4856,7 @@ def instrument_coverage_and_stubs() -> None:
         seg_p.write_text(new_txt, encoding="latin-1")
 
     (SRC_DIR / "abdeckung_liste.tsv").write_text("\n".join(catalog_lines) + "\n", encoding="utf-8")
-    print(f"      abdeckung_liste.tsv erzeugt ({func_id} nativ kompilierte Funktionen).")
+    print(f"      abdeckung_liste.tsv erzeugt ({len(catalog_lines) - 1} nativ kompilierte Funktionen).")
 
 
 def strip_original_data_tables() -> None:

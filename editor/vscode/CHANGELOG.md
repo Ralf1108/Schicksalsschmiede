@@ -1,5 +1,18 @@
 # Neues in DSA Script für VS Code
 
+## Noch nicht veröffentlicht
+
+Auf dem Stand des Hauptprojekts, Version 1.5w. Nichts zum Umstellen.
+
+**Spiel**
+- Viele Schreibfehler in den Texten des Originals sind berichtigt, ebenso die Magieresistenz von 19 Gegnern und die Karte des Totenschiffs. Deine Spieldateien bleiben unverändert, das Spiel legt eine berichtigte Kopie zu den Spielständen.
+- Mit einer eigenen Musikdatei läuft auf Schiffsreisen das Schiffsstück. F10 schaltet zwischen CD-Musik, General MIDI, AdLib und aus um.
+- Gaukler und Zwerge haben bei der Heldenerschaffung die richtigen Mindestwerte.
+- Laufen geht auch mit W, A, S und D.
+- Der Mauszeiger hält am Bildrand an.
+- Ohne die Erweiterung gestartet, liegen Spielstände jetzt immer in `Spielstaende` neben dem Programm. Vorhandene kopiert das Spiel beim ersten Start dorthin.
+- Unter Windows konnte das Spiel Änderungen an Dateien übersehen, wenn es den Ordner beobachtet.
+
 ## 0.9.3 (24.12.2026)
 
 Zweite Durchsicht. Nichts zum Umstellen.

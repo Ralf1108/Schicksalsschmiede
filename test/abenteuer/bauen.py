@@ -25,7 +25,7 @@ SPIEL = [p for p in sorted((N / 'src').glob('*.c')) if p.name != 'ngen_embed.c']
 SPIEL += sorted((N / 'abenteuer').glob('*.c'))
 sys.path.insert(0, str(N / 'tools')); import module
 if not a.mit_c: SPIEL = module.ohne_abenteuer(SPIEL); FLAGS += [module.SCHALTER]
-EIGENE = sorted(HIER.glob('*.c'))
+EIGENE = [*sorted(HIER.glob('*.c')), HIER / 'archiv.cpp']
 KOPF = max(p.stat().st_mtime for d in (N / 'src', N / 'platform', N / 'abenteuer', HIER) for p in (*d.glob('*.h'), *d.glob('*.inc')))
 
 _schalter = BAU / 'schalter.txt'   # andere Schalter: alles neu uebersetzen
@@ -36,6 +36,7 @@ if not _schalter.exists() or _schalter.read_text(encoding='utf-8') != ' '.join(F
 def uebersetze(p):
     o = BAU / (p.stem + '.o')
     if o.exists() and o.stat().st_mtime > max(KOPF, p.stat().st_mtime): return o, 0, ''
+    if p.suffix == '.cpp': return o, *emcc('-O1', '-w', '-fno-exceptions', f'-DFIX_BUGS={a.stufe}', f'-I{N}/platform', '-c', p, '-o', o)
     f = [x for x in FLAGS if x != '-fpack-struct=1'] if p.stem in ('vgalib', 'plattform') else FLAGS
     if p.parent.name == 'abenteuer': f = [x for x in f if x != '-Wno-implicit-function-declaration'] + ['-Werror=implicit-function-declaration']   # eigener Code: strenger
     return o, *emcc(*f, '-c', p, '-o', o)
@@ -48,7 +49,7 @@ T = (HIER / 'attrappen.c').read_text(encoding='utf-8')
 WRAP = sorted(set(re.findall(r'__wrap_(\w+)\(', T)) | set(re.findall(r'\bST(?:UMM|ILL)\w\((\w+)\)', T)) - {'n'})
 (BAU / 'link.rsp').write_text('\n'.join([f'"{o.as_posix()}"' for o, _, _ in R] + [f'-Wl,--wrap={w}' for w in WRAP]))
 rc, aus = emcc('-O1', '-Wl,--fatal-warnings', '-sSTACK_SIZE=2097152', '-sINITIAL_MEMORY=33554432', '-sFORCE_FILESYSTEM', '-sINVOKE_RUN=0', '-sEXIT_RUNTIME=0', '-sMODULARIZE', '-sEXPORT_ES6', '-sENVIRONMENT=node',
-               '-sEXPORTED_RUNTIME_METHODS=FS,ENV,callMain,stackSave,stackRestore,UTF8ToString,stringToNewUTF8,HEAPU8', '-sEXPORTED_FUNCTIONS=_main', '--profiling-funcs', f'@{(BAU / "link.rsp").as_posix()}', '-o', BAU / 'spiel.mjs')
+               '-sEXPORTED_RUNTIME_METHODS=FS,ENV,callMain,stackSave,stackRestore,UTF8ToString,stringToNewUTF8,HEAPU8', '-sEXPORTED_FUNCTIONS=_main', '--profiling-funcs', '-sDEFAULT_TO_CXX', '-lc++', '-lc++abi', '--embed-file', f'{(N / "SCHICK.DAT.ndp").as_posix()}@/SCHICK.DAT.ndp', f'@{(BAU / "link.rsp").as_posix()}', '-o', BAU / 'spiel.mjs')
 print(aus[:6000])
 if rc: sys.exit('Linken fehlgeschlagen')
 print(f'{BAU / "spiel.mjs"}: {len(R)} Dateien, {len(WRAP)} Attrappen')

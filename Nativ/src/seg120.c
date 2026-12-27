@@ -448,8 +448,8 @@ signed int init_memory(void)
 	/* set the pointer for the framebuffer */
 	g_vga_backbuffer = g_vga_memstart = (unsigned char*)MK_FP(0x0a000, 0x0000);
 #else
-	/* 64 KB wie das VGA-Segment unter DOS: Kampftexte stehen in Zeile 194 (fight_printer in seg005, Zaubername
-	 * in seg042), ihre Zeichen sind 7 Pixel hoch und reichen bis Zeile 200. Mit 64000 Bytes ueberschrieben sie den naechsten Speicherblock. */
+	/* 64 KB wie das VGA-Segment unter DOS: Der Zaubername im automatischen Kampf steht in Zeile 194
+	 * (seg042). Die sieben Pixel hohen Zeichen reichen bis Zeile 200, hinter das sichtbare Bild. */
 	g_vga_memstart = (unsigned char*)calloc(0x10000, sizeof(unsigned char));
 	g_vga_backbuffer = g_vga_memstart;
 	g_buffer_xx = (uint8_t*)calloc(320 * 200, sizeof(uint8_t));

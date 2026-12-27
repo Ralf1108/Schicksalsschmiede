@@ -9,7 +9,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#pragma pack(push, 8)	/* das Spiel wird mit -fpack-struct uebersetzt, struct stat hat unter Windows aber Luecken */
 #include <sys/stat.h>
+#pragma pack(pop)
 #include <dirent.h>
 #if defined(__EMSCRIPTEN__)
 int dsa_platform_sync_savegames(void);	/* Browser: Spielstaende dauerhaft ablegen */
@@ -114,6 +116,28 @@ uint8_t *abenteuer_bilderplatz(uint32_t laenge)
 /* ---------- eigenstaendige Abenteuer ---------- */
 int abenteuer_eigenstaendig(void) { return skript_titel() != NULL; }
 
+/* Bis 0.9.3 lagen die Staende im Spielordner, wenn er beschreibbar war. Seit dem Merge von 1.5w bleibt er unberuehrt:
+ * was dort in unter (SPIELSTAND/...) liegt und hier noch fehlt, wird einmal kopiert */
+static void staende_mitnehmen(const char *unter)
+{
+	static char alt[4400], neu[4400]; DIR *d; struct dirent *e; FILE *f; uint8_t *b; long l;	/* kein stat(): mit -fpack-struct passt dessen Struktur unter Windows nicht */
+
+	snprintf(alt, sizeof(alt), "%s/%s", dsa_platform_get_game_dir(), unter);
+	if (!GANZER_PFAD(alt, neu, sizeof(neu))) return;
+	strcpy(alt, neu);
+	if (!GANZER_PFAD(unter, neu, sizeof(neu)) || !strcmp(alt, neu) || !(d = opendir(alt))) return;
+	while ((e = readdir(d))) {
+		snprintf(alt, sizeof(alt), "%s/%s/%s", dsa_platform_get_game_dir(), unter, e->d_name); snprintf(neu, sizeof(neu), "%s/%s", unter, e->d_name);
+		if (e->d_name[0] == '.' || !access(neu, 0) || !(f = fopen(alt, "rb"))) continue;	/* Ordner wie TEMP: fopen scheitert oder die Laenge ist unsinnig */
+		if (!fseek(f, 0, SEEK_END) && (l = ftell(f)) > 0 && l < 64000000L && !fseek(f, 0, SEEK_SET) && (b = malloc((size_t)l))) {
+			if (fread(b, 1, (size_t)l, f) == (size_t)l) datei_sicher_schreiben(neu, b, (size_t)l);
+			free(b);
+		}
+		fclose(f);
+	}
+	closedir(d);
+}
+
 void abenteuer_ordner(const char *pfad)
 {
 	static const char namen[5][9] = { "LEER 1", "LEER 2", "LEER 3", "LEER 4", "LEER 5" };
@@ -128,6 +152,7 @@ void abenteuer_ordner(const char *pfad)
 	if (!GANZER_PFAD(dsa_platform_get_game_dir(), klinge_pfad[1], sizeof(klinge_pfad[1])) || !strcmp(klinge_pfad[0], klinge_pfad[1])) klinge_pfad[1][0] = 0;
 	snprintf(stand, sizeof(stand), "SPIELSTAND/%s", name);
 	ORDNER_NEU("SPIELSTAND"); ORDNER_NEU(stand);
+	{ char s[320]; snprintf(s, sizeof(s), "%s/GAMES.NAM", stand); if (access(s, 0)) { staende_mitnehmen(stand); ORDNER_NEU("SPIELSTAND/UEBERGABE"); staende_mitnehmen("SPIELSTAND/UEBERGABE"); } }
 	{ char s[4096]; if (GANZER_PFAD("SPIELSTAND", s, sizeof(s))) snprintf(uebergabe_pfad, sizeof(uebergabe_pfad), "%s/UEBERGABE", s); }
 	if (chdir(stand)) { fprintf(stderr, "Skript: kein Platz fuer Spielstaende in %s\n", stand); exit(1); }	/* sonst wuerden die des Hauptspiels ueberschrieben */
 	ORDNER_NEU("TEMP");

@@ -19,7 +19,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#pragma pack(push, 8)	/* das Spiel wird mit -fpack-struct uebersetzt, struct stat hat unter Windows aber Luecken */
 #include <sys/stat.h>
+#pragma pack(pop)
 #include <dirent.h>
 #if defined(_WIN32)
 #define GANZER_PFAD(p, z, n) _fullpath(z, p, n)

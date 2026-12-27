@@ -1,7 +1,9 @@
 # Das Schwarze Auge: Die Schicksalsklinge — Nativer Port (V3.02de)
 
+**Nativ 1.8 · Fanpatch 1.5w.** SCHICK.DAT.ndp neben den Programmen lassen. WICHTIG und ALLES erzeugen SCHICK_FIX.DAT im Spielstandordner und prüfen sie bei jedem Start. Bei abweichenden Daten oder fehlendem Patch oder Schreibrecht bleibt das Original in Gebrauch. ORIGINAL liest immer die eigene SCHICK.DAT. Der Kräuterbonus greift in allen Stufen wie unter DOS.
+
 Willkommen beim nativen C/SDL2-Port von **Das Schwarze Auge: Die Schicksalsklinge** (deutsche CD-/Disketten-Version V3.02de, 1992/1993 Attic Entertainment Software).
-Der Port läuft direkt unter Windows und Linux **ohne DOSBox** — einschließlich eingebauter **Heldenerschaffung (`ngen`)**, **100 % kompatibler `.GAM`- und `.CHR`-Spielstände** zum DOS-Original, **CD-Audio (`MUSIC/Track02..15.OGG`)**, **General MIDI** und **DOSBox-OPL2-AdLib-Emulation**.
+Der Port läuft direkt unter Windows und Linux **ohne DOSBox** — einschließlich eingebauter **Heldenerschaffung (`ngen`)**, **100 % kompatibler `.GAM`- und `.CHR`-Spielstände** zum DOS-Original, **CD-Audio (OGG oder CUE/BIN)**, **General MIDI** und **DOSBox-OPL2-AdLib-Emulation**.
 
 ---
 
@@ -60,10 +62,10 @@ cmake --build build -j4
    ```bat
    start_schicksalsklinge.bat "C:\GOG Games\Realms of Arkania - Blade of Destiny German"
    ```
-   *(Ohne Angabe sucht das Startskript automatisch im aktuellen Ordner sowie in den typischen GOG-Installationspfaden. Ist der Spielordner schreibgeschützt, werden Spielstände und `PROBEN.CSV` automatisch in einen Ordner `Spielstaende\` neben der EXE umgeleitet.)*
+   *(Ohne Angabe sucht das Startskript automatisch im aktuellen Ordner sowie in den typischen GOG-Installationspfaden. Die Startskripte legen Spielstände und `PROBEN.CSV` im Ordner `Spielstaende\` neben der EXE ab.)*
 
 ### Probenlog (`Probenlog\`)
-- Beim Start über `*_MIT_PROBENLOG.bat` wird `PROBEN.CSV` im Spielordner (bzw. bei Schreibschutz in `Spielstaende\PROBEN.CSV`) angelegt (ein vorhandenes altes Log wandert vorher mit Datum im Namen nach `Probenlogs\`) und neben dem Spiel öffnet sich das Live-Fenster (`Probenlog\probenlog_fenster.ps1`).
+- Beim Start über `*_MIT_PROBENLOG.bat` wird `Spielstaende\PROBEN.CSV` angelegt (ein vorhandenes altes Log wandert vorher mit Datum im Namen nach `Probenlogs\`) und neben dem Spiel öffnet sich das Live-Fenster (`Probenlog\probenlog_fenster.ps1`).
 - Zum nachträglichen Auswerten liegt [`Probenlog/Probenlog_Schicksalsklinge.html`](Probenlog/Probenlog_Schicksalsklinge.html) samt Anleitung [`Probenlog/LIESMICH.md`](Probenlog/LIESMICH.md) bei.
 
 ### Unter Linux (`start_schicksalsklinge.sh`)
@@ -78,18 +80,31 @@ Das fertige Linux-Paket (alle Bibliotheken dabei, nichts zu installieren) liegt 
 
 ## 4. Musik- & Ton-Modi, Sammelstufen & Sondertasten
 
-### Drei wählbare Musiktreiber
+### Musik und Bewegung in der nativen Testversion 1.8
+
+Klicke beim Zahnrad der Schicksalsklinge unter **Nativ · Musik** auf **CUE wählen …** und öffne die `.cue` deines eigenen CD-Images. Der Starter merkt sich die Datei und wählt **CD-Audio**. Mit **×** hebst du die Auswahl auf. Pro Stück sucht das Spiel zuerst eine OGG-Datei, dann die Audiospur im Image. Fehlen beide, übernimmt im Spiel der Synth. Für Musik und Sprache im Vorspann brauchst du die CD-Spuren 02 und 03.
+
+**Schiffsmusik (Fehler 415).** Die Datei `TRACK16.WAV` oder die unveränderte ZIP des Schiffsmusik-Patches von NRS (`dsa1mus_2021-04-26.zip`) neben das Programm, neben den Starter oder in den Spielordner legen. Ab WICHTIG läuft auf Schiffsreisen dann das eigene Schiffsstück. Ohne die Datei bleibt es bei der Händlermusik. Die Musik ist in keinem Paket enthalten. `MUSIC/Track16.OGG` oder ein eigenes CD-Image mit 16 Titeln gehen ebenso.
+
+Die Spieldateien bleiben im Spielordner. Die CUE-Datei verweist auf eine oder mehrere BIN-Dateien mit unkomprimierten CD-Audiospuren (BINARY, 2352 Bytes je Sektor). Der Port liest die Musik direkt. Unter Linux wählst du die CUE-Datei mit `--optionen` oder `--musik=cd --cue="/pfad/Spiel CD.cue"` am Startskript. Mit `--cue=` hebst du die Auswahl auf.
+
+**Synth / GM** nutzt unter Windows den MIDI-Ausgang, bei fehlendem MIDI-Gerät und unter Linux den AdLib-Synth. Der Synth spielt ohne langes Haltepedal. **Aus** schaltet die Musik ab.
+
+Beim Direktstart setzt `DSA_CUE` den Pfad zur CUE-Datei. Die Umgebungsvariable `DSA_MUSIC=cd|gm|opl|off` wählt den Musikmodus. Der Haken **WSAD zum Bewegen** aktiviert zusätzlich zu den Pfeilen W/S für vor und zurück und A/D zum Drehen in Stadt und Dungeon. Dafür gibt es auch `DSA_WSAD=1|0`.
+
+### Musikschalter
 | Schalter | Modus | Beschreibung |
 | :--- | :--- | :--- |
-| `--music=cd` *(Standard)* | **CD-Audio (Ogg Vorbis)** | Spielt wie die GOG-Fassung (`DSA1_CD.BAT`) und `MobileEyes` (`g_use_cdaudio_flag = 1`) die 14 CD-Audio-Spuren `MUSIC/Track02.OGG` .. `Track15.OGG` ab; fällt automatisch auf General MIDI zurück, falls `MUSIC/` fehlt. |
+| `--music=cd` *(Standard)* | **CD-Audio (OGG oder CUE/BIN)** | Spielt wie die GOG-Fassung (`DSA1_CD.BAT`) und `MobileEyes` (`g_use_cdaudio_flag = 1`) die 14 CD-Audio-Spuren `MUSIC/Track02.OGG` .. `Track15.OGG` ab. Fehlt die OGG-Datei, folgen CUE/BIN und dann der Synth. |
+| `--music=off` | **Aus** | Die Musik ist aus, die Effekte bleiben hörbar. |
 | `--music=gm` | **General MIDI (MPU-401)** | Setzt die XMIDI-Sequenzen (`*.XMI` aus `SCHICK.DAT`) in Echtzeit für den Windows-MIDI-Synthesizer (*Microsoft GS Wavetable Synth*) um. |
 | `--music=opl` | **AdLib / OPL2 (DOSBox DBOPL)** | Exakte OPL2-Hardware-Emulation (DOSBox 0.74 `DBOPL`, 44100 Hz) mit den 79 Original-FM-Instrumenten aus `SAMPLE.AD` und dem 9-Stimmen-AIL-2.0-Algorithmus. |
 
 ### Vorspann (Original-Intro) & Sondertasten im Spiel
-- **Original-Intro (`INTRO_E.OVL` + `INTRODAT.DIR`/`.VOL`/`.SND`)**: Startet wie im Original (`SCHICK.BAT`: `intro` → `schickm`) automatisch vor dem Hauptmenü mit `MUSIC/Track02.OGG` (Logos, Titel, Credits) und `MUSIC/Track03.OGG` (synchronisierte 10 Erzählszenen).
+- **Original-Intro (`INTRO_E.OVL` + `INTRODAT.DIR`/`.VOL`/`.SND`)**: Startet wie im Original (`SCHICK.BAT`: `intro` → `schickm`) automatisch vor dem Hauptmenü mit Spur 02 (Logos, Titel, Credits) und Spur 03 (synchronisierte 10 Erzählszenen).
   - **Abbrechen**: Jederzeit per **`ESC`**, **`Leertaste`** oder **Mausklick** direkt ins Startmenü überspringbar.
   - **Abschalten per Schalter**: `--kein-intro` (oder `--no-intro` bzw. Umgebungsvariable `DSA_INTRO=0`).
-- **`F10`**: Musiktreiber im laufenden Spiel live umschalten (`CD-Audio` → `General MIDI` → `AdLib/OPL2`)
+- **`F10`**: Musiktreiber im laufenden Spiel live umschalten (`CD-Audio` → `General MIDI` → `AdLib/OPL2` → `Aus`, je nach Verfügbarkeit)
 - **`F11` / `F12`**: Gesamtlautstärke (Musik & `.VOC`-Soundeffekte) leiser / lauter stellen
 - **`Alt+Enter`**: Vollbild / Fenstermodus umschalten
 - **`Strg+S`**: Tonmenü im Spiel öffnen

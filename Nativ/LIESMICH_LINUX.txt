@@ -1,7 +1,68 @@
 ===========================================================================
 Das Schwarze Auge: Die Schicksalsklinge — Nativer Linux-Port (x86_64)
-Version 1.0.1 (12.12.2026)
+Version 1.0.7 (25.12.2026)
 ===========================================================================
+
+NEU IN 1.0.7
+------------
+- Fanpatch 1.5w: neun Textfehler im Datenpatch berichtigt. Beim Wechsel der
+  CD-Musik bleibt das Spiel nicht mehr stehen. Danke an dsrys (auf GitHub
+  gitrys).
+- Laeuft das Bild ueber die Grafikkarte nicht, wechselt das Spiel jetzt selbst
+  auf Software statt schwarz zu bleiben. Findet es unter Wayland keinen
+  passenden Treiber, nimmt es X11 statt abzustuerzen. Eine Zeile im Terminal
+  nennt Renderer und Anzeige.
+- Alle drei Spiele mit einem Startfenster: Paket Nordlandtrilogie_Linux.tar.gz.
+- Einrichten mit eigenen CDs: nordland_einrichten.py von Obi-Wahn liegt bei
+  https://github.com/MeowMuhMuhCow/nordlandtrilogie im Ordner Linux.
+- Danke an Obi-Wahn fuer die genauen Berichte und Tests unter Linux.
+
+NEU IN 1.0.6
+------------
+- Fanpatch 1.5v. Schiffsmusik: TRACK16.WAV oder die unveraenderte ZIP des
+  Schiffsmusik-Patches von NRS neben dieses LIESMICH oder in den
+  Spielordner legen. Ab WICHTIG laeuft auf Schiffsreisen das eigene Stueck,
+  sonst wie bisher die Haendlermusik. Die Musik ist nicht im Paket.
+- Gaukler und Zwerge haben in der Heldenerschaffung dieselben Mindestwerte
+  wie unter DOS. Danke an kurisuke auf GitHub.
+- Der Mauszeiger haelt am Bildrand an und reagiert beim Umkehren sofort.
+  Danke an dsrys (auf GitHub gitrys).
+
+NEU IN 1.0.5
+------------
+- Fanpatch 1.5u. SCHICK.DAT.ndp neben den Programmen lassen. Ab WICHTIG
+  wird SCHICK_FIX.DAT automatisch im Spielstandordner erzeugt und geprueft.
+  Ohne passenden Patch, Original oder Schreibrecht bleibt die Originaldatei
+  in Gebrauch. Der Kraeuterbonus greift in allen Stufen wie unter DOS.
+
+NEU IN 1.0.4
+------------
+- Spiellogik 1.5t. WICHTIG korrigiert doppelte Startfelder und Kukriswaffen.
+  ALLES ergaenzt Lindwurm, Kraeuterplatz, Garzlokhs Satz und Speerwurf.
+- Der VGA-Puffer hat jetzt 65536 Bytes. Danke an Ralf1108 auf GitHub.
+- 276 von 312 Korrekturen getestet, 30 nicht gezielt pruefbar.
+  Die sechs neuen Korrekturen sind noch ohne menschlichen Spieltest.
+
+NEU IN 1.0.3
+------------
+- CD-Audio sucht pro Titel zuerst MUSIC/TrackNN.ogg, dann das eigene
+  CUE/BIN-Image. Ohne beides spielt im Spiel der AdLib-Synth (OPL2).
+  Der Vorspann der CD-Fassung braucht die Audiospuren 02 und 03.
+- CUE-Datei unter --optionen waehlen oder direkt angeben, zum Beispiel
+  ./start_schicksalsklinge.sh "/pfad/zum/Spiel" --musik=cd --cue="/pfad/Spiel CD.cue"
+  Das Skript merkt sich den Pfad. Mit --cue= die Auswahl aufheben.
+  Unterstuetzt werden BINARY mit 2352 Bytes je Sektor und TRACK nn AUDIO.
+  Die Spieldaten muessen weiterhin im Spielordner bereitstehen.
+- Der Synth spielt die notierten Tonlaengen ohne Haltepedal im XMIDI-Takt.
+- Optionen anzeigen und speichern, zum Beispiel mit
+  ./start_schicksalsklinge.sh "/pfad/zum/Spiel" --optionen
+  Oder direkt --musik=cd (CD-Audio/OGG), --musik=gm (Synth, unter Linux
+  OPL2), --musik=off (Aus, Effekte bleiben) und --wsad=1 bzw. --wsad=0.
+  Alle Startskripte nutzen dieselbe Datei schicksalsklinge/einstellungen.ini
+  unter XDG_CONFIG_HOME (normalerweise ~/.config).
+- F10 wechselt die Musik im Spiel. Der Fenstertitel zeigt die aktive Quelle.
+- W/S gehen vor/zurueck, A/D drehen links/rechts. Nur in Stadt und Dungeon.
+  Die Pfeiltasten funktionieren immer. Strg+S oeffnet weiter das Tonmenue.
 
 NEU IN 1.0.1
 ------------

@@ -175,7 +175,11 @@ void final_intro(void)
 	g_pic_copy.src = ptr2;
 	g_pic_copy.dst = g_renderbuf_ptr;
 
+#if !FIX_0465
+	/* Fix 465: FEATURE8/16 wurde bereits gesprochen. Bild 1 enthaelt denselben
+	 * Satz als Schriftzug. Das Gesicht (Bild 0) bleibt ohne zweite Ansage. */
 	do_pic_copy(2);
+#endif
 
 	vsync_or_key(100);
 

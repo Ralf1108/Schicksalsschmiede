@@ -11,6 +11,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
+#include <vector>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -42,6 +44,9 @@
 #define STRICMP strcasecmp
 
 static inline int  SDL_PortUsingExternalDLL(void) { return 1; }
+static inline int  SDL_PortMouseInWindow(SDL_Window *w) {
+    return SDL_GetMouseFocus() == w && SDL_GetKeyboardFocus() == w;
+}
 static inline void SDL_SetWindowViewport(SDL_Window *w, int vx, int vy, int vw, int vh) {
     (void)w; (void)vx; (void)vy; (void)vw; (void)vh;
 }
@@ -51,6 +56,8 @@ static inline void SDL_SetFullscreenOverrideRes(int w, int h) {
 #endif
 
 #include "dbopl.h"
+#include "dsa_cue.h"
+#include "dsa_renderer.h"
 
 static void dsa_save_bmp(const char *path);
 static void keyq_push(unsigned short bios_key);
@@ -713,6 +720,13 @@ static int           g_mouse_min_x        = 0;
 static int           g_mouse_max_x        = 319;
 static int           g_mouse_min_y        = 0;
 static int           g_mouse_max_y        = 199;
+/* Letzte echte Zeigerposition im Fenster (320x200) und ihr Versatz zur Spielposition g_mouse_x/y,
+ * siehe mouse_apply_motion() */
+static int           g_mouse_raw_x        = 160;
+static int           g_mouse_raw_y        = 100;
+static int           g_mouse_off_x        = 0;
+static int           g_mouse_off_y        = 0;
+static int           g_mouse_raw_ev       = 0;
 static int           g_mouse_buttons      = 0;
 static int           g_mouse_latched_down = 0;
 static int           g_mouse_pending_up   = 0;
@@ -799,10 +813,6 @@ static int  g_save_dir_redirected = 0;
 static int  g_save_dir_reported = 0;
 
 static int is_dir_writable(const char *dir) {
-    const char *force_ro = getenv("DSA_FORCE_READONLY_GAMEDIR");
-    if (force_ro && force_ro[0] == '1') {
-        return 0;
-    }
     if (!dir || !dir[0]) return 0;
     char test_path[600];
 #ifdef _WIN32
@@ -927,6 +937,17 @@ static void seed_save_dir_from_dir(const char *src_dir, const char *dst_dir) {
     closedir(d);
 }
 
+static void absolute_dir(char *dir) {
+#ifdef _WIN32
+    char path[1024];
+    DWORD n = GetFullPathNameA(dir, sizeof path, path, NULL);
+    if (n && n < sizeof g_game_dir) strcpy(dir, path);
+#else
+    char path[PATH_MAX];
+    if (realpath(dir, path) && strlen(path) < sizeof g_game_dir) strcpy(dir, path);
+#endif
+}
+
 static void setup_save_dir(void) {
     init_exe_dir_once();
     const char *env_sd = getenv("DSA_SAVE_DIR");
@@ -937,6 +958,13 @@ static void setup_save_dir(void) {
         chosen_sd = env_sd;
     }
 
+    char absolute[sizeof g_save_dir];
+    if (chosen_sd && strlen(chosen_sd) >= sizeof absolute) chosen_sd = NULL;
+    if (chosen_sd) {
+        strcpy(absolute, chosen_sd);
+        absolute_dir(absolute);
+        chosen_sd = absolute;
+    }
     if (chosen_sd && chosen_sd[0] && STRICMP(chosen_sd, g_game_dir) == 0) {
         chosen_sd = NULL;
     }
@@ -952,22 +980,26 @@ static void setup_save_dir(void) {
         strncpy(g_save_dir, chosen_sd, sizeof(g_save_dir) - 1);
         g_save_dir[sizeof(g_save_dir) - 1] = '\0';
         g_save_dir_redirected = 1;
-    } else if (is_dir_writable(g_game_dir)) {
+    } else {
+#ifdef __EMSCRIPTEN__
+        /* Browser: der Spielordner ist schon eine eigene Kopie im Browserspeicher, dort liegen auch die bisherigen Spielstaende */
         strncpy(g_save_dir, g_game_dir, sizeof(g_save_dir) - 1);
         g_save_dir[sizeof(g_save_dir) - 1] = '\0';
         g_save_dir_redirected = 0;
-    } else {
+#else
 #ifdef _WIN32
         snprintf(g_save_dir, sizeof(g_save_dir), "%s\\Spielstaende", g_exe_dir);
 #else
         snprintf(g_save_dir, sizeof(g_save_dir), "%s/Spielstaende", g_exe_dir);
 #endif
         g_save_dir_redirected = 1;
+#endif
     }
 
     if (g_save_dir[0]) {
         char sub[600];
         MKDIR(g_save_dir);
+        absolute_dir(g_save_dir);
 #ifdef _WIN32
         snprintf(sub, sizeof(sub), "%s\\TEMP", g_save_dir);
 #else
@@ -980,7 +1012,7 @@ static void setup_save_dir(void) {
         seed_save_dir_from_dir(g_game_dir, g_save_dir);
         if (!g_save_dir_reported) {
             if (chosen_sd) fprintf(stderr, "[HINWEIS] Spielstaende liegen in \"%s\".\n", g_save_dir);
-            else fprintf(stderr, "[HINWEIS] Spielordner \"%s\" ist nicht beschreibbar -> Spielstaende und PROBEN.CSV werden nach \"%s\" umgeleitet.\n",
+            else fprintf(stderr, "[HINWEIS] Spielordner \"%s\" bleibt unveraendert -> Spielstaende und PROBEN.CSV werden nach \"%s\" umgeleitet.\n",
                     g_game_dir, g_save_dir);
             fflush(stderr);
             g_save_dir_reported = 1;
@@ -1257,8 +1289,36 @@ static void discover_game_dir(const char *explicit_dir) {
     strcpy(g_game_dir, ".");
 }
 
+#include "schick_ndp.h"
+#include "schiffsmusik.h"
+
+// Vor dem Wechsel ins Spielstandverzeichnis einmal festlegen. Der andere Name
+// verhindert, dass die Spielsuche die Kopie als Installation erkennt.
+const char *dsa_platform_archive(int fix_level) {
+    static char original[1024], target[1024];
+    static const char *selected = NULL;
+    if (selected) return selected;
+    const char *sd = dsa_platform_get_save_dir();
+    dsa_platform_resolve_path("SCHICK.DAT", original, sizeof original);
+    selected = original;
+    if (!fix_level) return selected;
+    char patch[1024];
+#ifdef __EMSCRIPTEN__
+    strcpy(patch, "/SCHICK.DAT.ndp");
+    strcpy(target, "/SCHICK_FIX.DAT");   /* nicht nach /spiel: das liegt dauerhaft im Browserspeicher, die Kopie waere dort 5 MB doppelt */
+#else
+    build_tool_log_path("SCHICK.DAT.ndp", patch, sizeof patch);
+    snprintf(target, sizeof target, "%s/SCHICK_FIX.DAT", sd);
+#endif
+    const char *reason = schick_ndp::prepare(original, patch, target);
+    if (reason) fprintf(stderr, "SCHICK.DAT: %s, verwende Original\n", reason);
+    else selected = target;
+    return selected;
+}
+
 void dsa_platform_set_game_dir(const char *path) {
     discover_game_dir(path);
+    absolute_dir(g_game_dir);
     setup_save_dir();
 }
 
@@ -1839,8 +1899,12 @@ int dsa_platform_init(const char *window_title, int width, int height, const cha
 
     if (g_initialized) return 0;
 
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_TIMER | SDL_INIT_EVENTS) != 0) {
+    if (dsa_sdl_start(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_TIMER | SDL_INIT_EVENTS) != 0) {
+#ifdef _WIN32
         return -1;
+#else
+        exit(1);
+#endif
     }
 
     if (width <= 0)  width  = 320;
@@ -1868,7 +1932,11 @@ int dsa_platform_init(const char *window_title, int width, int height, const cha
         win_w, win_h,
         win_flags
     );
-    g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED);
+    g_renderer = dsa_renderer_anlegen(g_window);
+    if (!g_renderer) {
+        SDL_Quit();
+        exit(1);
+    }
     SDL_RenderSetLogicalSize(g_renderer, g_width, g_height);
     g_texture = SDL_CreateTexture(
         g_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, g_width, g_height
@@ -1955,6 +2023,59 @@ unsigned char *dsa_platform_get_vram(void) {
     return g_vram;
 }
 
+/* ---------------------------------------------------------------------------
+ * Mausbereich wie beim DOS-Maustreiber
+ *
+ * Das Original begrenzt die Position in Auswahlfenstern auf die Auswahlzeilen und schreibt sie in den
+ * Treiber zurueck (mouse_isr, int 33h/4). Deshalb wirkt jede Bewegung in die Gegenrichtung sofort.
+ * Unter Windows/Linux soll der echte Zeiger nicht festgehalten werden (Titelleiste, andere Fenster).
+ * Stattdessen merkt sich die Plattformschicht den Versatz zwischen echter und Spielposition: Stoesst die
+ * Spielposition am Rand des Bereichs an, wandert der Versatz mit.
+ * ------------------------------------------------------------------------- */
+static void mouse_raw_motion(int x, int y) {
+    /* Unveraenderte Position: Nachhall von SDL_WarpMouseInWindow oder Bewegung unter einem Spielpixel */
+    if (x == g_mouse_raw_x && y == g_mouse_raw_y) return;
+    g_mouse_raw_x = x;
+    g_mouse_raw_y = y;
+    g_mouse_raw_ev = 1;
+    g_mouse_moved_ev = 1;
+}
+
+/* Echten Zeiger auf eine Spielposition setzen, aber nur, wenn das Fenster aktiv ist und der Zeiger darin steht */
+static void mouse_warp(int x, int y) {
+    g_mouse_off_x = g_mouse_off_y = 0;
+    g_mouse_raw_ev = 0;
+    if (!g_window || g_replay_active || g_vp_w <= 0 || g_vp_h <= 0) return;
+    if (!SDL_PortMouseInWindow(g_window)) return;
+    SDL_WarpMouseInWindow(g_window,
+        g_vp_x + (x * g_vp_w + g_vp_w / 2) / g_width,
+        g_vp_y + (y * g_vp_h + g_vp_h / 2) / g_height);
+    g_mouse_raw_x = x;
+    g_mouse_raw_y = y;
+}
+
+static int mouse_apply_axis(int raw, int *off, int min_v, int max_v) {
+    int pos = raw + *off;
+    if (pos < min_v) pos = min_v;
+    if (pos > max_v) pos = max_v;
+    *off = pos - raw;
+    return pos;
+}
+
+/* Neue echte Position in die Spielposition umrechnen */
+static void mouse_apply_motion(void) {
+    /* Zulaessiger Versatz: Am Fensterrand muss auch der Rand des Mausbereichs erreichbar sein. Verletzt wird das
+     * nur, wenn der Bereich wieder groesser wird. Dann den echten Zeiger zur Spielposition holen. */
+    if (g_mouse_off_x > g_mouse_min_x || g_mouse_off_x < g_mouse_max_x - (g_width - 1) ||
+        g_mouse_off_y > g_mouse_min_y || g_mouse_off_y < g_mouse_max_y - (g_height - 1)) {
+        mouse_warp(g_mouse_x, g_mouse_y);
+    }
+    if (!g_mouse_raw_ev) return;
+    g_mouse_raw_ev = 0;
+    g_mouse_x = mouse_apply_axis(g_mouse_raw_x, &g_mouse_off_x, g_mouse_min_x, g_mouse_max_x);
+    g_mouse_y = mouse_apply_axis(g_mouse_raw_y, &g_mouse_off_y, g_mouse_min_y, g_mouse_max_y);
+}
+
 static void poll_sdl_events_internal(void) {
     SDL_Event ev;
     if (!g_initialized) return;
@@ -1978,9 +2099,7 @@ static void poll_sdl_events_internal(void) {
             if (mx >= g_width) mx = g_width - 1;
             if (my < 0) my = 0;
             if (my >= g_height) my = g_height - 1;
-            g_mouse_x = mx;
-            g_mouse_y = my;
-            g_mouse_moved_ev = 1;
+            mouse_raw_motion(mx, my);
             break;
         }
 
@@ -2002,8 +2121,7 @@ static void poll_sdl_events_internal(void) {
             if (mx >= g_width) mx = g_width - 1;
             if (my < 0) my = 0;
             if (my >= g_height) my = g_height - 1;
-            g_mouse_x = mx;
-            g_mouse_y = my;
+            mouse_raw_motion(mx, my);
 
             if (ev.type == SDL_MOUSEBUTTONDOWN) {
                 g_mouse_buttons |= bit;
@@ -2066,9 +2184,9 @@ static void poll_sdl_events_internal(void) {
                 if (dos_sc == 0x43) {
                     abenteuer_neuladen_taste = 1;
                     break;
-                } else if (dos_sc == 0x44) { /* F10: Musikquelle umschalten (CD-Audio <-> General MIDI <-> AdLib OPL2) */
-                    int cur_mode = dsa_platform_get_music_mode();
-                    dsa_platform_set_music_mode((cur_mode + 1) % 3);
+                } else if (dos_sc == 0x44) { /* F10: nur einmal pro Tastendruck */
+                    if (!ev.key.repeat)
+                        dsa_platform_set_music_mode((dsa_platform_get_music_mode() + 1) % 4);
                     break;
                 } else if (dos_sc == 0x57) { /* F11: Lautstaerke leiser */
                     int mv = dsa_platform_get_music_volume() - 12;
@@ -2347,6 +2465,8 @@ static void dsa_turn_animate_if_ready(void) {
     }
 }
 
+static void cd_ausweichen(void);
+
 void dsa_platform_present(void) {
     DsaPlatScope plat_scope("dsa_platform_present");
     static int autotest_checked = 0;
@@ -2419,6 +2539,7 @@ void dsa_platform_present(void) {
         SDL_RenderPresent(g_renderer);
     }
     g_last_present_ms = SDL_GetTicks();
+    cd_ausweichen();
 #ifdef __EMSCRIPTEN__
     /* Browser: Kontrolle abgeben, damit Bild, Ton und Eingaben ankommen (Asyncify) */
     emscripten_sleep(0);
@@ -2612,6 +2733,7 @@ void dsa_platform_get_palette_range(int first, int count, unsigned char *rgb6_tr
 
 void dsa_platform_get_mouse(int *x, int *y, int *buttons) {
     dsa_platform_pump_and_present_if_due();
+    mouse_apply_motion();
     if (x) *x = g_mouse_x;
     if (y) *y = g_mouse_y;
     if (buttons) *buttons = g_mouse_buttons;
@@ -2667,6 +2789,7 @@ void dsa_platform_poll_mouse_events(int *x, int *y, int *moved, int *left_click,
         }
     }
 
+    mouse_apply_motion();
     if (g_mouse_x < g_mouse_min_x) g_mouse_x = g_mouse_min_x;
     if (g_mouse_x > g_mouse_max_x) g_mouse_x = g_mouse_max_x;
     if (g_mouse_y < g_mouse_min_y) g_mouse_y = g_mouse_min_y;
@@ -2699,19 +2822,21 @@ void dsa_platform_set_mouse_pos(int x, int y) {
     g_mouse_x = x;
     g_mouse_y = y;
     g_mouse_moved_ev = 0;
-    if (g_window) {
-        SDL_WarpMouseInWindow(g_window, x, y);
-    }
+    mouse_warp(x, y);
 }
 
 void dsa_platform_set_mouse_range_x(int min_x, int max_x) {
     g_mouse_min_x = (min_x < max_x) ? min_x : max_x;
     g_mouse_max_x = (min_x < max_x) ? max_x : min_x;
+    if (g_mouse_min_x < 0) g_mouse_min_x = 0;
+    if (g_mouse_max_x > g_width - 1) g_mouse_max_x = g_width - 1;
 }
 
 void dsa_platform_set_mouse_range_y(int min_y, int max_y) {
     g_mouse_min_y = (min_y < max_y) ? min_y : max_y;
     g_mouse_max_y = (min_y < max_y) ? max_y : min_y;
+    if (g_mouse_min_y < 0) g_mouse_min_y = 0;
+    if (g_mouse_max_y > g_height - 1) g_mouse_max_y = g_height - 1;
 }
 
 unsigned short dsa_platform_key_ready(void) {
@@ -2799,7 +2924,6 @@ static AdlibTimbre g_adlib_drums[128];
 
 struct OplVoice {
     int      active;
-    int      sustained;
     uint8_t  channel;
     uint8_t  note;
     uint8_t  velocity;
@@ -2815,7 +2939,6 @@ struct OplVoice {
 
 struct GmActiveNote {
     int      active;
-    int      sustained;
     uint8_t  channel;
     uint8_t  note;
     uint32_t remain_ticks;
@@ -2834,26 +2957,68 @@ static XmiLoopEntry g_xmi_loops[4];
 static int          g_xmi_loop_depth = 0;
 static uint32_t     g_voice_age_counter = 1;
 
+struct stb_vorbis;
 extern "C" int stb_vorbis_decode_filename(const char *filename, int *channels, int *sample_rate, short **output);
+extern "C" stb_vorbis *stb_vorbis_open_memory(const unsigned char *data, int len, int *error, const void *alloc_buffer);
+extern "C" void stb_vorbis_close(stb_vorbis *f);
+extern "C" int stb_vorbis_seek_start(stb_vorbis *f);
+extern "C" int stb_vorbis_get_samples_short_interleaved(stb_vorbis *f, int channels, short *buffer, int num_shorts);
 
 #ifdef _WIN32
 static HMIDIOUT     g_hmidi_out = NULL;
+static HANDLE       g_gm_clock = NULL;
+static HANDLE       g_gm_stop = NULL;
 #endif
+static bool         g_midi_log = false;
+static uint32_t     g_midi_tick = 0;
 static int          g_music_mode = DSA_MUSIC_MODE_CD;
+static bool         g_prefer_cd = true;
+static const char  *g_cd_source = "OGG"; /* OGG, CUE/BIN oder WAV (nur Schiffsmusik) */
+static bool         g_music_explicit = false;
 
-/* CD-Audio-Spuren (MUSIC/Track02..15.OGG der GOG-Fassung, übernommen nach MobileEyes Commit 4638425f, GPL v3) */
+/* OGG-Spuren entstehen erst beim Abspielen: Eine ganze Spur vorab zu entpacken, hielt das Spiel bei jedem
+ * Musikwechsel an (Tempel, Charakterbogen und zurueck). */
+class CdStrom {
+public:
+    static CdStrom *oeffne(const char *pfad);
+    ~CdStrom() { if (vorbis) stb_vorbis_close(vorbis); }
+    /* naechstes Bild in DSA_AUDIO_FREQ, am Ende geht es vorne weiter */
+    void naechstes(int16_t *l, int16_t *r);
+private:
+    CdStrom() : vorbis(NULL), kanaele(0), rate(0), bild(0), block_start(0), block_bilder(0) {}
+    std::vector<unsigned char> datei;
+    stb_vorbis *vorbis;
+    int         kanaele, rate;
+    uint64_t    bild;                    /* Bilder seit dem Anfang der Spur, in DSA_AUDIO_FREQ */
+    uint64_t    block_start;             /* erstes Bild in block, in der Rate der Datei */
+    int         block_bilder;
+    std::vector<short> block;
+};
+static CdStrom     *g_cd_strom   = NULL; /* OGG, sonst g_cd_samples (CUE/BIN) */
+/* Unter Windows oeffnet ein eigener Thread die Datei, das Spiel laeuft weiter (Virenscanner, langsame Platte). */
+static int          g_cd_laedt   = 0;    /* Spur, die gerade geoeffnet wird */
+static uint32_t     g_cd_auftrag = 0;    /* nur das Ergebnis des letzten Auftrags zaehlt */
+static bool         g_cd_kaputt[17];     /* OGG vorhanden, aber nicht lesbar */
+static bool         g_cd_ausweichen = false; /* gerade festgestellt, der Hauptthread waehlt neu */
+/* CD-Audio-Spuren (MUSIC/Track02..15.OGG, dazu die eigene Spur 16, der GOG-Fassung, übernommen nach MobileEyes Commit 4638425f, GPL v3) */
 static int16_t     *g_cd_samples = NULL;
 static uint32_t     g_cd_frames  = 0;
 static uint32_t     g_cd_pos     = 0;
 static int          g_cd_active  = 0;
 static int          g_cd_paused  = 0;
 static int          g_cd_current_track = 0;
+static int          g_cd_requested_track = 0; /* auch beim Synth fuer F10 merken */
+
+/* Schiffsmusik (Fix 415), einmal gelesen und dann im Speicher gehalten */
+static int16_t     *g_ship_samples = NULL;
+static uint32_t     g_ship_frames  = 0;
+static const char  *g_ship_source  = NULL;
+static bool         g_ship_checked = false;
 
 static uint8_t      g_chan_prog[16];
 static uint8_t      g_chan_vol[16];
 static uint8_t      g_chan_expr[16];
 static uint8_t      g_chan_pan[16];
-static uint8_t      g_chan_sustain[16];
 static int16_t      g_chan_bend[16];
 
 static uint8_t     *g_xmi_evnt_buf = NULL;
@@ -2898,7 +3063,9 @@ static void gm_send_short(uint8_t st, uint8_t d1, uint8_t d2) {
 #ifdef _WIN32
     if (g_hmidi_out) {
         DWORD msg = (DWORD)st | ((DWORD)d1 << 8) | ((DWORD)d2 << 16);
-        midiOutShortMsg(g_hmidi_out, msg);
+        MMRESULT rc = midiOutShortMsg(g_hmidi_out, msg);
+        if (g_midi_log) fprintf(stderr, "[GM] %u %02x %u %u rc=%u ms=%lu\n",
+                                (unsigned)g_midi_tick, st, d1, d2, (unsigned)rc, timeGetTime());
     }
 #else
     (void)st; (void)d1; (void)d2;
@@ -2922,6 +3089,7 @@ static void gm_all_notes_off(void) {
     for (int c = 0; c < 16; ++c) {
         gm_send_short((uint8_t)(0xB0 | c), 64, 0);  /* Sustain Off */
         gm_send_short((uint8_t)(0xB0 | c), 123, 0); /* All Notes Off */
+        gm_send_short((uint8_t)(0xB0 | c), 120, 0); /* Auch ausklingende Stimmen stoppen */
     }
 }
 
@@ -2944,7 +3112,6 @@ static void opl_all_notes_off(void) {
     for (int v = 0; v < OPL_NUM_VOICES; ++v) {
         g_opl_chip.WriteReg((uint32_t)(0xB0 + v), (uint8_t)(((g_opl_voices[v].block & 7) << 2) | ((g_opl_voices[v].fnum >> 8) & 3)));
         g_opl_voices[v].active = 0;
-        g_opl_voices[v].sustained = 0;
     }
 }
 
@@ -3063,10 +3230,9 @@ static void xmi_reset_channels(void) {
     g_xmi_loop_depth = 0;
     for (int c = 0; c < 16; ++c) {
         g_chan_prog[c]    = 0;
-        g_chan_vol[c]     = 100;
+        g_chan_vol[c]     = 127;
         g_chan_expr[c]    = 127;
         g_chan_pan[c]     = 64;
-        g_chan_sustain[c] = 0;
         g_chan_bend[c]    = 0;
         if (g_music_mode == DSA_MUSIC_MODE_GM) {
             gm_send_short((uint8_t)(0xB0 | c), 121, 0);
@@ -3078,30 +3244,26 @@ static void xmi_reset_channels(void) {
     }
 }
 
+static void opl_release_note(int v) {
+    OplVoice &voice = g_opl_voices[v];
+    g_opl_chip.WriteReg((uint32_t)(0xB0 + v),
+        (uint8_t)(((voice.block & 7) << 2) | ((voice.fnum >> 8) & 3)));
+    voice.active = 0;
+    voice.release_age = 0;
+}
+
 static void xmi_note_off(uint8_t ch, uint8_t note) {
     if (g_music_mode == DSA_MUSIC_MODE_GM) {
         for (int i = 0; i < GM_MAX_NOTES; ++i) {
             if (g_gm_notes[i].active && g_gm_notes[i].channel == ch && g_gm_notes[i].note == note) {
-                if (g_chan_sustain[ch] >= 64) {
-                    g_gm_notes[i].sustained = 1;
-                } else {
-                    gm_send_short((uint8_t)(0x80 | ch), note, 0);
-                    g_gm_notes[i].active = 0;
-                }
+                gm_send_short((uint8_t)(0x80 | ch), note, 0);
+                g_gm_notes[i].active = 0;
             }
         }
     } else {
         for (int v = 0; v < OPL_NUM_VOICES; ++v) {
             if (g_opl_voices[v].active && g_opl_voices[v].channel == ch && g_opl_voices[v].note == note) {
-                if (g_chan_sustain[ch] >= 64) {
-                    g_opl_voices[v].sustained = 1;
-                } else {
-                    g_opl_chip.WriteReg((uint32_t)(0xB0 + v),
-                        (uint8_t)(((g_opl_voices[v].block & 7) << 2) | ((g_opl_voices[v].fnum >> 8) & 3)));
-                    g_opl_voices[v].active = 0;
-                    g_opl_voices[v].sustained = 0;
-                    g_opl_voices[v].release_age = 0;
-                }
+                opl_release_note(v);
             }
         }
     }
@@ -3117,22 +3279,14 @@ static void xmi_trigger_note(uint8_t ch, uint8_t note, uint8_t vel, uint32_t dur
     uint32_t ticks = (dur_ticks > 0) ? dur_ticks : 1;
 
     if (g_music_mode == DSA_MUSIC_MODE_GM) {
-        int slot = -1;
-        for (int i = 0; i < GM_MAX_NOTES; ++i) {
-            if (g_gm_notes[i].active && g_gm_notes[i].channel == ch && g_gm_notes[i].note == note) {
-                gm_send_short((uint8_t)(0x80 | ch), note, 0);
-                slot = i;
-                break;
-            }
-        }
-        if (slot == -1) {
-            for (int i = 0; i < GM_MAX_NOTES; ++i) {
-                if (!g_gm_notes[i].active) { slot = i; break; }
-            }
-            if (slot == -1) slot = 0;
+        /* Jede XMIDI-Note hat ihre eigene Dauer, auch bei gleicher Tonhoehe. */
+        int slot = 0;
+        while (slot < GM_MAX_NOTES && g_gm_notes[slot].active) ++slot;
+        if (slot == GM_MAX_NOTES) {
+            slot = 0;
+            gm_send_short((uint8_t)(0x80 | g_gm_notes[slot].channel), g_gm_notes[slot].note, 0);
         }
         g_gm_notes[slot].active       = 1;
-        g_gm_notes[slot].sustained    = 0;
         g_gm_notes[slot].channel      = ch;
         g_gm_notes[slot].note         = note;
         g_gm_notes[slot].remain_ticks = ticks;
@@ -3187,7 +3341,6 @@ static void xmi_trigger_note(uint8_t ch, uint8_t note, uint8_t vel, uint32_t dur
     g_opl_chip.WriteReg((uint32_t)(0xB0 + v_idx), 0x00);
 
     vc.active       = 1;
-    vc.sustained    = 0;
     vc.channel      = ch;
     vc.note         = note;
     vc.velocity     = vel;
@@ -3217,41 +3370,21 @@ static void xmi_trigger_note(uint8_t ch, uint8_t note, uint8_t vel, uint32_t dur
 }
 
 static void xmi_step_tick(void) {
+    ++g_midi_tick;
     /* 1. Laufende Noten-Dauern (120 Hz) herunterzaehlen */
     if (g_music_mode == DSA_MUSIC_MODE_GM) {
         for (int i = 0; i < GM_MAX_NOTES; ++i) {
-            if (g_gm_notes[i].active && !g_gm_notes[i].sustained) {
-                if (g_gm_notes[i].remain_ticks > 0) {
-                    g_gm_notes[i].remain_ticks--;
-                    if (g_gm_notes[i].remain_ticks == 0) {
-                        uint8_t ch = g_gm_notes[i].channel;
-                        if (g_chan_sustain[ch] >= 64) {
-                            g_gm_notes[i].sustained = 1;
-                        } else {
-                            gm_send_short((uint8_t)(0x80 | ch), g_gm_notes[i].note, 0);
-                            g_gm_notes[i].active = 0;
-                        }
-                    }
-                }
+            /* Wie AIL: Note-Off immer zur Faelligkeit. */
+            GmActiveNote &n = g_gm_notes[i];
+            if (n.active && --n.remain_ticks == 0) {
+                gm_send_short((uint8_t)(0x80 | n.channel), n.note, 0);
+                n.active = 0;
             }
         }
     } else {
         for (int v = 0; v < OPL_NUM_VOICES; ++v) {
             if (g_opl_voices[v].active) {
-                if (!g_opl_voices[v].sustained && g_opl_voices[v].remain_ticks > 0) {
-                    g_opl_voices[v].remain_ticks--;
-                    if (g_opl_voices[v].remain_ticks == 0) {
-                        uint8_t ch = g_opl_voices[v].channel;
-                        if (g_chan_sustain[ch] >= 64) {
-                            g_opl_voices[v].sustained = 1;
-                        } else {
-                            g_opl_chip.WriteReg((uint32_t)(0xB0 + v),
-                                (uint8_t)(((g_opl_voices[v].block & 7) << 2) | ((g_opl_voices[v].fnum >> 8) & 3)));
-                            g_opl_voices[v].active = 0;
-                            g_opl_voices[v].release_age = 0;
-                        }
-                    }
-                }
+                if (--g_opl_voices[v].remain_ticks == 0) opl_release_note(v);
             } else {
                 g_opl_voices[v].release_age++;
             }
@@ -3273,7 +3406,7 @@ static void xmi_step_tick(void) {
                 delay += g_xmi_evnt_buf[g_xmi_pos++];
             }
             if (delay > 0) {
-                g_xmi_wait_ticks = delay - 1;
+                g_xmi_wait_ticks = delay; /* Erst beim naechsten Tick herunterzaehlen. */
                 return;
             }
             continue;
@@ -3381,34 +3514,15 @@ static void xmi_step_tick(void) {
                         }
                     }
                 } else if (cc == 64) {
-                    g_chan_sustain[ch] = val;
-                    if (g_music_mode == DSA_MUSIC_MODE_GM) {
-                        gm_send_short((uint8_t)(0xB0 | ch), 64, val);
-                        if (val < 64) {
-                            for (int i = 0; i < GM_MAX_NOTES; ++i) {
-                                if (g_gm_notes[i].active && g_gm_notes[i].sustained && g_gm_notes[i].channel == ch) {
-                                    gm_send_short((uint8_t)(0x80 | ch), g_gm_notes[i].note, 0);
-                                    g_gm_notes[i].active = 0;
-                                    g_gm_notes[i].sustained = 0;
-                                }
-                            }
-                        }
-                    } else if (val < 64) {
-                        for (int v = 0; v < OPL_NUM_VOICES; ++v) {
-                            if (g_opl_voices[v].active && g_opl_voices[v].sustained && g_opl_voices[v].channel == ch) {
-                                g_opl_chip.WriteReg((uint32_t)(0xB0 + v),
-                                    (uint8_t)(((g_opl_voices[v].block & 7) << 2) | ((g_opl_voices[v].fnum >> 8) & 3)));
-                                g_opl_voices[v].active = 0;
-                                g_opl_voices[v].sustained = 0;
-                                g_opl_voices[v].release_age = 0;
-                            }
-                        }
-                    }
+                    /* THORWAL haelt CC64 ueber zehn Sekunden. Auf dauerhaft
+                     * klingenden Synth-Stimmen verschmieren dadurch die Akkorde.
+                     * Nur die notierten Dauern spielen, ohne den Takt zu aendern. */
+                    if (g_music_mode == DSA_MUSIC_MODE_GM)
+                        gm_send_short((uint8_t)(0xB0 | ch), 64, 0);
                 } else if (cc == 121) {
                     g_chan_vol[ch]     = 100;
                     g_chan_expr[ch]    = 127;
                     g_chan_pan[ch]     = 64;
-                    g_chan_sustain[ch] = 0;
                     g_chan_bend[ch]    = 0;
                     if (g_music_mode == DSA_MUSIC_MODE_GM) {
                         gm_send_short((uint8_t)(0xB0 | ch), 121, 0);
@@ -3479,6 +3593,44 @@ static void xmi_step_tick(void) {
     }
 }
 
+#ifdef _WIN32
+/* midiOut spielt sofort. Der PCM-Mischer fuellt dagegen ganze Bloecke im
+ * Voraus und wuerde dabei mehrere MIDI-Ticks gleichzeitig abschicken. */
+static DWORD WINAPI gm_clock_proc(void *) {
+    bool precise = timeBeginPeriod(1) == TIMERR_NOERROR;
+    DWORD start = timeGetTime();
+    uint64_t ticks = 0;
+    for (;;) {
+        SDL_LockAudioDevice(g_audio_dev);
+        if (g_music_mode == DSA_MUSIC_MODE_GM && g_xmi_active && !g_xmi_paused)
+            xmi_step_tick();
+        SDL_UnlockAudioDevice(g_audio_dev);
+
+        LONG ms = (LONG)((DWORD)(++ticks * 1000 / 120) - (timeGetTime() - start));
+        if (ms < -100) {  // nach Standby keine alten Noten im Schnelllauf nachholen
+            start = timeGetTime();
+            ticks = 0;
+        }
+        if (WaitForSingleObject(g_gm_stop, ms > 0 ? (DWORD)ms : 0) != WAIT_TIMEOUT) break;
+    }
+    if (precise) timeEndPeriod(1);
+    return 0;
+}
+
+/* Aufruf unter dem Audio-Lock oder vor Freigabe des Mischers. Bei einem
+ * Fehler bleibt der bisherige PCM-Takt als Rueckfall erhalten. */
+static void gm_start_clock() {
+    if (!g_audio_dev || g_music_mode != DSA_MUSIC_MODE_GM || g_gm_clock) return;
+    g_gm_stop = CreateEvent(NULL, TRUE, FALSE, NULL);
+    if (!g_gm_stop) return;
+    g_gm_clock = CreateThread(NULL, 0, gm_clock_proc, NULL, 0, NULL);
+    if (!g_gm_clock) {
+        CloseHandle(g_gm_stop);
+        g_gm_stop = NULL;
+    }
+}
+#endif
+
 static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
     (void)userdata;
     int16_t *out = (int16_t *)stream;
@@ -3490,7 +3642,11 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
     while (f < frames) {
         if (g_tick_sample_accum >= samples_per_tick) {
             g_tick_sample_accum -= samples_per_tick;
-            xmi_step_tick();
+            bool synth = g_music_mode == DSA_MUSIC_MODE_OPL;
+#ifdef _WIN32
+            synth = synth || (g_music_mode == DSA_MUSIC_MODE_GM && !g_gm_clock);
+#endif
+            if (synth) xmi_step_tick();
         }
         int rem_to_tick = (int)ceilf(samples_per_tick - g_tick_sample_accum);
         if (rem_to_tick < 1) rem_to_tick = 1;
@@ -3499,7 +3655,7 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
         if (chunk > 512) chunk = 512;
 
         Bit32s opl_buf[512];
-        int use_cd  = (g_music_mode == DSA_MUSIC_MODE_CD && g_cd_active && !g_cd_paused && g_cd_samples && g_cd_frames > 0 && g_music_volume > 0);
+        int use_cd  = (g_music_mode == DSA_MUSIC_MODE_CD && g_cd_active && !g_cd_paused && (g_cd_strom || (g_cd_samples && g_cd_frames > 0)) && g_music_volume > 0);
         int use_opl = (g_music_mode == DSA_MUSIC_MODE_OPL && g_xmi_active && !g_xmi_paused && g_music_volume > 0);
         if (use_opl) {
             g_opl_chip.GenerateBlock2((Bitu)chunk, opl_buf);
@@ -3509,7 +3665,12 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
         for (int i = 0; i < chunk; ++i) {
             int32_t il = 0;
             int32_t ir = 0;
-            if (use_cd) {
+            if (use_cd && g_cd_strom) {
+                int16_t l, r;
+                g_cd_strom->naechstes(&l, &r);
+                il += (int32_t)((float)l * mus_gain);
+                ir += (int32_t)((float)r * mus_gain);
+            } else if (use_cd) {
                 int32_t cl = (int32_t)((float)g_cd_samples[g_cd_pos * 2 + 0] * mus_gain);
                 int32_t cr = (int32_t)((float)g_cd_samples[g_cd_pos * 2 + 1] * mus_gain);
                 il += cl;
@@ -3555,80 +3716,172 @@ static void dsa_audio_mixer_callback(void *userdata, Uint8 *stream, int len) {
 
 static void dsa_update_window_title_music(void) {
     if (!g_window) return;
-    const char *mode_str = (g_music_mode == DSA_MUSIC_MODE_CD) ? "CD-Audio (GOG OGG / MobileEyes)"
-                         : (g_music_mode == DSA_MUSIC_MODE_GM) ? "General MIDI" : "AdLib OPL2 (DOSBox)";
+    char cd_str[32];
+    snprintf(cd_str, sizeof(cd_str), "CD-Audio (%s)", g_cd_source);
+    const char *mode_str = (g_music_mode == DSA_MUSIC_MODE_CD) ? cd_str
+                         : (g_music_mode == DSA_MUSIC_MODE_GM) ? "Synth (General MIDI)"
+                         : (g_music_mode == DSA_MUSIC_MODE_OPL) ? "Synth (AdLib OPL2)" : "Aus";
     char title[256];
-    snprintf(title, sizeof(title), "DSA: Die Schicksalsklinge [Musik: %s | F10=Synth, F11/F12=Lautst.]", mode_str);
+    snprintf(title, sizeof(title), "DSA: Die Schicksalsklinge [Musik: %s | F10=Wechsel, F11/F12=Lautst.]", mode_str);
     SDL_SetWindowTitle(g_window, title);
 }
 
-int dsa_platform_play_cd_track(int track_no) {
-    if (track_no < 2 || track_no > 15) return 0;
-    if (g_cd_active && g_cd_current_track == track_no && g_cd_samples) {
-        g_cd_paused = 0;
-        return 1;
-    }
+/* Nur die gewaehlte Installation verwenden, auch wenn daneben GOG installiert ist. */
+static void cd_track_path(int track_no, char *path, size_t size) {
+    char rel[64];
+    snprintf(rel, sizeof(rel), "MUSIC/Track%02d.OGG", track_no);
+    dsa_platform_resolve_path(rel, path, size);
+}
 
-    /* Suche MUSIC/TrackNN.OGG im Spielordner, aktuellen Ordner oder GOG-Standardpfad */
-    const char *base_dirs[4] = {
-        g_game_dir[0] ? g_game_dir : ".",
-        ".",
-        "..",
-        "C:\\Program Files (x86)\\GOG Galaxy\\Games\\Realms of Arkania"
-    };
-    const char *sub_patterns[4] = {
-        "MUSIC/Track%02d.OGG",
-        "Music/Track%02d.OGG",
-        "MUSIC/Track%02d.ogg",
-        "music/Track%02d.ogg"
-    };
-    char found_path[1024] = "";
-#ifndef _WIN32
-    {
-        char rel[64];
-        char cand[1024];
-        snprintf(rel, sizeof(rel), "MUSIC/Track%02d.OGG", track_no);
-        dsa_platform_resolve_path(rel, cand, sizeof(cand));
-        FILE *tf = fopen(cand, "rb");
-        if (tf) {
-            fclose(tf);
-            strncpy(found_path, cand, sizeof(found_path) - 1);
+static bool cd_tracks_present(void) {
+    char path[1024];
+    for (int i = 2; i <= 15; ++i) {
+        cd_track_path(i, path, sizeof(path));
+        FILE *fp = fopen(path, "rb");
+        if (fp) {
+            fclose(fp);
+            return true;
         }
     }
+    for (int i = 2; i <= 15; ++i) {
+        if (cdimage::read(i, NULL)) {
+            g_cd_source = "CUE/BIN";
+            return true;
+        }
+    }
+    return false;
+}
+
+struct stb_vorbis_kopf {                 /* stb_vorbis_info */
+    unsigned int sample_rate;
+    int          channels;
+    unsigned int setup_memory_required, setup_temp_memory_required, temp_memory_required;
+    int          max_frame_size;
+};
+extern "C" stb_vorbis_kopf stb_vorbis_get_info(stb_vorbis *f);
+
+CdStrom *CdStrom::oeffne(const char *pfad) {
+    FILE *fp = fopen(pfad, "rb");
+    if (!fp) return NULL;
+    CdStrom *s = new CdStrom;
+    fseek(fp, 0, SEEK_END);
+    const long groesse = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+    if (groesse > 0) {
+        s->datei.resize((size_t)groesse);
+        if (fread(&s->datei[0], 1, s->datei.size(), fp) == s->datei.size())
+            s->vorbis = stb_vorbis_open_memory(&s->datei[0], (int)groesse, NULL, NULL);
+    }
+    fclose(fp);
+    if (s->vorbis) {
+        const stb_vorbis_kopf k = stb_vorbis_get_info(s->vorbis);
+        s->kanaele = k.channels;
+        s->rate = (int)k.sample_rate;
+    }
+    if (s->kanaele <= 0 || s->rate <= 0) {
+        delete s;
+        return NULL;
+    }
+    s->block.resize((size_t)1024 * s->kanaele);
+    return s;
+}
+
+void CdStrom::naechstes(int16_t *l, int16_t *r) {
+    int leer = 0;
+    *l = *r = 0;
+    uint64_t quelle = bild * (uint32_t)rate / DSA_AUDIO_FREQ;
+    while (quelle >= block_start + block_bilder) {
+        block_start += block_bilder;
+        block_bilder = stb_vorbis_get_samples_short_interleaved(vorbis, kanaele, &block[0], (int)block.size());
+        if (block_bilder > 0) { leer = 0; continue; }
+        block_bilder = 0;
+        if (leer++) return;              /* gar kein Ton in der Datei */
+        stb_vorbis_seek_start(vorbis);
+        block_start = bild = quelle = 0;
+    }
+    const short *b = &block[(size_t)(quelle - block_start) * kanaele];
+    *l = b[0];
+    *r = kanaele > 1 ? b[1] : b[0];
+    ++bild;
+}
+
+#ifdef _WIN32
+struct CdAuftrag { std::string pfad; int spur; uint32_t nr; };
+
+static DWORD WINAPI cd_oeffnen_thread(LPVOID p) {
+    CdAuftrag *a = (CdAuftrag *)p;
+    CdStrom *strom = CdStrom::oeffne(a->pfad.c_str());
+    if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
+    if (a->nr == g_cd_auftrag) {
+        g_cd_laedt = 0;
+        if (strom) {
+            g_cd_strom = strom;
+            strom = NULL;
+        } else {
+            g_cd_kaputt[a->spur] = true;
+            g_cd_active = 0;
+            g_cd_ausweichen = true;
+        }
+    }
+    if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);
+    delete strom;
+    delete a;
+    return 0;
+}
 #endif
-    for (int d = 0; d < 4 && !found_path[0]; ++d) {
-        for (int p = 0; p < 4; ++p) {
-            char rel[64];
-            char cand[1024];
-            snprintf(rel, sizeof(rel), sub_patterns[p], track_no);
-            snprintf(cand, sizeof(cand), "%s/%s", base_dirs[d], rel);
-            FILE *tf = fopen(cand, "rb");
-            if (tf) {
-                fclose(tf);
-                strncpy(found_path, cand, sizeof(found_path) - 1);
-                break;
-            }
+
+/* TRACK16.WAV oder die ZIP: neben dem Programm, im vom Starter genannten Ordner, im Spielordner (nur lesen). */
+static int read_ship_file(short **samples) {
+    const char *starter = getenv("DSA_SCHIFFSMUSIK");
+    char path[1024];
+    for (int zip = 0; zip < 2; ++zip) {
+        const char *name = zip ? schiffsmusik::ZIP : schiffsmusik::WAV;
+        for (int place = 0; place < 3; ++place) {
+            if (place == 0) build_tool_log_path(name, path, sizeof(path));
+            else if (place == 2) dsa_platform_resolve_path(name, path, sizeof(path));
+            else if (starter && starter[0]) snprintf(path, sizeof(path), "%s/%s", starter, name);
+            else continue;
+            int frames = schiffsmusik::read(path, zip != 0, samples);
+            if (frames) return frames;
         }
     }
-    if (!found_path[0]) return 0;
+    return 0;
+}
 
+/* Titel als Stereo-PCM mit DSA_AUDIO_FREQ: OGG, dann CUE/BIN, Titel 16 dann auch TRACK16.WAV oder ZIP. */
+static int decode_cd_track(int track_no, int16_t **pcm, uint32_t *frames, const char **source) {
+    char found_path[1024];
+    cd_track_path(track_no, found_path, sizeof(found_path));
     int ch = 0, sr = 0;
     short *decoded = NULL;
     int n_frames = stb_vorbis_decode_filename(found_path, &ch, &sr, &decoded);
+    *source = "OGG";
     if (n_frames <= 0 || !decoded || ch <= 0 || sr <= 0) {
-        if (decoded) free(decoded);
-        return 0;
+        free(decoded);
+        decoded = NULL;
+        *source = "CUE/BIN";
+        n_frames = cdimage::read(track_no, &decoded);
+        if (!n_frames && track_no == 16) {
+            *source = "WAV";
+            n_frames = read_ship_file(&decoded);
+        }
+        if (!n_frames) return 0;
+        sr = DSA_AUDIO_FREQ;
+        ch = 2;
     }
-
-    uint32_t out_frames = (uint32_t)(((uint64_t)n_frames * DSA_AUDIO_FREQ) / (uint32_t)sr);
-    int16_t *stereo_pcm = (int16_t *)malloc(out_frames * 2 * sizeof(int16_t));
-    if (!stereo_pcm) {
+    uint64_t count = (uint64_t)n_frames * DSA_AUDIO_FREQ / (uint32_t)sr;
+    if (!count || count > SIZE_MAX / 4) {
         free(decoded);
         return 0;
     }
-    if (sr == DSA_AUDIO_FREQ && ch == 2) {
-        memcpy(stereo_pcm, decoded, out_frames * 2 * sizeof(int16_t));
-    } else {
+    uint32_t out_frames = (uint32_t)count;
+    int16_t *stereo_pcm = decoded;
+    if (sr != DSA_AUDIO_FREQ || ch != 2) {
+        stereo_pcm = (int16_t *)malloc(out_frames * 2 * sizeof(int16_t));
+        if (!stereo_pcm) {
+            free(decoded);
+            return 0;
+        }
         for (uint32_t i = 0; i < out_frames; ++i) {
             uint32_t src_i = (uint32_t)(((uint64_t)i * (uint32_t)sr) / DSA_AUDIO_FREQ);
             if (src_i >= (uint32_t)n_frames) src_i = (uint32_t)n_frames - 1;
@@ -3637,22 +3890,104 @@ int dsa_platform_play_cd_track(int track_no) {
             stereo_pcm[i * 2 + 0] = l;
             stereo_pcm[i * 2 + 1] = r;
         }
+        free(decoded);
     }
-    free(decoded);
+    *pcm = stereo_pcm;
+    *frames = out_frames;
+    return 1;
+}
+
+int dsa_platform_has_ship_track(void) {
+    if (!g_ship_checked) {
+        g_ship_checked = true;
+        if (!decode_cd_track(16, &g_ship_samples, &g_ship_frames, &g_ship_source)) g_ship_samples = NULL;
+        if (getenv("DSA_AUDIO_LOG"))
+            fprintf(stderr, "[CD] Schiffsmusik=%s\n", g_ship_samples ? g_ship_source : "keine");
+    }
+    return g_ship_samples != NULL;
+}
+
+static int load_cd_track(int track_no) {
+    if (g_cd_active && g_cd_current_track == track_no && (g_cd_strom || g_cd_samples || g_cd_laedt == track_no)) return 1;
+    char found_path[1024];
+    struct stat st;
+    cd_track_path(track_no, found_path, sizeof(found_path));
+    const bool ogg = track_no != 16 && !g_cd_kaputt[track_no] && stat(found_path, &st) == 0 && st.st_size > 0;
+    CdStrom *strom = NULL;
+    int16_t *samples = NULL;
+    uint32_t frames = 0;
+#ifdef _WIN32
+    CdAuftrag *auftrag = NULL;
+    if (ogg) {
+        auftrag = new CdAuftrag;
+        auftrag->pfad = found_path;
+        auftrag->spur = track_no;
+    }
+    const bool gefunden = auftrag != NULL;
+#else
+    if (ogg) strom = CdStrom::oeffne(found_path);
+    const bool gefunden = strom != NULL;
+#endif
+    if (track_no == 16) {                /* Schiffsmusik: liegt schon entpackt bereit */
+        if (!dsa_platform_has_ship_track()) return 0;
+        samples = (int16_t *)malloc((size_t)g_ship_frames * 4);
+        if (!samples) return 0;
+        memcpy(samples, g_ship_samples, (size_t)g_ship_frames * 4);
+        frames = g_ship_frames;
+        g_cd_source = g_ship_source;
+    } else if (gefunden) {
+        g_cd_source = "OGG";
+    } else {
+        frames = (uint32_t)cdimage::read(track_no, &samples);
+        if (!frames) return 0;
+        g_cd_source = "CUE/BIN";
+    }
+    if (getenv("DSA_AUDIO_LOG"))
+        fprintf(stderr, "[CD] track=%d source=%s\n", track_no, g_cd_source);
 
     if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
-    if (g_cd_samples) {
-        free(g_cd_samples);
-    }
-    g_cd_samples       = stereo_pcm;
-    g_cd_frames        = out_frames;
+    CdStrom *alter_strom = g_cd_strom;
+    int16_t *alte_samples = g_cd_samples;
+    g_cd_strom         = strom;
+    g_cd_samples       = samples;
+    g_cd_frames        = frames;
     g_cd_pos           = 0;
     g_cd_current_track = track_no;
     g_cd_active        = 1;
-    g_cd_paused        = 0;
+    ++g_cd_auftrag;
+#ifdef _WIN32
+    g_cd_laedt = auftrag ? track_no : 0;
+    if (auftrag) auftrag->nr = g_cd_auftrag;
+#endif
     g_stat_music_notes++;
     if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);
+    delete alter_strom;
+    free(alte_samples);
+#ifdef _WIN32
+    if (auftrag) {
+        HANDLE t = CreateThread(NULL, 0, cd_oeffnen_thread, auftrag, 0, NULL);
+        if (t) CloseHandle(t);
+        else cd_oeffnen_thread(auftrag);
+    }
+#endif
     return 1;
+}
+
+int dsa_platform_play_cd_track(int track_no) {
+    if (track_no < 2 || track_no > 16) return 0;
+    g_cd_requested_track = track_no;
+    /* Bei einer Luecke nur fuer diesen Titel ausweichen. F10 und explizite
+     * Synth-Auswahl dagegen bis zum naechsten manuellen Wechsel beibehalten. */
+    if (!g_prefer_cd) return 0;
+    dsa_platform_set_music_mode(DSA_MUSIC_MODE_CD);
+    return g_music_mode == DSA_MUSIC_MODE_CD;
+}
+
+/* Eine unlesbare OGG-Spur faellt erst beim Oeffnen auf, dann wie bei einer fehlenden ausweichen */
+static void cd_ausweichen(void) {
+    if (!g_cd_ausweichen) return;
+    g_cd_ausweichen = false;
+    if (g_prefer_cd && g_cd_requested_track) dsa_platform_set_music_mode(DSA_MUSIC_MODE_CD);
 }
 
 void dsa_platform_pause_cd_audio(int pause_on) {
@@ -3662,6 +3997,7 @@ void dsa_platform_pause_cd_audio(int pause_on) {
 }
 
 void dsa_platform_stop_cd_audio(void) {
+    g_cd_requested_track = 0;
     if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
     g_cd_active = 0;
     g_cd_pos    = 0;
@@ -3669,24 +4005,45 @@ void dsa_platform_stop_cd_audio(void) {
 }
 
 void dsa_platform_set_music_mode(int mode) {
-    int new_mode = (mode == DSA_MUSIC_MODE_OPL) ? DSA_MUSIC_MODE_OPL
+    int new_mode = (mode == DSA_MUSIC_MODE_OFF) ? DSA_MUSIC_MODE_OFF
+                 : (mode == DSA_MUSIC_MODE_OPL) ? DSA_MUSIC_MODE_OPL
                  : (mode == DSA_MUSIC_MODE_GM)  ? DSA_MUSIC_MODE_GM
                  : DSA_MUSIC_MODE_CD;
     if (!g_opl_initialized) {
         g_music_mode = new_mode;
+        g_music_explicit = true;
         return;
     }
+    g_prefer_cd = new_mode == DSA_MUSIC_MODE_CD;
+    if (g_prefer_cd &&
+        !(g_cd_requested_track ? load_cd_track(g_cd_requested_track) : cd_tracks_present()))
+        new_mode = DSA_MUSIC_MODE_GM;
 #ifdef _WIN32
     if (new_mode == DSA_MUSIC_MODE_GM && !g_hmidi_out) {
         if (midiOutOpen(&g_hmidi_out, MIDI_MAPPER, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR) {
             g_hmidi_out = NULL;
             new_mode = DSA_MUSIC_MODE_OPL;
+        } else {
+            /* Initialprogramme des DOS-GM-Treibers. COMBAT beginnt vor dem
+             * ersten eigenen Programmwechsel. Spaetere Wechsel bleiben erhalten. */
+            const uint8_t programs[] = {68,48,95,78,41,3,110,122};
+            for (int i = 0; i < 8; ++i) gm_send_short((uint8_t)(0xc0 | i), programs[i], 0);
+            gm_send_short(0xca, 16, 0);
+            MIDIOUTCAPSA caps = {};
+            UINT id;
+            if (getenv("DSA_AUDIO_LOG") && midiOutGetID(g_hmidi_out, &id) == MMSYSERR_NOERROR &&
+                midiOutGetDevCapsA(id, &caps, sizeof(caps)) == MMSYSERR_NOERROR)
+                fprintf(stderr, "[GM] device=%s\n", caps.szPname);
         }
     }
 #else
     if (new_mode == DSA_MUSIC_MODE_GM) new_mode = DSA_MUSIC_MODE_OPL;
 #endif
     if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
+    if (g_prefer_cd && new_mode != DSA_MUSIC_MODE_CD) {
+        g_cd_active = 0;
+        g_cd_pos = 0;
+    }
     if (new_mode != g_music_mode) {
         gm_all_notes_off();
         opl_all_notes_off();
@@ -3697,6 +4054,9 @@ void dsa_platform_set_music_mode(int mode) {
             xmi_reset_channels();
         }
     }
+#ifdef _WIN32
+    gm_start_clock();
+#endif
     if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);
     dsa_update_window_title_music();
 }
@@ -3724,9 +4084,14 @@ static void dsa_audio_init(void) {
         g_sfx_volume   = (v * 127) / 100;
     }
 
+    cdimage::init(getenv("DSA_CUE"));
+    const char *trace = getenv("DSA_MIDI_LOG");
+    g_midi_log = trace && trace[0] == '1';
     const char *env_mus = getenv("DSA_MUSIC");
-    if (env_mus && env_mus[0]) {
-        if (STRNICMP(env_mus, "opl", 3) == 0 || STRNICMP(env_mus, "adlib", 5) == 0 || STRNICMP(env_mus, "sb", 2) == 0) {
+    if (!g_music_explicit && env_mus && env_mus[0]) {
+        if (STRICMP(env_mus, "off") == 0 || STRICMP(env_mus, "aus") == 0) {
+            g_music_mode = DSA_MUSIC_MODE_OFF;
+        } else if (STRNICMP(env_mus, "opl", 3) == 0 || STRNICMP(env_mus, "adlib", 5) == 0 || STRNICMP(env_mus, "sb", 2) == 0) {
             g_music_mode = DSA_MUSIC_MODE_OPL;
         } else if (STRNICMP(env_mus, "gm", 2) == 0 || STRNICMP(env_mus, "midi", 4) == 0) {
             g_music_mode = DSA_MUSIC_MODE_GM;
@@ -3735,14 +4100,8 @@ static void dsa_audio_init(void) {
         }
     }
 
-#ifdef _WIN32
-    if (g_music_mode == DSA_MUSIC_MODE_GM && !g_hmidi_out) {
-        if (midiOutOpen(&g_hmidi_out, MIDI_MAPPER, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR) {
-            g_hmidi_out = NULL;
-            g_music_mode = DSA_MUSIC_MODE_OPL;
-        }
-    }
-#endif
+    /* Dieselbe Auswahl wie bei F10, einschliesslich OPL ohne Windows-MIDI. */
+    dsa_platform_set_music_mode(g_music_mode);
     xmi_reset_channels();
 
     const char *env_wav = getenv("DSA_DUMP_WAV");
@@ -3769,18 +4128,31 @@ static void dsa_audio_init(void) {
     want.userdata = NULL;
     g_audio_dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
     if (g_audio_dev != 0) {
+#ifdef _WIN32
+        gm_start_clock();
+#endif
         SDL_PauseAudioDevice(g_audio_dev, 0);
     }
     dsa_update_window_title_music();
 }
 
 static void dsa_audio_shutdown(void) {
+#ifdef _WIN32
+    if (g_gm_clock) {
+        SetEvent(g_gm_stop);
+        WaitForSingleObject(g_gm_clock, INFINITE);
+        CloseHandle(g_gm_clock);
+        CloseHandle(g_gm_stop);
+        g_gm_stop = NULL;
+    }
+#endif
     if (g_audio_dev != 0) {
         SDL_CloseAudioDevice(g_audio_dev);
         g_audio_dev = 0;
     }
     gm_all_notes_off();
 #ifdef _WIN32
+    g_gm_clock = NULL;
     if (g_hmidi_out) {
         midiOutReset(g_hmidi_out);
         midiOutClose(g_hmidi_out);
@@ -3811,7 +4183,7 @@ static void dsa_audio_shutdown(void) {
     }
     const char *alog = getenv("DSA_AUDIO_LOG");
     if ((alog && alog[0] == '1') || g_dump_wav_path[0]) {
-        const char *mstr = (g_music_mode == DSA_MUSIC_MODE_CD) ? "CD" : ((g_music_mode == DSA_MUSIC_MODE_GM) ? "GM" : "OPL");
+        const char *mstr = (g_music_mode == DSA_MUSIC_MODE_CD) ? "CD" : ((g_music_mode == DSA_MUSIC_MODE_GM) ? "GM" : (g_music_mode == DSA_MUSIC_MODE_OPL ? "OPL" : "OFF"));
         fprintf(stderr, "[AUDIO] mode=%s mixed_frames=%u music_notes=%u voc_plays=%u peak_sample=%d\n",
                 mstr,
                 (unsigned int)g_stat_mixed_frames,
@@ -3820,6 +4192,8 @@ static void dsa_audio_shutdown(void) {
                 g_stat_peak_sample);
         fflush(stderr);
     }
+    ++g_cd_auftrag;                      /* was noch laedt, wird nicht mehr gebraucht */
+    if (g_cd_strom)     { delete g_cd_strom;    g_cd_strom     = NULL; }
     if (g_cd_samples)   { free(g_cd_samples);   g_cd_samples   = NULL; }
     if (g_xmi_evnt_buf) { free(g_xmi_evnt_buf); g_xmi_evnt_buf = NULL; }
     if (g_voc_samples)  { free(g_voc_samples);  g_voc_samples  = NULL; }
@@ -3841,9 +4215,7 @@ int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int
         }
     }
     if (evnt_off == 0 || evnt_len == 0) return 0;
-    if (evnt_off + evnt_len > xmi_len) {
-        evnt_len = xmi_len - evnt_off;
-    }
+    if (evnt_len > xmi_len - evnt_off) return 0;
 
     if (g_audio_dev) SDL_LockAudioDevice(g_audio_dev);
     if (g_xmi_evnt_buf) {
@@ -3854,11 +4226,14 @@ int dsa_platform_play_xmidi(const unsigned char *xmi_data, uint32_t xmi_len, int
     if (g_xmi_evnt_buf) {
         memcpy(g_xmi_evnt_buf, xmi_data + evnt_off, evnt_len);
         g_xmi_evnt_len   = evnt_len;
+        g_midi_tick = 0;
+        if (g_midi_log) fprintf(stderr, "[XMIDI] track=%d length=%u\n",
+                                g_cd_requested_track, (unsigned)evnt_len);
         g_xmi_pos        = 0;
         g_xmi_wait_ticks = 0;
         g_xmi_loop       = loop ? 1 : 0;
         g_xmi_active     = 1;
-        g_xmi_paused     = 0;
+        g_xmi_paused     = g_cd_paused; /* Strg+S gilt auch nach Titelwechsel */
         xmi_reset_channels();
     }
     if (g_audio_dev) SDL_UnlockAudioDevice(g_audio_dev);

@@ -589,7 +589,7 @@ signed int DNG_step(void)
 	gs_y_bak = gs_y;
 	gs_viewdir_bak = gs_viewdir;
 
-	handle_gui_input();
+	handle_movement_input();
 
 	if (g_mouse_rightclick_event || g_action_id == KEY_SCAN_CODE_PAGE_UP)
 	{

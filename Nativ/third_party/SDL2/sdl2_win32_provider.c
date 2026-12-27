@@ -100,6 +100,8 @@ static int           (__cdecl *p_SDL_UpdateTexture)(SDL_Texture *, const SDL_Rec
 static int           (__cdecl *p_SDL_PollEvent)(SDL_Event *) = NULL;
 static Uint32        (__cdecl *p_SDL_GetMouseState)(int *, int *) = NULL;
 static void          (__cdecl *p_SDL_WarpMouseInWindow)(SDL_Window *, int, int) = NULL;
+static SDL_Window *  (__cdecl *p_SDL_GetMouseFocus)(void) = NULL;
+static SDL_Window *  (__cdecl *p_SDL_GetKeyboardFocus)(void) = NULL;
 static int           (__cdecl *p_SDL_ShowCursor)(int) = NULL;
 static Uint32        (__cdecl *p_SDL_GetTicks)(void) = NULL;
 static void          (__cdecl *p_SDL_Delay)(Uint32) = NULL;
@@ -314,7 +316,8 @@ static LRESULT CALLBACK dsa_wndproc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         ev.key.keysym.scancode = -dos_scan; /* Negativ markiert direkten DOS-Set-1-Scancode */
         ev.key.keysym.sym = (SDL_Keycode)wParam;
         ev.key.keysym.mod = get_win32_kmod();
-        if (msg == WM_SYSKEYDOWN || msg == WM_SYSKEYUP || (lParam & (1 << 29))) {
+        /* F10 erzeugt auch ohne Alt WM_SYSKEYDOWN. Bit 29 zeigt echtes Alt. */
+        if (lParam & (1 << 29)) {
             ev.key.keysym.mod |= KMOD_LALT;
         }
         ev.key.keysym.unused = ((Uint32)(dos_scan & 0xFF) << 8) | (Uint32)ascii_ch;
@@ -458,6 +461,8 @@ int SDL_Init(Uint32 flags) {
             p_SDL_PollEvent            = (void *)GetProcAddress(g_sdl_dll, "SDL_PollEvent");
             p_SDL_GetMouseState        = (void *)GetProcAddress(g_sdl_dll, "SDL_GetMouseState");
             p_SDL_WarpMouseInWindow    = (void *)GetProcAddress(g_sdl_dll, "SDL_WarpMouseInWindow");
+            p_SDL_GetMouseFocus        = (void *)GetProcAddress(g_sdl_dll, "SDL_GetMouseFocus");
+            p_SDL_GetKeyboardFocus     = (void *)GetProcAddress(g_sdl_dll, "SDL_GetKeyboardFocus");
             p_SDL_ShowCursor           = (void *)GetProcAddress(g_sdl_dll, "SDL_ShowCursor");
             p_SDL_GetTicks             = (void *)GetProcAddress(g_sdl_dll, "SDL_GetTicks");
             p_SDL_Delay                = (void *)GetProcAddress(g_sdl_dll, "SDL_Delay");
@@ -877,8 +882,28 @@ void SDL_WarpMouseInWindow(SDL_Window *window, int x, int y) {
         p_SDL_WarpMouseInWindow(window, x, y);
         return;
     }
-    g_mouse_x = x;
-    g_mouse_y = y;
+    /* x/y sind Fensterkoordinaten wie bei SDL2; g_mouse_x/y zieht WM_MOUSEMOVE nach */
+    if (window && window->hwnd) {
+        POINT pt;
+        pt.x = x;
+        pt.y = y;
+        if (ClientToScreen(window->hwnd, &pt)) SetCursorPos(pt.x, pt.y);
+    }
+}
+
+/* Fenster aktiv und Zeiger ueber dem Spielbild (nicht Titelleiste, Rahmen oder fremdes Fenster)? */
+int SDL_PortMouseInWindow(SDL_Window *window) {
+    POINT pt;
+    RECT rc;
+    if (g_using_dll) {
+        return p_SDL_GetMouseFocus && p_SDL_GetKeyboardFocus &&
+               p_SDL_GetMouseFocus() == window && p_SDL_GetKeyboardFocus() == window;
+    }
+    if (!window || !window->hwnd || dsa_is_headless_run()) return 0;
+    if (GetForegroundWindow() != window->hwnd) return 0;
+    if (!GetCursorPos(&pt) || WindowFromPoint(pt) != window->hwnd) return 0;
+    if (!ScreenToClient(window->hwnd, &pt) || !GetClientRect(window->hwnd, &rc)) return 0;
+    return PtInRect(&rc, pt) ? 1 : 0;
 }
 
 int SDL_ShowCursor(int toggle) {
@@ -931,6 +956,8 @@ static DWORD WINAPI win32_audio_thread_proc(LPVOID param) {
     uint8_t *dummy_buf = (uint8_t *)malloc(buf_bytes);
     (void)param;
 
+    DWORD start_ms = 0;
+    uint64_t frames = 0;
     while (g_audio_running) {
         if (!g_audio_paused && g_audio_spec.callback) {
             if (g_wave_out) {
@@ -947,14 +974,23 @@ static DWORD WINAPI win32_audio_thread_proc(LPVOID param) {
                     }
                 }
             } else if (dummy_buf) {
-                /* Headless-/Null-Audio-Taktung (ca. 44,1 kHz -> 1024 Samples alle ~23 ms) */
+                /* Auch ohne waveOut gibt MIDI Toene aus. Absolute Fristen statt
+                 * zweier Sleep-Aufrufe, deren Rundungsfehler sich summierten. */
+                if (!frames) start_ms = timeGetTime();
                 EnterCriticalSection(&g_audio_cs);
                 if (g_audio_spec.callback) {
                     g_audio_spec.callback(g_audio_spec.userdata, dummy_buf, (int)buf_bytes);
                 }
                 LeaveCriticalSection(&g_audio_cs);
-                Sleep(15);
+                frames += g_audio_spec.samples;
+                LONG wait_ms = (LONG)((DWORD)(frames * 1000 / g_audio_spec.freq)
+                                      - (timeGetTime() - start_ms));
+                if (wait_ms > 0) Sleep((DWORD)wait_ms);
+                else if (wait_ms < -250) frames = 0;
+                continue;
             }
+        } else {
+            frames = 0;
         }
         Sleep(5);
     }

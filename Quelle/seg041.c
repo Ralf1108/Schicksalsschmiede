@@ -299,16 +299,11 @@ static void fix_plog_dice(signed int *w, const unsigned int val, const signed in
  */
 static void fix_equip_replacement(struct struct_hero *hero, const signed int item_id)
 {
-	const signed int inv_slot = inv_slot_of_item(hero, item_id);
+	if (hero->inventory[HERO_INVENTORY_SLOT_RIGHT_HAND].item_id == ITEM_ID_NONE) {
 
-	if (inv_slot != -1) {
-
-		move_item(HERO_INVENTORY_SLOT_RIGHT_HAND, inv_slot, hero);
-
-	} else if (hero->inventory[HERO_INVENTORY_SLOT_RIGHT_HAND].item_id == ITEM_ID_NONE) {
-
-		/* Fix 463: Rucksack voll oder Held ueberladen, give_new_item_to_hero() hat nichts abgelegt */
+		/* Fix 463: Direkt in die leere Hand, auch wenn bereits ein zweites Exemplar im Gepaeck liegt. */
 		hero->inventory[HERO_INVENTORY_SLOT_RIGHT_HAND].item_id = item_id;
+		hero->inventory[HERO_INVENTORY_SLOT_RIGHT_HAND].bf = g_weapon_stats_table[g_itemsdat[item_id].item_type_stats_id].bf;
 		hero->num_filled_inv_slots++;
 		hero->load += g_itemsdat[item_id].weight;
 		add_equip_boni(hero, hero, item_id, HERO_INVENTORY_SLOT_RIGHT_HAND, HERO_INVENTORY_SLOT_RIGHT_HAND);
@@ -446,14 +441,19 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 				target_size = ((struct enemy_sheet*)target)->target_size;
 			}
 
-			/* Original-Bug: For ITEM_ID_SPEER and ITEM_ID_SPEER__MAGIC, a test on TA_SCHUSSWAFFEN will be performed
-			 * The fix of Original-Bug 60 fixes this, too, since ITEM_ID_SPEER and ITEM_ID_SPEER__MAGIC are then pure melee weapons. */
+			/* Fix 466: Nur die Talentwahl fuer die beiden Speere aendern. */
+#if FIX_0466
+#define FIX_WURFPROBE (item_p_rh->item_subtype_id == WEAPON_TYPE_WURFWAFFE || right_hand_item_id == ITEM_ID_SPEER || right_hand_item_id == ITEM_ID_SPEER__MAGIC)
+#else
+#define FIX_WURFPROBE item_p_rh->item_subtype_id == WEAPON_TYPE_WURFWAFFE
+#endif
 			damage_mod = (
 				PLOG_SET(plog_w[7], test_talent(
 					hero,
-					(item_p_rh->item_subtype_id == WEAPON_TYPE_WURFWAFFE ? TA_WURFWAFFEN : TA_SCHUSSWAFFEN),
+					(FIX_WURFPROBE ? TA_WURFWAFFEN : TA_SCHUSSWAFFEN),
 					p_rangedtab->base_handicap + 2 * ranged_distance_type - 2 * target_size))
 				> 0) ?
+#undef FIX_WURFPROBE
 #if FIX_0034
 					p_rangedtab->damage_modifier[ranged_distance_type] :
 #else
@@ -515,10 +515,10 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 
 			/* drop the KUKRISDOLCH and equip a normal DOLCH / DAGGER */
 			drop_item(hero, HERO_INVENTORY_SLOT_RIGHT_HAND, 1);
-			give_new_item_to_hero(hero, ITEM_ID_DOLCH, 1, 1); /* TODO: what if no free knapsack slot? */
 #if FIX_0463
 			fix_equip_replacement(hero, ITEM_ID_DOLCH);
 #else
+			give_new_item_to_hero(hero, ITEM_ID_DOLCH, 1, 1); /* TODO: what if no free knapsack slot? */
 			move_item(HERO_INVENTORY_SLOT_RIGHT_HAND, inv_slot_of_item(hero, ITEM_ID_DOLCH), hero);
 #endif
 
@@ -530,10 +530,10 @@ signed int FIG_get_hero_weapon_attack_damage(struct struct_hero* hero, struct st
 
 			/* drop the KUKRISMENGBILAR and equip a normal MENGBILAR  */
 			drop_item(hero, HERO_INVENTORY_SLOT_RIGHT_HAND, 1);
-			give_new_item_to_hero(hero, ITEM_ID_MENGBILAR, 1, 1); /* TODO: what if no free knapsack slot? */
 #if FIX_0463
 			fix_equip_replacement(hero, ITEM_ID_MENGBILAR);
 #else
+			give_new_item_to_hero(hero, ITEM_ID_MENGBILAR, 1, 1); /* TODO: what if no free knapsack slot? */
 			move_item(HERO_INVENTORY_SLOT_RIGHT_HAND, inv_slot_of_item(hero, ITEM_ID_MENGBILAR), hero);
 #endif
 

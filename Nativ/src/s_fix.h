@@ -1,7 +1,7 @@
 /* s_fix.h - Fehlerbehebungen per Schalter (Projekt Schicksalsklinge, erzeugt von Werkzeuge/mkfix.py - nicht von Hand aendern)
  *
- * TESTSTAND (1.5s): 271 von 306 Korrekturen von Andrean (Crystals-Forum) im Spiel getestet; 35 offen:
- * 3 von uns nachgestellt, 2 neue Fixes, 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.
+ * TESTSTAND (1.5w): 276 von 314 Korrekturen im Spiel getestet; 8 offen:
+ * Nr. 3, 333 und 461 bis 466. Weitere 30 nicht gezielt pruefbar. Alle Nummern: BUGFIXES.md, Abschnitt Teststand.
  *
  * Stufenschalter (BCC -D..., Vorgabe: Original):
  *   FIX_BUGS 0      Original, bytegleich mit BLADEM.EXE CD 3.02 de (Standard)
@@ -15,7 +15,7 @@
  * ---------  -------  --------- ------- ---------  -----
  * FIX_0001   wichtig  mittel    -       nein       Speer wird als Fernkampfwaffe behandelt
  * FIX_0002   wichtig  mittel    -       nein       Wurfwaffe Schneidzahn hat keine Entfernungstabelle
- * FIX_0003   wichtig  mittel    -       nein       MR von 19 Gegnertypen wird mit 15W4 statt 1W6 ausgewuerfelt
+ * FIX_0003   wichtig  Daten     -       ja (NDP)   MR von 19 Gegnertypen wird mit 15W4 statt 1W6 ausgewuerfelt
  * FIX_0004   alles    egal      -       nein       Doppelgegner ueberschreibt beim Zug ueber eine Leiche deren Feldinhalt
  * FIX_0005   alles    egal      -       nein       Schwanzteil fliehender oder selbst getoeteter Doppelgegner bleibt auf dem Feld
  * (6)        -        egal      -       kein Fehler "Orig_BUG: I had this loop running infinitely"
@@ -173,7 +173,7 @@
  * FIX_0158   wichtig  mittel    -       ja         Steilhang: Strickleiter macht den Sturz schlimmer
  * FIX_0159   wichtig  mittel    ja      ja         Gorahs Huette: Silentium-Auswahl wird nie wiederholt
  * FIX_0160   alles    egal      -       ja         Huette bei Orvil: Frage passt nicht zu den Antworten
- * FIX_0161   wichtig  mittel    -       ja         Kraeuterbonus fuer Gegenstaende ueber 127 greift nie
+ * Nr. 161: kein Fehler im Original. Bytevergleich in seg051 auch im Port aller Stufen.
  * FIX_0162   wichtig  mittel    ja      ja         Wegzoll 15 Dukaten insgesamt statt pro Person
  * FIX_0163   alles    egal      -       ja         Tatzelwurm-Spuren: Name aus einem Nullzeiger
  * FIX_0164   wichtig  kritisch  -       ja         Waten durch den Bach mit uninitialisiertem Helden
@@ -345,7 +345,7 @@
  * (330)      -        egal      -       kein Fehler Zufaellige Zugreihenfolge statt Initiative
  * FIX_0331   alles    egal      ja      nein       Markt- und Hafenangebot stehen nicht im Spielstand
  * FIX_0332   alles    egal      -       ja         Oeffnungszeit 8-19 Uhr gilt auch fuer Strassenhaendler und Treborn Kolberg
- * FIX_0333   alles    egal      -       nein       Tavernengeruechte in Serske: Lesen hinter dem Dateiende
+ * FIX_0333   wichtig  Daten     -       ja (NDP)   Tavernengeruechte in Serske: Lesen hinter dem Dateiende
  * FIX_0334   alles    egal      -       ja         Beleidigter Wirt wirft nicht hinaus
  * FIX_0335   alles    egal      -       nein       Wein und Schnaps ohne Zechenprobe
  * FIX_0336   alles    egal      -       ja         Essen in der Taverne verbraucht zusaetzlich Proviant
@@ -427,7 +427,7 @@
  * FIX_0412   alles    egal      -       nein       Namenlose Tage im Tagebuch als -5. bis -1. Swafnir
  * FIX_0413   alles    egal      -       nein       Zeitvorspulen ohne Bremse
  * FIX_0414   wichtig  mittel    -       teilweise  Einhorn: Held als Zeiger im Spielstand
- * FIX_0415   alles    egal      -       nein       Schiffsreise mit Haendlermusik
+ * FIX_0415   wichtig  egal      -       ja         Schiffsreise mit Haendlermusik (eigene Musikdatei noetig)
  * FIX_0416   alles    egal      -       nein       Zufallswurf vor der Erledigt-Pruefung
  * (417)      -        egal      -       kein Fehler Textfenster schliessen bei jeder Taste
  * FIX_0418   alles    egal      -       ja         Schatzkarte: wer nur Hjores Kartenteil 9 hat, bekommt "keine Kartenteile gefunden"
@@ -462,13 +462,12 @@
  * FIX_0458   alles    egal      ja      ja         Mine Prem: Einsturzgefaehrdete Decke stuerzt bei einem einzelnen Helden nie ein (erst ab zwei Misserfolgen)
  * FIX_0459   alles    egal      -       ja         Lagerwachen lassen sich nicht mit ESC abbrechen
  * FIX_0460   alles    egal      -       ja         Harikas Abschied benutzt alte Steigerungszaehler aus dem Grafikpuffer
- * FIX_0461   wichtig  kritisch  -       ja         Zwei Helden mit demselben Startfeld (F046_27, F129_28, F131_04): einer fehlt im Kampf, Endlosschleife moeglich
+ * FIX_0461   wichtig  kritisch  -       ja         Zwei Helden mit demselben Startfeld (F046_27, F129_28, F131_04, DTHO56): einer fehlt im Kampf, Endlosschleife moeglich
  * FIX_0462   alles    egal      -       ja         Lindwurm beginnt den Kampf mit negativer LE
  * FIX_0463   wichtig  mittel    -       ja         Kukrisdolch/Kukrismengbilar bei vollem Rucksack: Zugriff auf Inventarplatz -1
- *            (461 bis 463 nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
  * FIX_0464   alles    egal      -       ja         Kraeuterplatz am Hjaldorval (Oberorken <-> Felsteyn) kommt nie vor, statt dessen der Ork-Monolith vom Thossel
  * FIX_0465   alles    egal      -       ja         Endkampf: Garzlokhs Satz vor dem Kampf (FEATURE8.LTX, Text 16) wird nie gezeigt
- *            (464 und 465 nur im nativen Port; unter Borland aus, dort noch nicht gebaut und geprueft)
+ * FIX_0466   alles    egal      -       ja         Speerwurf prueft Schusswaffen statt Wurfwaffen
  */
 #ifndef S_FIX_H
 #define S_FIX_H
@@ -982,9 +981,6 @@
 #ifndef FIX_0160
 #define FIX_0160 FIX_STUFE_A
 #endif
-#ifndef FIX_0161
-#define FIX_0161 FIX_STUFE_W
-#endif
 #ifndef FIX_0162
 #define FIX_0162 FIX_STUFE_WX
 #endif
@@ -1448,7 +1444,7 @@
 #define FIX_0332 FIX_STUFE_A
 #endif
 #ifndef FIX_0333
-#define FIX_0333 FIX_STUFE_A
+#define FIX_0333 FIX_STUFE_W
 #endif
 #ifndef FIX_0334
 #define FIX_0334 FIX_STUFE_A
@@ -1664,7 +1660,7 @@
 #define FIX_0414 FIX_STUFE_W
 #endif
 #ifndef FIX_0415
-#define FIX_0415 FIX_STUFE_A
+#define FIX_0415 FIX_STUFE_W
 #endif
 #ifndef FIX_0416
 #define FIX_0416 FIX_STUFE_A
@@ -1766,39 +1762,22 @@
 #define FIX_0460 FIX_STUFE_A
 #endif
 #ifndef FIX_0461
-#if defined(__BORLANDC__)
-#define FIX_0461 0
-#else
 #define FIX_0461 FIX_STUFE_W
 #endif
-#endif
 #ifndef FIX_0462
-#if defined(__BORLANDC__)
-#define FIX_0462 0
-#else
 #define FIX_0462 FIX_STUFE_A
 #endif
-#endif
 #ifndef FIX_0463
-#if defined(__BORLANDC__)
-#define FIX_0463 0
-#else
 #define FIX_0463 FIX_STUFE_W
 #endif
-#endif
 #ifndef FIX_0464
-#if defined(__BORLANDC__)
-#define FIX_0464 0
-#else
 #define FIX_0464 FIX_STUFE_A
 #endif
-#endif
 #ifndef FIX_0465
-#if defined(__BORLANDC__)
-#define FIX_0465 0
-#else
 #define FIX_0465 FIX_STUFE_A
 #endif
+#ifndef FIX_0466
+#define FIX_0466 FIX_STUFE_A
 #endif
 
 /* TESTFASSUNG (nur zum Pruefen seltener Ereignisse, nicht zum normalen Spielen; Grundlage ALLES):
