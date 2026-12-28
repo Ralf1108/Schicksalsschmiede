@@ -3,8 +3,7 @@
 // Braucht die Originaldateien wie rauchtest.js und Python für die Test-ZIP (gepackt mit deflate, Ordner vorlage/ darin).
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const { chromium, firefox } = require('playwright-core');
-const FIREFOX = process.env.BROWSER === 'firefox';   // BROWSER=firefox: Firefox von Playwright (npx playwright-core install firefox)
+const pw = require('playwright-core'), BROWSER = process.env.BROWSER || 'chromium';   // BROWSER=firefox oder webkit (Technik von Safari): einmalig npx playwright-core install <name>
 const SPIEL = process.env.DSA_SPIEL || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
 const SEITE = process.env.SEITE || 'http://127.0.0.1:8085/';
 const HANDY = process.argv.includes('handy'), BILDER = path.join(__dirname, 'bilder'), ROOT = path.join(__dirname, '..', '..');
@@ -24,7 +23,7 @@ for p in sorted(w.rglob('*')):
   r=p.relative_to(w).as_posix()
   if p.is_file() and r.split('/')[0] not in ('andere','meta'): z.write(p,'vorlage/'+r)
 z.close(); sys.stdout.buffer.write(b.getvalue())`);
-  const b = await (FIREFOX ? firefox.launch({ headless: true }) : chromium.launch({ headless: true, executablePath: process.env.CHROME }));
+  const b = await pw[BROWSER].launch({ headless: true, executablePath: BROWSER === 'chromium' ? process.env.CHROME : undefined });
   const ctx = await b.newContext({ acceptDownloads: true, ...(HANDY ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1400, height: 850 } }) });
   const p = await ctx.newPage(); SEITE_OFFEN = p;
   const fehler = FEHLER_SEITE, ausgabe = [];
@@ -185,7 +184,7 @@ z.close(); sys.stdout.buffer.write(b.getvalue())`);
   // 4. Fehler einbauen, speichern: Meldung und Marke an der Zeile, das Spiel läuft weiter
   await p.evaluate(() => { const m = monaco.editor.getEditors()[0].getModel(), z = m.getLineCount(); m.applyEdits([{ range: new monaco.Range(z, 1, z, m.getLineMaxColumn(z)), text: '  unsinn_befehl 1' }]); });
   const fehlerzeile = await p.evaluate(() => monaco.editor.getEditors()[0].getModel().getLineCount());
-  await p.keyboard.press('Control+s');
+  await p.keyboard.press(BROWSER === 'webkit' ? 'Meta+s' : 'Control+s');   // WebKit meldet sich als Mac, Monaco nimmt dort Cmd
   await p.waitForFunction(() => /Fehler|Neu geladen/.test(document.getElementById('ed-status').textContent), null, { timeout: 20000 }).catch(() => {});
   const marken = await p.evaluate(() => monaco.editor.getModelMarkers({ owner: 'spiel' }).map(m => `${m.resource.path}:${m.startLineNumber}: ${m.message}`));
   pruefe(/Fehler/.test(await status()) && marken.some(m => m.startsWith(`/start.abt:${fehlerzeile}:`)), `Fehler gemeldet, Marke an Zeile ${fehlerzeile}: ${await status()} | ${marken.join('; ')}`);

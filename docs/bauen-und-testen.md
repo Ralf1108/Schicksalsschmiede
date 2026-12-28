@@ -47,7 +47,15 @@ python Nativ/bauen_port.py alles
 - Unter Windows ruft das Skript den Compiler direkt auf. `bash` war in der PowerShell das von WSL, der Bau brach ab.
 - GCC 16 ist strenger als Emscripten: `return;` in einer Funktion mit Rückgabewert und fehlende `#include` sind Fehler. Gefunden und behoben: `town_step()` in `seg066.c`, `toupper` in `seg002.c`.
 
-Linux und Borland: weiter ungeprüft.
+Borland: weiter ungeprüft, der Compiler fehlt auf diesem Rechner.
+
+**Linux** baut in einem leeren `ubuntu:24.04` (Docker) mit `gcc g++ libsdl2-dev python3`, geprüft am 28.12.2026 in allen drei Stufen. Das Repo dabei nur lesend einhängen und im Container kopieren:
+
+```
+python3 Nativ/bauen_port.py alle_stufen --linux --build-dir=/tmp/b --out-dir=/bau/aus
+```
+
+**Ohne Fenster bedienen** (Windows und Linux): `SDL_VIDEODRIVER=dummy`, `DSA_SAVE_DIR=<leerer Ordner>` und `--kein-intro --replay datei.rpl`. Zeilen der Datei: `K +10 1C0D` (Taste, hier Eingabe, nach 10 Schritten), `S +80 C:/bild.bmp` (Bild), `Q +5` (Ende). Unter Linux landen die Bilder in `DSA_SCREENSHOT_DIR`. Zuerst fragt das Spiel nach dem Schwierigkeitsgrad.
 
 ## Spielcode ändern
 

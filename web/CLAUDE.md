@@ -27,7 +27,7 @@ https://ralf1108.github.io/Schicksalsschmiede/ baut die Action `.github/workflow
 - `Nativ/platform/dsa_platform_sdl2.cpp`, Abschnitte `__EMSCRIPTEN__`: Kontrolle an den Browser abgeben (Asyncify), keine Signalbehandlung, Touch-Knöpfe, Sichern nach dem Speichern.
 
 - `bauen_web.py` kopiert jeden Ordner aus `abenteuer/` nach `dist/abenteuer/` und schreibt `liste.json`. Die Startseite zeigt sie als Auswahl, übergeben wird `--abenteuer` (Umgebungsvariablen wirken nach dem Laden nicht mehr).
-- `node web/test/rauchtest.js [handy] [quer] abenteuer=sonnenkoenig` prüft ein eigenes Abenteuer, `kaputt` die Meldung bei einem Skriptfehler, `sprache=en` wählt die Sprache auf der Startseite. `BROWSER=firefox` nimmt bei beiden Tests das Firefox von Playwright (einmalig `npx playwright-core install firefox` in `web/test`).
+- `node web/test/rauchtest.js [handy] [quer] abenteuer=sonnenkoenig` prüft ein eigenes Abenteuer, `kaputt` die Meldung bei einem Skriptfehler, `sprache=en` wählt die Sprache auf der Startseite. `BROWSER=firefox` oder `BROWSER=webkit` (Technik von Safari) gilt für alle vier Tests (einmalig `npx playwright-core install firefox webkit` in `web/test`).
 - Sprache: Hat das gewählte Abenteuer mehr als `allgemein/texte_de.json`, zeigt die Startseite die Auswahl „Sprache“ (aus `dateien` in `liste.json` oder der ZIP). Die Wahl gilt über `_dsa_web_sprache` (setzt `DSA_SPRACHE` vor `main`) und bleibt je Abenteuer in `localStorage`. Ein Spielstand bringt seine eigene Sprache mit.
 - Editor neben dem Spiel: siehe unten.
 - `-sEXIT_RUNTIME=1` ist nötig, sonst erfährt die Startseite nie vom Ende des Spiels und bleibt schwarz.
@@ -61,7 +61,7 @@ Gelernt (geprüft):
 - `TextDecoder('ibm850')` gibt es im Browser nicht.
 - `python -m http.server` bricht unter Playwright manchmal ab (Verbindung zurückgesetzt, WASM nicht geladen). Ein kleiner Node-Server hält.
 
-Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim Rauchtest). Er packt `abenteuer/vorlage` als ZIP, startet mit Editor, prüft Ausblenden, Tippen, Vorschläge, Fehler mit Marke, Korrektur mit Neuladen, den Hinweis im Spiel (Ortszeile vorher und nachher), Hochladen per Knopf und per Ziehen, Hauptmenü mit Abfrage, erst Abbrechen, dann Speichern, ZIP des gemerkten Stands, Tooltips, Spiel starten nach dem Ende mit dem gemerkten Stand, ZIP herunterladen (Inhalt mit Python geprüft) und dass das Spiel weiterläuft. Dazu Prüfen beim Start, ein Fehler und seine Marke, Gehe zu mit Zurück und Vor, Suche mit Klick auf einen Treffer, Vorlage `stelle`. Bestanden in PC- und Handygröße am 17.12.2026, in Chromium und in Firefox 162 (Playwright). Ungeprüft: Safari, echte Handys, große Abenteuer wie die Schicksalsklinge im Editor.
+Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim Rauchtest). Er packt `abenteuer/vorlage` als ZIP, startet mit Editor, prüft Ausblenden, Tippen, Vorschläge, Fehler mit Marke, Korrektur mit Neuladen, den Hinweis im Spiel (Ortszeile vorher und nachher), Hochladen per Knopf und per Ziehen, Hauptmenü mit Abfrage, erst Abbrechen, dann Speichern, ZIP des gemerkten Stands, Tooltips, Spiel starten nach dem Ende mit dem gemerkten Stand, ZIP herunterladen (Inhalt mit Python geprüft) und dass das Spiel weiterläuft. Dazu Prüfen beim Start, ein Fehler und seine Marke, Gehe zu mit Zurück und Vor, Suche mit Klick auf einen Treffer, Vorlage `stelle`. Bestanden in PC- und Handygröße am 17.12.2026, in Chromium und in Firefox 162 (Playwright). Seit 28.12.2026 auch in WebKit 27.2. Ungeprüft: Safari auf einem echten Gerät, echte Handys, große Abenteuer wie die Schicksalsklinge im Editor.
 
 ## Regeln
 
@@ -72,8 +72,8 @@ Test: `node web/test/editortest.js [handy]` (`SEITE=…`, `CHROME=…` wie beim 
 
 Test der Knöpfe und ZIPs: `node web/test/bedientest.js [handy|quer|tablet]`. Rauchtest und Pfade auf diesem Rechner: [docs/bauen-und-testen.md](../docs/bauen-und-testen.md).
 
-## Stand 24.12.2026
+## Stand 28.12.2026
 
-Geprüft in Edge (ohne Fenster): Start, Laden, Speichern über Neuladen hinweg, Stadt, Generator (Anfang), Tonausgabe, Touch in simulierter Handygröße, 30 Bilder/s. Kampf: Absturz beim Tod großer Gegner (fremder Funktionstyp, `Quelle/seg032.c`) behoben. Nachgestellt mit erzwungenem Wolfskampf F122: vorher Absturz in Runde 0, danach vier volle Runden ohne Fehler, nicht bis zum Sieg gespielt. Editor und Spiel auch in Firefox (Playwright). Startseite, Spiel und Editor in fünf Größen angesehen (360 × 640 bis 1280 × 800). Ungeprüft: lange Partien, Safari, echte Handys.
+Geprüft in Edge (ohne Fenster): Start, Laden, Speichern über Neuladen hinweg, Stadt, Generator (Anfang), Tonausgabe, Touch in simulierter Handygröße, 30 Bilder/s. Kampf: Absturz beim Tod großer Gegner (fremder Funktionstyp, `Quelle/seg032.c`) behoben. Nachgestellt mit erzwungenem Wolfskampf F122: vorher Absturz in Runde 0, danach vier volle Runden ohne Fehler, nicht bis zum Sieg gespielt. Editor und Spiel auch in Firefox (Playwright). Startseite, Spiel und Editor in fünf Größen angesehen (360 × 640 bis 1280 × 800). WebKit (Playwright, PC- und Handygröße) seit 28.12.2026. Ungeprüft: lange Partien, Safari auf einem echten Gerät, echte Handys.
 
 Andere Browser-Fassungen: MobileEyes (Kerygma83/mobile-eyes, GPL v3, mobile Oberfläche) und die des Hauptprojekts (`Browser/`, dort nichts ändern).

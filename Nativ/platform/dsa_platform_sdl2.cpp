@@ -1899,13 +1899,16 @@ int dsa_platform_init(const char *window_title, int width, int height, const cha
 
     if (g_initialized) return 0;
 
-    if (dsa_sdl_start(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_TIMER | SDL_INIT_EVENTS) != 0) {
+    if (dsa_sdl_start(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_EVENTS) != 0) {
 #ifdef _WIN32
         return -1;
 #else
         exit(1);
 #endif
     }
+    /* Ohne Tonausgabe laeuft das Spiel stumm: kein Geraet, oder der Browser gibt keins her */
+    if (SDL_Init(SDL_INIT_AUDIO) != 0)
+        fprintf(stderr, "[Ton] Keine Tonausgabe: %s\n", SDL_GetError());
 
     if (width <= 0)  width  = 320;
     if (height <= 0) height = 200;
@@ -4379,7 +4382,7 @@ void dsa_platform_stop_voc(void) {
 }
 
 int dsa_platform_is_voc_playing(void) {
-    return g_voc_active ? 1 : 0;
+    return g_audio_dev && g_voc_active ? 1 : 0;   /* ohne Tonausgabe liefe das Geraeusch nie zu Ende */
 }
 
 void dsa_platform_set_sfx_volume(int vol_0_127) {

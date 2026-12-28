@@ -133,3 +133,10 @@ Ungeprüft: das Werkzeug unter Linux und macOS, die Prüfung im Windows- und Lin
 - Die Tests sahen es nicht, weil sie nach dem Speichern nie neu starteten. Aufgefallen ist es erst beim Vergleich „Start über das Menü gegen Start mit `--abenteuer`“.
 - Seit das Abenteuer in seinem Ordner bleibt, brauchen alle Pfade daraus den ganzen Pfad: Der Ordner wird in `abenteuer_start()` umgewandelt (sonst fand `sprache` die Texte nicht), `PROBEN.CSV` sucht `abenteuer_probenlog()` auch im gemeinsamen Ordner.
 - Die Prüfung eines Abenteuers liest Karten über `abenteuer_datei()`. Dafür muss der Ordner schon bekannt sein, sonst meldet sie „eingang: … kann niemand stehen“.
+
+## Ohne Ton, WebKit (28.12.2026)
+
+- **Geprüft:** Gab es keine Tonausgabe, startete das Spiel nicht: `SDL_Init` mit `SDL_INIT_AUDIO` scheitert dann ganz. Der Ton wird jetzt einzeln gestartet und darf fehlen. `dsa_platform_is_voc_playing()` muss ohne Gerät 0 liefern, sonst wartet `play_voc` (`seg002.c`) endlos auf das Ende des Geräuschs. `Browser/` des Hauptprojekts startet Bild und Ton noch zusammen (gelesen, nicht ausprobiert).
+- **Geprüft:** Playwrights WebKit für Windows hat keine Tonausgabe, das für Linux schon. Es meldet sich als Mac: Monaco speichert dort mit Cmd+S.
+- **Geprüft:** Ein `input[type=file]` mit 1 × 1 Punkt nimmt in WebKit Klicks auf Nachbarknöpfe an, im Editor war „Löschen“ verdeckt. `clip-path` und `pointer-events: none` helfen, das `label` öffnet die Auswahl weiter.
+- **Geprüft im Test:** `webkitGetAsEntry()` liefert in WebKit für eine im Skript erzeugte Datei einen Eintrag, der sich nicht lesen lässt. Die Seite nimmt Einträge nur noch für Ordner. Ob echtes Ziehen in Safari betroffen war, ist offen.

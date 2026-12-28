@@ -6,8 +6,7 @@
 //   node web/test/rauchtest.js [handy] original    das Original in C statt des Skripts: startet ohne --abenteuer
 'use strict';
 const fs = require('fs'), path = require('path');
-const { chromium, firefox } = require('playwright-core');
-const FIREFOX = process.env.BROWSER === 'firefox';   // BROWSER=firefox: Firefox von Playwright (npx playwright-core install firefox)
+const pw = require('playwright-core'), BROWSER = process.env.BROWSER || 'chromium';   // BROWSER=firefox oder webkit (Technik von Safari): einmalig npx playwright-core install <name>
 const SPIEL = process.env.DSA_SPIEL || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania';
 const SEITE = process.env.SEITE || 'http://127.0.0.1:8085/';
 const QUER = process.argv.includes('quer'), HANDY = QUER || process.argv.includes('handy'), EIGEN = (process.argv.find(a => a.startsWith('abenteuer=')) || '').slice(10), BILDER = path.join(__dirname, 'bilder');
@@ -16,7 +15,7 @@ const ENTER = 0x1C0D;
 
 (async () => {
   fs.mkdirSync(BILDER, { recursive: true });
-  const b = await (FIREFOX ? firefox.launch({ headless: true }) : chromium.launch({ headless: true, executablePath: process.env.CHROME }));
+  const b = await pw[BROWSER].launch({ headless: true, executablePath: BROWSER === 'chromium' ? process.env.CHROME : undefined });
   const p = await (await b.newContext(HANDY ? { viewport: QUER ? { width: 844, height: 390 } : { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1100, height: 850 } })).newPage();
   const fehler = [];
   p.on('pageerror', e => fehler.push(e.stack || e.message));

@@ -2,7 +2,7 @@
 //   node web/test/staendetest.js        SEITE=http://127.0.0.1:8085/, DSA_SPIEL=<Spielordner>
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
-const { chromium } = require('playwright-core');
+const pw = require('playwright-core'), BROWSER = process.env.BROWSER || 'chromium';
 const SPIEL = process.env.DSA_SPIEL || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania', SEITE = process.env.SEITE || 'http://127.0.0.1:8085/';
 let schlecht = 0; const pruefe = (ok, was) => { console.log((ok ? 'ok      ' : 'FEHLER  ') + was); if (!ok) schlecht++; };
 
@@ -11,7 +11,7 @@ let schlecht = 0; const pruefe = (ok, was) => { console.log((ok ? 'ok      ' : '
   for (const u of ['SPIELSTAND/muehle', 'TEMP']) fs.mkdirSync(path.join(ordner, u), { recursive: true });
   for (const f of fs.readdirSync(SPIEL)) if (/^(SCHICK\.DAT|SCHICKM\.EXE|.*\.(NVF|CHR|GAM|NAM|CFG))$/i.test(f)) fs.copyFileSync(path.join(SPIEL, f), path.join(ordner, f));
   fs.writeFileSync(path.join(ordner, 'SPIELSTAND/muehle/GAMES.NAM'), 'falsch'); fs.writeFileSync(path.join(ordner, 'TEMP/ARBOSH.CHR'), 'falsch');
-  const b = await chromium.launch({ headless: true, executablePath: process.env.CHROME });
+  const b = await pw[BROWSER].launch({ headless: true, executablePath: BROWSER === 'chromium' ? process.env.CHROME : undefined });
   try {
     const ctx = await b.newContext(), fehler = [];
     const seite = async () => { const p = await ctx.newPage(); p.on('pageerror', e => fehler.push(e.message)); await p.goto(SEITE); await p.waitForFunction(() => window.M, null, { timeout: 60000 }); return p; };

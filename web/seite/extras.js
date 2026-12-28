@@ -120,8 +120,8 @@ const Extras = (() => {
   addEventListener('dragleave', e => { if (!e.relatedTarget) $('start').classList.remove('ziehen'); });
   addEventListener('drop', e => {
     if (!hier(e)) return; e.preventDefault(); $('start').classList.remove('ziehen');
-    const E = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry?.()).filter(Boolean), F = [...e.dataTransfer.files];   // sofort lesen, danach ist dataTransfer leer
-    BEREIT.then(async () => annehmen(E.length ? (await Promise.all(E.map(x => alle(x)))).flat() : F)).catch(fehler);
+    const E = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry?.()).filter(Boolean), F = [...e.dataTransfer.files];   // sofort lesen, danach ist dataTransfer leer. Einträge nur für Ordner: Safari kann einzelne Dateien darüber nicht immer lesen
+    BEREIT.then(async () => annehmen(E.some(x => x.isDirectory) ? (await Promise.all(E.map(x => alle(x)))).flat() : F)).catch(fehler);
   });
 
   return { starten, beenden, annehmen, einspielen };

@@ -2,7 +2,7 @@
 //   node web/test/bedientest.js [handy|quer|tablet]     SEITE=http://127.0.0.1:8085/, DSA_SPIEL=<Spielordner>     Bilder: web/test/bilder/
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const { chromium } = require('playwright-core');
+const pw = require('playwright-core'), BROWSER = process.env.BROWSER || 'chromium';
 const SPIEL = process.env.DSA_SPIEL || 'C:/Program Files/GOG Galaxy/Games/Realms of Arkania', SEITE = process.env.SEITE || 'http://127.0.0.1:8085/', ROOT = path.join(__dirname, '../..'), BILDER = path.join(__dirname, 'bilder');
 const ART = ['handy', 'quer', 'tablet'].find(a => process.argv.includes(a)) || 'pc', GROESSE = { pc: [1280, 800], handy: [390, 844], quer: [740, 360], tablet: [820, 1180] }[ART], TOUCH = ART !== 'pc', KLEIN = ART === 'handy' || ART === 'quer';
 const Zip = vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'web/seite/zip.js'), 'utf8') + ';Zip', { TextEncoder, TextDecoder, Uint8Array, DataView, Uint32Array, Date, Blob, Response, DecompressionStream });
@@ -11,7 +11,7 @@ let schlecht = 0; const pruefe = (ok, was) => { console.log((ok ? 'ok      ' : '
 
 (async () => {
   fs.mkdirSync(BILDER, { recursive: true });
-  const b = await chromium.launch({ headless: true, executablePath: process.env.CHROME });
+  const b = await pw[BROWSER].launch({ headless: true, executablePath: BROWSER === 'chromium' ? process.env.CHROME : undefined });
   try {
     const ctx = await b.newContext({ acceptDownloads: true, viewport: { width: GROESSE[0], height: GROESSE[1] }, ...(TOUCH ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}) }), fehler = [];
     const p = await ctx.newPage(); p.on('pageerror', e => fehler.push(e.message)); let antwort = true, gefragt = ''; p.on('dialog', d => { gefragt = d.message(); antwort ? d.accept() : d.dismiss(); });

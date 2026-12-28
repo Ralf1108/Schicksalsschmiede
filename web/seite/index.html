@@ -36,7 +36,7 @@
   .schalter:has(input:focus-visible) { outline: 2px solid #d8a040; outline-offset: 2px; }
   #los { background: #8a5a14; font-weight: 600; }
   #weg { background: none; border-color: #5a4a30; color: #b8a888; font-size: .9rem; }
-  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; clip-path: inset(50%); pointer-events: none; }
   input[type=file]:focus-visible + span { outline: 2px solid #f0c060; }
   ul { padding-left: 1.2rem; }
   .ok::marker { content: "✓ "; color: #8fce6b; }

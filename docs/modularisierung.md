@@ -130,7 +130,7 @@ Seit dem 27.12.2026. Ziel: so wenig Unterschied zum Hauptprojekt wie möglich, d
 | `SKRIPT_DAZU(x)` | zusätzlich |
 | `NATIV(x)`, `NATIV_WERT(x)` | in beiden Fassungen, nur nicht unter DOS |
 
-Geprüft: Skript gegen C in allen Fällen gleich (`pruefe.mjs --gegen spiel`), alle Abenteuer gelöst, Rauchtest beider Fassungen im Browser in PC- und Handygröße, Start unter Windows. `haken_pruefen.py` vergleicht, was Borland sieht: gleich, in fünf Dateien bis auf zusätzliche Klammern. Ungeprüft: der Borland-Bau selbst, Linux, Durchspielen der C-Fassung.
+Geprüft: Skript gegen C in allen Fällen gleich (`pruefe.mjs --gegen spiel`), alle Abenteuer gelöst, Rauchtest beider Fassungen im Browser in PC- und Handygröße, Start unter Windows. `haken_pruefen.py` vergleicht, was Borland sieht: gleich, in fünf Dateien bis auf zusätzliche Klammern. Seit 28.12.2026 auch unter Linux in allen drei Stufen gebaut und bis in ein Abenteuer bedient. Ungeprüft: Borland-Bau.
 
 **Dabei gelernt:** `init_game_state()` lässt zwischen Ort und Uhrzeit Zeit vergehen. Setzt ein Haken die Uhrzeit zu früh, läuft ein ganzer Tag ab und Fristen lösen aus.
 
