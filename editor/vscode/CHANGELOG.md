@@ -10,6 +10,7 @@ Nichts zum Umstellen.
 **Webseite**
 - Safari: Der Knopf „Löschen“ im Editor war verdeckt.
 - Safari: Dateien, die du auf die Seite ziehst, liest sie zuverlässiger.
+- Das Spiel beenden, während die Seite gerade sichert, löst keinen Fehler mehr aus.
 
 ## 0.9.4 (28.12.2026)
 

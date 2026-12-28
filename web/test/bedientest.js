@@ -57,6 +57,7 @@ let schlecht = 0; const pruefe = (ok, was) => { console.log((ok ? 'ok      ' : '
     await p.click('#proben-zu'); await p.waitForTimeout(300); pruefe(Math.abs(await breit() - vorher) < 2, 'geschlossen: Spielbild so groß wie vorher');
     if (await p.evaluate(() => document.fullscreenEnabled)) { await mehr(); await p.click('#vollbild'); pruefe(await p.waitForFunction(() => document.fullscreenElement, null, { timeout: 5000 }).then(() => true, () => false), 'Vollbild an'); await mehr(); await p.click('#vollbild'); await p.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }); }
     if (ART === 'pc') { await p.keyboard.press('Enter'); await p.waitForTimeout(500); pruefe(await p.evaluate(() => document.activeElement.id) === 'canvas', 'danach geht die Tastatur wieder ans Spiel'); }
+    await p.evaluate(() => { const t = setInterval(() => { if (BEENDET) return clearInterval(t); M.FS.writeFile('/spiel/PROBEN.TMP', 'x'); syncen(false).catch(() => {}); }, 1); });   // Ende mitten im Sichern
     await p.click('#leiste [data-ende]'); pruefe(await melde('beendet'), 'Spiel beendet: ' + await meldung());
 
     // 4. Spielstände sichern, einspielen, Sätze ganz ersetzen

@@ -264,6 +264,7 @@ function editorStarten(a) {
     M = await Schick({ canvas: $('canvas'), preRun: [m => { m.ENV.DSA_FENSTER = '3'; }], print: t => { console.log(t); Editor.ausgabe(t); }, printErr: t => { FEHLER.push(t); console.warn(t); Editor.ausgabe(t); },
       onExit: async c => { let gesichert = true; try { await syncen(false); } catch (e) { console.warn('Sichern', e); gesichert = false; } await spielZu(); entsperren(); melde((ABSTURZ ? `Das Spiel ist abgestürzt: ${ABSTURZ}` : c ? `Das Spiel wurde mit Fehler beendet (${c}).\n${FEHLER.slice(-3).join('\n')}` : 'Das Spiel wurde beendet.') + (gesichert ? '' : '\nDie Spielstände ließen sich nicht im Browser sichern. Ist sein Speicher voll?') + geaendertText()); },
       onAbort: async g => { await spielZu(); entsperren(); melde('Das Spiel ist abgestürzt: ' + g + geaendertText()); } });
+    M.IDBFS.quit = () => {};   // schließt sonst beim Spielende den Browserspeicher, auch mitten im Sichern
     M.FS.mkdir(ORDNER); M.FS.mount(M.IDBFS, {}, ORDNER);
     await syncen(true);
     ABENTEUER = await (await fetch('abenteuer/liste.json')).json();

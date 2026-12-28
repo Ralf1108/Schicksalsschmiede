@@ -30,7 +30,7 @@ https://ralf1108.github.io/Schicksalsschmiede/ baut die Action `.github/workflow
 - `node web/test/rauchtest.js [handy] [quer] abenteuer=sonnenkoenig` prüft ein eigenes Abenteuer, `kaputt` die Meldung bei einem Skriptfehler, `sprache=en` wählt die Sprache auf der Startseite. `BROWSER=firefox` oder `BROWSER=webkit` (Technik von Safari) gilt für alle vier Tests (einmalig `npx playwright-core install firefox webkit` in `web/test`).
 - Sprache: Hat das gewählte Abenteuer mehr als `allgemein/texte_de.json`, zeigt die Startseite die Auswahl „Sprache“ (aus `dateien` in `liste.json` oder der ZIP). Die Wahl gilt über `_dsa_web_sprache` (setzt `DSA_SPRACHE` vor `main`) und bleibt je Abenteuer in `localStorage`. Ein Spielstand bringt seine eigene Sprache mit.
 - Editor neben dem Spiel: siehe unten.
-- `-sEXIT_RUNTIME=1` ist nötig, sonst erfährt die Startseite nie vom Ende des Spiels und bleibt schwarz.
+- `-sEXIT_RUNTIME=1` ist nötig, sonst erfährt die Startseite nie vom Ende des Spiels und bleibt schwarz. Emscripten schließt dabei die Verbindung von IDBFS, auch mitten im Sichern („database connection is closing“). Darum ist `IDBFS.quit` in `start.js` leer; `bedientest.js` erzwingt den Fall.
 
 Pflichtdateien: `SCHICK.DAT`, `SCHICKM.EXE` (Tabellen), `GAMES.NAM`. Optional: `DSAGEN.DAT`, Intro-Dateien, `MUSIC/`.
 
