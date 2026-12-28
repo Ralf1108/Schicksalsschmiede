@@ -121,7 +121,7 @@ Ohne sie gilt Stufe 1. Sind Helden schwächer, nennt das Spiel sie beim Start un
 
 **Zurück in die Schicksalsklinge** geht es auf zwei Wegen. Ort, Zeit und Fortschritt bleiben dort jeweils, wie sie waren. Die Helden haben ihre neue Erfahrung, Steigerungen, Gegenstände und ihr Geld.
 
-1. **Gleich am Ende des Abenteuers:** Das Spiel fragt, ob es die Helden in einen Spielstand der Schicksalsklinge schreiben soll. Danach lädt ihn auch das **Original unter DOSBox**. Die alte Datei liegt als `.BAK` daneben, zum Zurücknehmen wieder in `.GAM` umbenennen. Zur Wahl stehen nur Spielstände, in denen dieselben Helden stehen und keiner mehr Erfahrung hat als jetzt.
+1. **Gleich am Ende des Abenteuers:** Das Spiel fragt, ob es die Helden in einen Spielstand der Schicksalsklinge schreiben soll. Danach lädt ihn auch das **Original unter DOSBox**. Die alte Datei liegt als `.BAK` daneben, zum Zurücknehmen wieder in `.GAM` umbenennen. Zur Wahl stehen nur Spielstände, in denen dieselben Helden stehen. Haben sie dort mehr Erfahrung als jetzt, fragt das Spiel vor dem Ersetzen nach.
 2. **Später, beim Laden:** In unserer Schicksalsklinge **HELDEN ZURÜCKHOLEN** wählen, dann das Abenteuer, dann den Spielstand. Er ändert sich erst, wenn du neu speicherst. Beide Male muss derselbe Ordner für Spielstände gelten. Im Browser ist das immer so, in VS Code auch: dort startet der Befehl **Schicksalsklinge spielen** das Spiel.
 
 Für beide gilt:

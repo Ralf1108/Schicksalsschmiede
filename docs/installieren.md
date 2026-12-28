@@ -138,4 +138,4 @@ python -m http.server 8080 --bind 127.0.0.1 -d web/dist
 | Windows oder der Virenschutz fragt beim Start des Spiels nach | Das Programm ist nicht signiert. Der Quelltext ist offen, du kannst es auch [selbst bauen](#selbst-bauen) |
 | VS Code: „Vorlage und Prüfung fehlen“ | die fertige Erweiterung von [Releases](https://github.com/Ralf1108/Schicksalsschmiede/releases) nehmen |
 
-Linux: Der Bau steht in [Nativ/START_HIER.md](../Nativ/START_HIER.md), mit dieser Fassung ist er nicht geprüft.
+Linux: Der Bau steht in [bauen-und-testen.md](bauen-und-testen.md), geprüft am 28.12.2026 unter Ubuntu 24.04.
