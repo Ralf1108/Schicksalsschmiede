@@ -1,6 +1,8 @@
 # Neues in DSA Script für VS Code
 
-## Noch nicht veröffentlicht
+## 0.9.5 (28.12.2026)
+
+Nichts zum Umstellen.
 
 **Spiel**
 - Ohne Tonausgabe startet das Spiel jetzt stumm. Bisher startete es gar nicht.
