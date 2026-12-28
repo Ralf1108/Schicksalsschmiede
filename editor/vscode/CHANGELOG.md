@@ -1,6 +1,6 @@
 # Neues in DSA Script für VS Code
 
-## Noch nicht veröffentlicht
+## 0.9.4 (28.12.2026)
 
 Auf dem Stand des Hauptprojekts, Version 1.5w mit nativ 1.9. Nichts zum Umstellen.
 

@@ -56,17 +56,17 @@ Fork des rekonstruierten Quelltexts von „Das Schwarze Auge 1: Die Schicksalskl
 - Keine Originaldaten einchecken. Nicht pushen oder veröffentlichen ohne Freigabe.
 - Alles Gelernte hier oder in `docs/` festhalten, dabei Geprüftes von Vermutetem trennen.
 
-## Stand 27.12.2026
+## Stand 28.12.2026
 
 **Hauptprojekt:** auf dessen Version 1.5w mit nativ 1.9, per echtem Merge. `Browser/` ist seine Browserfassung und bleibt unverändert, unsere ist `web/`. Wie man Neues holt: [bauen-und-testen.md](docs/bauen-und-testen.md#neues-vom-hauptprojekt-holen).
 
-**Trennung:** seit 27.12.2026 als Haken vor dem Originalcode, seit 28.12.2026 in `modularisierung`, noch in keinem Release. `Quelle/` weicht vom Hauptprojekt nur noch um rund 200 neue und 76 ersetzte Zeilen ab (vorher 1.190). Windows-Bau mit MinGW startet in beiden Fassungen, nicht durchgespielt. Ungeprüft: Linux- und Borland-Bau, Stufe 0 und 1.
+**Trennung:** seit 27.12.2026 als Haken vor dem Originalcode, seit 28.12.2026 in `modularisierung` und im Release 0.9.4. `Quelle/` weicht vom Hauptprojekt nur noch um rund 200 neue und 76 ersetzte Zeilen ab (vorher 1.190). Windows-Bau mit MinGW startet in beiden Fassungen, nicht durchgespielt. Ungeprüft: Linux- und Borland-Bau, Stufe 0 und 1.
 
 **DSA Script 0.9:** Vorabfassung, nicht festgeschrieben. Ändert sich ohne Rücksicht auf Altes: alte Formen fliegen raus, alle Abenteuer im Repo werden mit umgestellt, Brüche stehen in [versionen.md](docs/dsa-script/versionen.md) und im [CHANGELOG](editor/vscode/CHANGELOG.md). **1.0 erst festschreiben, wenn der Nutzer es ausdrücklich sagt.** Namen und Beispiele immer mit Umlauten schreiben.
 
 **Grenzen** des heutigen Spiels werden Hinweis und Ersatz, nicht Fehler: [grenzen.md](docs/dsa-script/grenzen.md).
 
-**Veröffentlicht:** Erweiterung 0.9.3 als [GitHub-Release](https://github.com/Ralf1108/Schicksalsschmiede/releases), läuft unter Windows ohne Repo und Compiler. Was je Version neu war: CHANGELOG. Noch nie auf einem fremden PC erprobt, nicht im Marketplace. Fertige Programme stehen unter GPL 3 ([RECHTE.md](RECHTE.md)). Neues Release: [ENTWICKELN.md](editor/vscode/ENTWICKELN.md#ein-release-herausgeben).
+**Veröffentlicht:** Erweiterung 0.9.4 als [GitHub-Release](https://github.com/Ralf1108/Schicksalsschmiede/releases), läuft unter Windows ohne Repo und Compiler. Was je Version neu war: CHANGELOG. Noch nie auf einem fremden PC erprobt, nicht im Marketplace. Fertige Programme stehen unter GPL 3 ([RECHTE.md](RECHTE.md)). Neues Release: [ENTWICKELN.md](editor/vscode/ENTWICKELN.md#ein-release-herausgeben).
 
 **Editoren:** VS-Code-Erweiterung und Editor im Browser teilen `editor/vscode/kern.js`. Beispiele zu Befehlen in `hilfe/beispiele.txt` prüft `pruefe.mjs --sprache`. Häuser des Spiels als Vorlage (`bilder/gebaeude/vorlage_*`) sind Spieldaten: `.gitignore`, ZIP und Prüfung lassen sie aus.
 

@@ -20,6 +20,10 @@ Seit dem 17.12.2026 gibt es DSA Script zum Ausprobieren, mit der [Erweiterung f�
 
 Die neueste Fassung zuerst.
 
+### 0.9.4 (28.12.2026)
+
+An der Sprache ändert sich nichts. Eigene Abenteuer speichern jetzt wirklich im eigenen Ordner, vorhandene Stände ziehen beim nächsten Start um.
+
 ### 0.9.3 (24.12.2026)
 
 Nichts umzustellen, an der Sprache hat sich nichts geändert.
